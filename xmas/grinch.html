@@ -233,11 +233,13 @@ var waitT=0;function tickWait(){clearInterval(waitT);var f=function(){var w=$('w
 
 // --- 5. победа ---
 function win(j){store.set('won',JSON.stringify({place:j.place,tries:j.tries,name:name,ts:Date.now(),safe:j.safe||''}));
-  if(!j.again){say('WHAT?! No! You did it?!','big');say('Fine… FINE! Here is the code for my safe. Grr!')}
+  if(!j.again){say('WHAT?! No! You did it?!','big');
+    if(j.place>1){say('Ha! But you’re too late. Someone was faster!');say('My safe may be empty now… or maybe something is still there. Who knows? Here’s the code anyway.')}
+    else say('Fine… FINE! Here is the code for my safe. Grr!')}
   queue.then(function(){showWin(j.place,j.tries,j.safe)})}
 function showWin(place,tries,safe){
   setAct('<div class="win"><div class="place">#'+(place||'?')+'</div><b>'+esc(name)+'</b><p>'+(place===1?'The fastest code-breaker!':'code-breaker number '+place)+' · tries: '+tries+'</p>'+
-    (safe?'<div class="code"><small>Safe code</small><span>'+esc(safe)+'</span></div>':'')+'<p style="margin-top:12px"><b style="font-size:17px;display:inline">Run to the safe on the stage — and show this screen to the teacher.</b></p><div class="clock" id="clk"></div></div>');
+    (safe?'<div class="code"><small>Safe code</small><span>'+esc(safe)+'</span></div>':'')+'<p style="margin-top:12px"><b style="font-size:17px;display:inline">'+(place>1?'Someone was faster — but run to the safe on the stage, something may still be there!':'Run to the safe on the stage — and show this screen to the teacher.')+'</b></p><div class="clock" id="clk"></div></div>');
   var c=function(){var el=$('clk');if(el)el.textContent=new Date().toLocaleTimeString('en-GB')};c();setInterval(c,1000); // живые часы — скриншот не подделать
   if(!matchMedia('(prefers-reduced-motion: reduce)').matches)for(var i=0;i<60;i++){var e=document.createElement('i');e.className='cf';e.style.left=Math.random()*100+'vw';e.style.background=['#d6262b','#7fbf3f','#fff','#f2c86b'][i%4];e.style.setProperty('--x',(Math.random()*120-60)+'px');e.style.animationDelay=Math.random()*.8+'s';document.body.appendChild(e)}
 }
