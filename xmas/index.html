@@ -306,7 +306,7 @@ button:focus-visible,a:focus-visible,input:focus-visible+label{outline:3px solid
   <div class="wide rv">
     <a class="acard" href="gallery.html">
       <span class="ai">★</span>
-      <span><b>Альбом праздника и фото-конкурс</b><small>Фото гостей и голосование — до 31 декабря</small></span>
+      <span><b>Альбом праздника и фото-конкурс</b><small>Фото гостей и голосование — до 26 декабря</small></span>
       <span class="ar">→</span>
     </a>
   </div>
@@ -385,7 +385,7 @@ const setTicket=num=>{n=num;const w=WISHES[+n-1]||['a','Test ticket: everything 
 setTicket(n||'061');
 if(guest){$('h1').textContent='Christmas Eve';document.querySelectorAll('.num').forEach(e=>e.textContent='')}
 // event window: photos open on the day of the party
-const OPEN=new Date('2026-12-24T17:00:00+03:00'),CLOSE=new Date('2026-12-27T23:59:00+03:00'); // как на сервере
+const OPEN=new Date('2026-12-24T17:00:00+03:00'),CLOSE=new Date('2026-12-26T23:59:00+03:00'); // как на сервере
 let phase=n==='000'?'live':Date.now()<OPEN.getTime()?'before':Date.now()<CLOSE.getTime()?'live':'after';
 let live=phase==='live',forced=false;
 // школа может открыть или закрыть загрузку вручную (переключатель на странице проверки)
@@ -516,7 +516,7 @@ const applyMode=()=>{const ph=$('photos');ph.classList.toggle('locked',phase==='
 const tickLeft=()=>{const ms=CLOSE.getTime()-Date.now(),on=live&&ms>0&&Date.now()>=OPEN.getTime(); // отсчёт — только после открытия загрузки (24.12, 17:00), до этого он бесполезен
 document.querySelectorAll('[data-left]').forEach(e=>{e.hidden=!on;if(!on)return;
  const d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
- e.innerHTML=`⏳ На загрузку фото осталось <b>${d?d+' дн ':''}${h} ч ${m} мин</b> — до 27 декабря`})};
+ e.innerHTML=`⏳ На загрузку фото осталось <b>${d?d+' дн ':''}${h} ч ${m} мин</b> — до 26 декабря`})};
 setInterval(()=>{if(live&&!forced&&Date.now()>=CLOSE.getTime()&&n!=='000'){phase='after';live=false;applyMode()}tickLeft()},30000);
 const cue=$('cue');const showCue=()=>{if(scrollY<120)cue.classList.add('on')};
 setTimeout(showCue,9000);
