@@ -377,7 +377,7 @@ const LV={k:['kids','YOUR 2027 FORECAST'],t:['teens','YOUR 2027 FORECAST'],a:['a
 // ticket from ?t=047&k=…
 let n=null,key='';
 try{const q=new URLSearchParams(location.search);const t=q.get('t');if(t&&/^\d{1,3}$/.test(t)&&+t>=0&&+t<=WISHES.length)n=t.padStart(3,'0');key=(q.get('k')||'').replace(/[^0-9a-z]/gi,'')}catch(e){}
-const real=/ledger-school\.com$/i.test(location.hostname);
+const real=/(ledger-school\.com|svsrei\.github\.io)$/i.test(location.hostname);
 const demo=!n&&!real,guest=!n&&real;
 let level='a';
 const setTicket=num=>{n=num;const w=WISHES[+n-1]||['a','Test ticket: everything works! Merry Christmas!'];level=w[0];$('wish').textContent=w[1];$('lv').textContent=LV[level][1];

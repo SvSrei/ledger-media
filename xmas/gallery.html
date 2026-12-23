@@ -142,7 +142,7 @@ const UPLOAD_END=new Date('2026-12-26T23:59:00+03:00'),VOTE_END=new Date('2026-1
 // ======================================================================
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const demo=!/ledger-school\.com$/i.test(location.hostname);
+const demo=!/(ledger-school\.com|svsrei\.github\.io)$/i.test(location.hostname);
 const thumb=(id,w)=>`https://drive.google.com/thumbnail?id=${encodeURIComponent(id)}&sz=w${w}`;
 const soon='<b class="soon">уточним</b>';
 const fmt=n=>Number(n).toLocaleString('ru-RU');
