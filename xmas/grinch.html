@@ -37,7 +37,7 @@ body{color:var(--me);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",
 .field button{flex:none;min-width:64px;border:0;border-radius:14px;background:var(--him);color:var(--ink);font:inherit;font-weight:800;font-size:16px}
 .lbl{font-size:13px;color:var(--soft);margin:14px 0 6px}
 .bank{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border-radius:14px;background:var(--bg2)}
-.bank:empty:before{content:'Your words will appear here — in this order';color:var(--soft);font-size:14px;align-self:center}
+.bank:empty:before{content:'Words you find will appear here';color:var(--soft);font-size:14px;align-self:center}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;background:var(--me);color:var(--ink);font-weight:700;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .chip{position:relative}
 .chip .x{position:absolute;top:-9px;right:-9px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--red);color:#fff;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 0 0 2px var(--bg2)}
@@ -47,6 +47,7 @@ body{color:var(--me);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",
 .chip.hot{outline:3px solid var(--him);outline-offset:2px}
 .chip .no{font-size:11px;font-weight:700;opacity:.45;margin-right:2px}
 .chip{transition:transform .15s,background .15s}
+.found .chip{cursor:default;animation:in .3s ease-out both}
 .hint{font-size:13px;color:var(--soft);margin:8px 0 0}
 .wait{color:#ffcf6e;font-weight:700;text-align:center;margin:10px 0 0;font-variant-numeric:tabular-nums}
 .win{margin-top:14px;padding:22px 18px;border-radius:22px;background:var(--me);color:var(--ink);text-align:center;animation:in .4s ease-out both}
@@ -104,33 +105,57 @@ function askName(){me('I’m ready to enter the code');setAct('');
     var go=function(){var v=$('nm').value.trim().replace(/\s+/g,' ');if(v.split(' ').filter(function(x){return x.length>1}).length<2){say(pick(['Both names, please. I’m a Grinch, not a mind reader.','First name AND surname. Is that so hard?']));return}
       name=v;store.set('name',name);me(name);setAct('');
       say('Hmm. '+esc(name.split(' ')[0])+'. Never heard of you.');
-      say('Type the words you found — one at a time or all at once. Then swap them around until they’re in the right order. <b>'+SLOTS+' words</b>, I counted.');
+      say('Tell me the words you found — one at a time or all at once. I’ll only accept <b>my</b> words. There are <b>'+SLOTS+'</b> of them.');
       queue.then(board)};
     $('nmok').onclick=go;$('nm').onkeydown=function(e){if(e.key==='Enter')go()};})}
 
-// --- 3. доска: одна строка слов — это и есть фраза; меняем слова местами ---
-var words=[],sel=-1,lockUntil=+(store.get('until')||0);
+// --- 3. Этап 1: собрать слова. Принимаются только слова из фразы (в коде — только их «отпечатки», самих слов нет) ---
+var HW=['1ofi1l8','5e6iyi','1d8vpqp','jgq574','1fkt55i','53af0k','yqnv0z','ft081t'];
+function hw(s){s='ledger-grinch-2026:'+s;var x=2166136261;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x.toString(36)}
+function norm(w){return String(w).toLowerCase().replace(/[^a-z']/g,'')}
+var words=[],sel=-1,phase='collect',lockUntil=+(store.get('until')||0),badN=0,badUntil=0;
+try{var saved=JSON.parse(store.get('found')||'[]');if(Array.isArray(saved))words=saved.filter(function(w){return HW.indexOf(hw(norm(w)))>=0})}catch(e){}
+var NOPE=['“{w}”? That’s not one of my words. Nice try.','“{w}”?! Never heard of it. Keep looking.','Nope, “{w}” isn’t mine. Did you make that up?','“{w}”… Ha! Wrong. My words are better than that.'];
 function board(){
-  setAct('<div class="field"><input id="wd" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type the words you found"><button id="wdok">Add</button></div>'+
-    '<div class="lbl" id="cnt"></div><div class="bank" id="bank"></div>'+
-    '<p class="hint">Tap one word, then another — they swap places. Or drag a word onto another. × deletes a word.</p>'+
-    '<div class="wait" id="wait"></div><div style="height:10px"></div><button class="btn" id="try">Open the safe</button>');
-  var add=function(){var parts=$('wd').value.split(/[\s,;.!?]+/).filter(Boolean);if(!parts.length)return; // несколько слов сразу → отдельные карточки
-    for(var i=0;i<parts.length;i++){if(words.length>=SLOTS+3){say('That’s more words than my phrase has. Stop collecting junk.');break}words.push(parts[i].slice(0,24))}
-    $('wd').value='';sel=-1;draw()};
+  if(words.length>=SLOTS)return arrange(true);
+  setAct('<div class="field"><input id="wd" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type a word you found"><button id="wdok">Add</button></div>'+
+    '<div class="lbl" id="cnt"></div><div class="bank found" id="bank"></div><div class="wait" id="wait"></div>');
+  var add=function(){if(Date.now()<badUntil)return;var parts=$('wd').value.split(/[\s,;.!?]+/).filter(Boolean);if(!parts.length)return;$('wd').value='';
+    var got=[],bad=[],dup=[];
+    parts.forEach(function(p){var n=norm(p);if(!n)return;if(HW.indexOf(hw(n))<0)bad.push(p);else if(words.map(norm).indexOf(n)>=0)dup.push(p);else{words.push(n);got.push(n)}});
+    store.set('found',JSON.stringify(words));drawFound();
+    if(got.length)me(got.join(' '));
+    if(bad.length){badN+=bad.length;say(pick(NOPE).replace('{w}',esc(bad[0].slice(0,20))));
+      if(badN>=5){badN=0;badUntil=Date.now()+30000;say('Too many wrong words. I’m ignoring you for 30 seconds.');lockInput()}}
+    if(dup.length)say('You already gave me “'+esc(dup[0])+'”. Do you think I’m stupid?');
+    if(got.length&&words.length<SLOTS&&!bad.length)say(pick(['Hmph. That one’s mine. '+(SLOTS-words.length)+' to go.','Fine, that’s one of mine. '+(SLOTS-words.length)+' left.','Lucky guess. '+(SLOTS-words.length)+' more.']));
+    if(words.length>=SLOTS){setAct('');say('Ugh. You found ALL my words.');say('But can you put them in the right order? Tap one word, then another — they swap places.');queue.then(function(){arrange(false)})}};
   $('wdok').onclick=add;$('wd').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();add()}};
+  drawFound();lockInput();
+}
+function drawFound(){var b=$('bank');if(!b||phase!=='collect')return;
+  b.innerHTML=words.map(function(w){return '<span class="chip">'+esc(w)+'</span>'}).join('');
+  $('cnt').innerHTML='Words found: <b>'+words.length+' of '+SLOTS+'</b>'}
+function lockInput(){var f=function(){var w=$('wait'),inp=$('wd');if(!w||!inp)return;var ms=badUntil-Date.now();
+  if(ms<=0){w.textContent='';inp.disabled=false;$('wdok').disabled=false;return}inp.disabled=true;$('wdok').disabled=true;w.textContent='Wait '+Math.ceil(ms/1000)+' s';setTimeout(f,500)};f()}
+
+// --- Этап 2: только расставить. Удалять нельзя; нажатие на одно слово, потом на другое — меняются местами ---
+function arrange(resume){phase='arrange';
+  if(!resume||!store.get('order')){var a=words.slice();for(var t=0;t<20;t++){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}if(hw(a.join(' '))!=='1857s1w'&&hw(a.join(' '))!==hw(words.join(' ')))break}words=a} // перемешиваем так, чтобы фраза не сложилась сама
+  else{try{var o=JSON.parse(store.get('order'));if(o&&o.length===SLOTS)words=o}catch(e){}}
+  setAct('<div class="lbl">My secret phrase — put the words in order</div><div class="bank" id="bank"></div>'+
+    '<p class="hint">Tap one word, then another — they swap places. Or drag a word onto another.</p>'+
+    '<div class="wait" id="wait"></div><div style="height:10px"></div><button class="btn" id="try">Open the safe</button>');
   $('try').onclick=send;draw();tickWait();
 }
-function draw(){var b=$('bank');if(!b)return;
-  b.innerHTML=words.map(function(w,i){return '<span class="chip'+(i===sel?' sel':'')+'" data-i="'+i+'"><span class="no">'+(i+1)+'</span>'+esc(w)+'<span class="x" data-x="'+i+'" role="button" aria-label="Delete">×</span></span>'}).join('');
-  var n=words.length;$('cnt').innerHTML='My secret phrase — <b>'+n+' of '+SLOTS+'</b> words'+(n>SLOTS?' · too many, delete the extra ones':'');
-  $('try').disabled=n!==SLOTS||Date.now()<lockUntil;
+function draw(){var b=$('bank');if(!b||phase!=='arrange')return;store.set('order',JSON.stringify(words));
+  b.innerHTML=words.map(function(w,i){return '<span class="chip'+(i===sel?' sel':'')+'" data-i="'+i+'"><span class="no">'+(i+1)+'</span>'+esc(w)+'</span>'}).join('');
+  $('try').disabled=Date.now()<lockUntil;
 }
 function swap(a,b){var t=words[a];words[a]=words[b];words[b]=t}
-// нажатие: выбрать слово, нажатие на другое — поменять местами. Перетаскивание: карточка едет точно под пальцем.
+// перетаскивание: карточка едет точно под пальцем
 var drag=null;
-document.addEventListener('pointerdown',function(e){var x=e.target.closest&&e.target.closest('.x');if(x){e.preventDefault();words.splice(+x.dataset.x,1);sel=-1;draw();return}
-  var c=e.target.closest&&e.target.closest('.chip');if(!c||!c.closest('#bank'))return;e.preventDefault();
+document.addEventListener('pointerdown',function(e){if(phase!=='arrange')return;var c=e.target.closest&&e.target.closest('.chip');if(!c||!c.closest('#bank'))return;e.preventDefault();
   var r=c.getBoundingClientRect();drag={el:c,i:+c.dataset.i,x:e.clientX,y:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,moved:false,ghost:null}});
 document.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
   if(!drag.moved&&dx*dx+dy*dy>64){drag.moved=true;var r=drag.el.getBoundingClientRect(),g=drag.el.cloneNode(true);g.classList.add('ghost-chip');g.style.width=r.width+'px';document.body.appendChild(g);drag.ghost=g;drag.el.style.opacity='.25'}
