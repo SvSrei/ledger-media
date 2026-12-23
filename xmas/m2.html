@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script>/* Из России сайты на Cloudflare обрываются после первых 16 КБ — поэтому первым делом уводим на копию страницы на GitHub Pages (?stay=1 — остаться) */(function(){if(/(^|\.)ledger-school\.com$/.test(location.hostname)&&!/[?&]stay=1/.test(location.search))location.replace('https://svsrei.github.io/ledger-media/xmas/'+(location.pathname.split('/').pop()||'index.html')+location.search+location.hash)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LEDGER Christmas Eve — ваш билет</title>
+<!-- m2: iPhone-версия с анимациями (CSS, без покадровых скриптов). Рабочая лёгкая версия — m.html -->
+<link rel="icon" href="/favicon.ico">
+<link rel="apple-touch-icon" href="/pwa-192x192.png">
+<!-- Лёгкая версия для iPhone: системные шрифты, без анимаций и холстов. Главное — загрузка фото. -->
+<style>
+:root{--bg:#0d2419;--card:#fffdf8;--red:#e8392f;--ink:#f6f3ec;--soft:#b9c7bd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Helvetica Neue",Arial,sans-serif;-webkit-text-size-adjust:100%;padding:env(safe-area-inset-top) 0 calc(30px + env(safe-area-inset-bottom))}
+.w{max-width:520px;margin:0 auto;padding:0 16px}
+h1{font:700 30px/1.1 Georgia,"Times New Roman",serif;margin:6px 0 2px}
+h2{font:700 26px/1.15 Georgia,"Times New Roman",serif;margin:0 0 10px;color:#111}
+.top{padding:22px 16px 18px;text-align:center}
+.top .b{font-size:13px;letter-spacing:3px;font-weight:800}
+.top .s{color:var(--soft);font-size:14px}
+/* билет */
+.tk{display:block;width:100%;border:0;margin:16px 0 0;padding:18px;border-radius:14px;background:var(--card);color:#111;text-align:left;font:inherit;cursor:pointer;box-shadow:0 10px 24px -10px rgba(0,0,0,.6)}
+.tk .row{display:flex;align-items:flex-end;gap:10px}
+.tk .d{font:900 64px/.85 -apple-system,Arial,sans-serif;color:var(--red);letter-spacing:-2px}
+.tk .m{font-size:13px;font-weight:700;line-height:1.25}
+.tk .t{font-size:20px;font-weight:900;margin-top:10px;text-transform:uppercase}
+.tk .p{font-size:13px;color:#555}
+.tk .dc{font-size:13px;font-weight:700;color:var(--red);margin-top:8px}
+.tk .go{margin-top:14px;padding-top:10px;border-top:1.5px solid #111;font-size:14px;font-weight:700;color:var(--red)}
+.tk .fc{display:none;margin-top:14px;padding-top:12px;border-top:1.5px solid #111}
+.tk .fc small{display:block;font-size:11px;letter-spacing:2px;font-weight:800;color:var(--red);margin-bottom:4px}
+.tk .fc i{font:italic 19px/1.3 Georgia,serif}
+.tk.open .fc{display:block}.tk.open .go{display:none}
+/* фото */
+.ph{background:var(--card);color:#111;border-radius:18px 18px 0 0;margin-top:22px;padding:22px 0 26px}
+.prz{padding:12px 14px;border-radius:12px;background:var(--red);color:#fff;font-weight:800;font-size:17px}
+.lim{font-size:15px;margin:10px 0 14px;color:#333}
+label.f{display:block;font-weight:700;font-size:14px;margin-bottom:6px}
+input.nm{width:100%;font:inherit;font-size:17px;padding:12px 14px;border-radius:12px;border:1.5px solid #cfc6b6;background:#fff;color:#111;-webkit-appearance:none}
+input.nm.err{border-color:var(--red)}
+.pk{display:flex;gap:10px;margin:14px 0 10px}
+.pk span{position:relative;flex:1;display:flex;overflow:hidden;border-radius:14px}
+.pk input{position:absolute;top:0;left:0;width:100%;height:100%;opacity:0;z-index:2;cursor:pointer}
+.pk label{flex:1;width:100%;display:flex;align-items:center;justify-content:center;min-height:56px;border-radius:14px;font-weight:800;font-size:16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.pk .c{background:var(--red);color:#fff}
+.pk .g{background:#fff;border:1.5px solid #111;color:#111}
+.cnt{font-size:14px;font-weight:700;margin:4px 0 8px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.grid div{position:relative;padding-top:100%;border-radius:10px;overflow:hidden;background:#eee}
+.grid img{position:absolute;top:0;left:0;width:100%;height:100%;object-fit:cover}
+.grid button{position:absolute;top:4px;right:4px;width:28px;height:28px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-size:18px;line-height:1}
+.grid .up:after{content:'✓';position:absolute;top:0;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;background:rgba(29,122,79,.55);color:#fff;font-size:30px;font-weight:900}
+.send{display:block;width:100%;min-height:54px;border:0;border-radius:28px;background:var(--red);color:#fff;font:inherit;font-weight:800;font-size:17px}
+.send:disabled{opacity:.35}
+.st{min-height:22px;margin-top:10px;font-size:15px;font-weight:600}
+.note{font-size:12px;color:#777;margin-top:10px}
+.left{margin:0 0 12px;padding:10px 12px;border-radius:12px;border:1.5px solid #f0a36d;background:#fff4ea;font-size:14px}
+.msg{padding:14px;border-radius:12px;background:#f1ece2;font-size:15px;font-weight:600}
+#dbg{margin-top:8px;font:11px/1.4 Menlo,monospace;color:#555;white-space:pre-wrap;word-break:break-all}
+/* остальное */
+.more{background:var(--card);color:#111;padding:6px 0 26px}
+.btn{display:flex;align-items:center;justify-content:center;min-height:52px;border-radius:26px;font-weight:800;text-decoration:none;margin-top:10px}
+.btn.d{background:#111;color:#fff}.btn.o{border:1.5px solid #111;color:#111}
+.prize{border:1.5px solid #111;border-radius:14px;padding:14px;margin:4px 0 0;font-size:15px}
+.prize b{display:block;margin-bottom:4px}
+.ft{text-align:center;color:var(--soft);font-size:13px;padding:22px 16px 0}
+.ft a{color:var(--ink)}
+.top{position:relative;overflow:hidden}
+/* лёгкие анимации: только CSS (transform/opacity), без скриптов на каждый кадр */
+.sn{position:absolute;top:-12px;color:#fff;opacity:.7;pointer-events:none;animation:fall linear infinite;will-change:transform}
+@keyframes fall{to{transform:translate3d(20px,110vh,0)}}
+.tk{position:relative;overflow:hidden;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-6px)}}
+.tk:after{content:'';position:absolute;top:0;left:0;width:60%;height:100%;background:linear-gradient(110deg,transparent,rgba(255,255,255,.7),transparent);transform:translateX(-160%);animation:shine 5s ease-in-out 1.5s infinite;pointer-events:none}
+@keyframes shine{0%,70%{transform:translateX(-160%)}100%{transform:translateX(260%)}}
+.tk.fl{animation:flip .6s ease-in-out}
+@keyframes flip{0%{transform:perspective(900px) rotateY(0)}50%{transform:perspective(900px) rotateY(90deg)}100%{transform:perspective(900px) rotateY(0)}}
+.tk.open .fc{animation:pop .45s ease-out}
+.prz{animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.025)}}
+.grid div{animation:pop .35s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.85)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.sn{display:none}.tk,.tk:after,.prz,.grid div,.tk.fl{animation:none!important}}
+.top{position:relative;overflow:hidden;padding-top:34px!important}
+.top:before{content:'';position:absolute;left:-50%;top:-60%;width:200%;height:160%;background:radial-gradient(40% 30% at 30% 40%,rgba(64,200,140,.35),transparent 70%),radial-gradient(35% 25% at 70% 30%,rgba(120,90,220,.28),transparent 70%),radial-gradient(30% 25% at 50% 60%,rgba(232,57,47,.18),transparent 70%);animation:aur 14s ease-in-out infinite alternate;pointer-events:none;will-change:transform}
+@keyframes aur{0%{transform:translate3d(-6%,0,0) rotate(-4deg)}100%{transform:translate3d(6%,4%,0) rotate(5deg)}}
+.top>*{position:relative}
+h1{background:linear-gradient(100deg,#f6f3ec 30%,#f6d36b 45%,#fff 50%,#f6f3ec 65%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:gold 4s linear infinite}
+@keyframes gold{from{background-position:120% 0}to{background-position:-130% 0}}
+.garland{position:absolute!important;top:0;left:0;right:0;height:26px;display:flex;justify-content:space-around;pointer-events:none}
+.garland:before{content:'';position:absolute;left:0;right:0;top:8px;border-top:1.5px solid rgba(255,255,255,.25);border-radius:50%}
+.garland i{width:9px;height:13px;border-radius:50% 50% 45% 45%;margin-top:9px;animation:tw 1.6s ease-in-out infinite;box-shadow:0 0 10px currentColor;background:currentColor}
+@keyframes tw{50%{opacity:.25}}
+.sn{position:absolute;top:-12px;color:#fff;opacity:.75;pointer-events:none;animation:fall linear infinite;will-change:transform}
+@keyframes fall{to{transform:translate3d(24px,110vh,0) rotate(200deg)}}
+/* 3D-билет */
+.stage{position:relative;width:min(76vw,300px);height:calc(min(76vw,300px) * 1.43);margin:18px auto 0;-webkit-perspective:1000px;perspective:1000px;animation:float 4s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.sway{position:absolute;top:0;left:0;width:100%;height:100%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;animation:sway 6s ease-in-out infinite}
+@keyframes sway{0%,100%{transform:rotateY(-14deg) rotateX(4deg)}50%{transform:rotateY(14deg) rotateX(-4deg)}}
+.card{position:absolute;top:0;left:0;width:100%;height:100%;-webkit-transform-style:preserve-3d;transform-style:preserve-3d;transition:transform .9s cubic-bezier(.3,1.3,.5,1)}
+.card.open{transform:rotateY(180deg)}
+.face{position:absolute;top:0;left:0;width:100%;height:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:12px;background:var(--card);color:#111;padding:7%;display:flex;flex-direction:column;text-align:left;overflow:hidden;box-shadow:0 18px 34px -14px rgba(0,0,0,.7)}
+.face:after{content:'';position:absolute;top:0;left:0;width:60%;height:100%;background:linear-gradient(110deg,transparent,rgba(255,255,255,.75),transparent);transform:translateX(-170%);animation:shine 5s ease-in-out 1.5s infinite;pointer-events:none}
+@keyframes shine{0%,70%{transform:translateX(-170%)}100%{transform:translateX(270%)}}
+.ft2{display:flex;justify-content:space-between;font-size:11px;border-bottom:1.5px solid #111;padding-bottom:5px}.ft2 b{letter-spacing:2px}.ft2 i{font-family:Georgia,serif}
+.front .row{display:flex;align-items:flex-end;gap:8px;margin-top:6%}
+.front .d{font:900 clamp(70px,22vw,96px)/.82 -apple-system,Arial,sans-serif;color:var(--red);letter-spacing:-.05em}
+.front .m{font-size:11px;font-weight:700;line-height:1.25;padding-bottom:3px}.front .m b{font-size:16px;font-weight:900}
+.front .t{margin-top:6%;font-size:clamp(17px,5.4vw,21px);font-weight:900;text-transform:uppercase;line-height:1}
+.front .p{font-size:11px;color:#555;margin-top:3px}
+.front .dc{font-size:12px;font-weight:700;color:var(--red);margin-top:6px}
+.front .mid{margin:auto 0}.front .mid i{font:italic clamp(16px,5vw,19px)/1.25 Georgia,serif;color:#333}
+.front .go{border-top:1.5px solid #111;padding-top:8px;font-size:13px;font-weight:700;color:var(--red);display:flex;align-items:center;gap:6px;margin:0}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);animation:tw 1.2s ease-in-out infinite}
+.back{transform:rotateY(180deg);justify-content:center;align-items:center;text-align:center;gap:12px;background:radial-gradient(circle at 50% 30%,#fff 0%,var(--card) 60%)}
+.back small{font-size:11px;letter-spacing:3px;font-weight:800;color:var(--red)}
+.back i{font:italic clamp(20px,6.4vw,26px)/1.3 Georgia,serif}
+.back .star{font-size:30px;color:#f0b429;animation:spin 6s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.back .no{font-size:11px;letter-spacing:2px;color:#777}
+.hit{position:absolute;top:-4%;left:-4%;width:108%;height:108%;z-index:5;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.hint{margin-top:16px;color:var(--soft);font-size:14px;animation:tw 2.4s ease-in-out infinite}
+/* конфетти */
+.cf{position:fixed;width:8px;height:12px;border-radius:2px;z-index:99;pointer-events:none;animation:conf 1.6s cubic-bezier(.2,.7,.4,1) forwards}
+@keyframes conf{0%{transform:translate3d(0,0,0) rotate(0);opacity:1}100%{transform:translate3d(var(--x),var(--y),0) rotate(var(--r));opacity:0}}
+/* фото */
+.prz{position:relative;overflow:hidden;animation:pulse 2.4s ease-in-out infinite}
+.prz:after{content:'';position:absolute;top:0;left:0;width:40%;height:100%;background:linear-gradient(110deg,transparent,rgba(255,255,255,.45),transparent);transform:translateX(-150%);animation:shine 3.5s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.025)}}
+.pk label{transition:transform .15s}.pk span:active label{transform:scale(.95)}
+.grid div{animation:pop .4s cubic-bezier(.3,1.5,.5,1)}
+@keyframes pop{from{opacity:0;transform:scale(.6) rotate(-6deg)}to{opacity:1;transform:none}}
+.st.ok{animation:pop .5s cubic-bezier(.3,1.5,.5,1);color:#1d7a4f}
+@media (prefers-reduced-motion:reduce){.sn,.top:before{display:none}*{animation:none!important;transition:none!important}}
+.wear{background:var(--bg);color:var(--ink);padding:26px 0}
+.wear h2{color:var(--ink)}
+.ws{color:var(--soft);margin:0 0 14px;font-size:15px}
+.wt{display:flex;gap:6px;margin-bottom:12px}
+.wt button{flex:1;min-height:42px;border-radius:21px;border:1.5px solid rgba(246,243,236,.35);background:none;color:var(--ink);font:inherit;font-size:14px;font-weight:700}
+.wt button.on{background:var(--ink);color:#111;border-color:var(--ink)}
+.wl div{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid rgba(246,243,236,.12)}
+.wl em{font-style:normal;font-size:26px;width:34px;text-align:center}
+.wl b{display:block;font-size:16px}.wl span{color:var(--soft);font-size:14px}
+.wbar{margin-top:16px;padding:14px;border-radius:14px;background:var(--red);color:#fff;font-size:15px}.wbar b{display:block;font-size:17px;margin-bottom:2px}
+.ver{position:absolute;left:6px;top:calc(4px + env(safe-area-inset-top));font:10px monospace;color:rgba(255,255,255,.45)}
+</style>
+</head>
+<body>
+<div class="w top">
+  <div class="b">LEDGER <i style="font-family:Georgia,serif;letter-spacing:0;font-weight:400">school</i></div>
+  <h1 id="h1">Ваш билет</h1>
+  <div class="s">благотворительный рождественский вечер</div>
+  <div class="garland" aria-hidden="true"></div>
+  <div class="stage">
+    <div class="sway"><div class="card" id="tk">
+      <div class="face front">
+        <div class="ft2"><b>LEDGER</b> <i>school</i><span class="no" id="no1"></span></div>
+        <div class="row"><span class="d">24</span><span class="m">ДЕКАБРЯ<br>ЧЕТВЕРГ<br><b>17:00</b></span></div>
+        <div class="t">Christmas Eve</div>
+        <div class="p">Санаторий «Русь», Конгресс-холл</div>
+        <div class="mid"><i>Внутри — предсказание на 2027</i><div class="dc">Дресс-код: праздничный</div></div>
+        <div class="go"><span class="dot"></span>Нажмите на билет</div>
+      </div>
+      <div class="face back">
+        <div class="star">✦</div>
+        <small>YOUR 2027 FORECAST</small>
+        <i id="wish"></i>
+        <div class="no" id="no2"></div>
+      </div>
+    </div></div>
+    <div class="hit" id="hit" aria-label="Перевернуть билет" role="button"></div>
+  </div>
+  <div class="hint" id="hint">Нажмите на билет ✦</div>
+</div>
+
+<section class="ph" id="photos">
+  <div class="w">
+    <h2>Ваши фото с праздника</h2>
+    <div class="prz">★ Автор лучшего фото получит приз!</div>
+    <p class="lim" id="lim">До <b>10 фото</b> с билета — только самые красивые</p>
+    <div id="before" class="msg" hidden>Загрузка откроется <b>24 декабря в 17:00</b></div>
+    <div id="after" class="msg" hidden>Приём фото закрыт 27 декабря. Спасибо!<br><a href="gallery.html" style="color:#111">Смотреть галерею →</a></div>
+    <div id="live" hidden>
+      <div class="left" id="left" hidden></div>
+      <label class="f" for="uname">Имя и фамилия</label>
+      <input class="nm" id="uname" autocomplete="name" placeholder="Например, Sergei Shuvaloff">
+      <div class="pk">
+        <span><input type="file" id="cam" accept="image/*" capture="environment" aria-label="Снять фото"><label class="c" for="cam">📷 Снять</label></span>
+        <span><input type="file" id="gal" accept="image/*" multiple aria-label="Выбрать из галереи"><label class="g" for="gal">🖼 Из галереи</label></span>
+      </div>
+      <div class="cnt" id="cnt"></div>
+      <div class="grid" id="grid"></div>
+      <button class="send" id="send" type="button" disabled>Отправить в альбом</button>
+      <div class="st" id="st"></div>
+      <p class="note">Фото появятся в альбоме после проверки. Загружая их, вы разрешаете школе их публиковать.</p>
+    </div>
+  </div>
+</section>
+
+<section class="wear" id="wear">
+  <div class="w">
+    <h2>Что надеть?</h2>
+    <p class="ws">Одна праздничная деталь — и вы готовы!</p>
+    <div class="wt" id="wt"><button type="button" class="on" data-k="0">Для него</button><button type="button" data-k="1">Для неё</button><button type="button" data-k="2">Для детей</button></div>
+    <div class="wl" id="wl"></div>
+    <div class="wbar"><b>Нет наряда? Не беда!</b>Колпак, рожки, очки или галстук — на входе за монетки LEDGER.</div>
+  </div>
+</section>
+
+<section class="more">
+  <div class="w">
+    <a class="btn d" href="gallery.html">Альбом и фото-конкурс →</a>
+    <div style="height:18px"></div>
+    <h2>Купите больше билетов!</h2>
+    <p style="margin:0 0 10px;font-size:15px;color:#333">Каждый билет — помощь тем, кому она нужна. <b>Больше билетов — больше шансов на приз!</b></p>
+    <div class="prize"><b>Главные призы</b>
+      <b style="color:var(--red);display:inline">1 to 1</b> — урок с любимым преподавателем в школе<br>
+      <b style="color:var(--red);display:inline">Lesson &amp; Lunch</b> — урок в кафе, угощение за счёт школы<br>
+      <span style="color:#555">А ещё — кружки, шарфы и сюрпризы</span></div>
+    <a class="btn o" href="https://t.me/LEDGERschool">Купить билет</a>
+  </div>
+</section>
+
+<div class="ft">Telegram <a href="https://t.me/LEDGERschool">@LEDGERschool</a> · <a href="tel:+79183990738">+7 918 399-07-38</a><br>LEDGER school · ledger-school.com</div>
+
+<script>
+var UPLOAD_URL='https://script.google.com/macros/s/AKfycbxq4ReBkBIT-HiHtFAMV8deBXlJUnwOmrBg62mI5CGapeUGNYWSMuaIL6bheSq-Cu_m/exec';
+var WISHES=[["k","Santa says: you are on the nice list!"],["k","Next year you will have a very funny pet."],["k","You will eat the biggest cake in 2027!"],["k","A snowman told me: you are super cool!"],["k","In 2027 you will find a magic pencil."],["k","Your teacher will say “Wow!” ten times next year."],["k","Next year you will laugh every day."],["k","You will get a big hug from a reindeer!"],["k","Your English is growing like a Christmas tree!"],["k","In 2027 you will have the best birthday ever."],["k","The elves say: you are a little star!"],["k","Next year you will learn 100 new words!"],["k","You will see something magic this winter."],["k","Your smile is better than a present!"],["k","In 2027 you will make a new best friend."],["k","Santa likes your English. Keep going!"],["k","You will win a big snowball fight next year!"],["k","Rudolph the reindeer wants to be your friend!"],["k","A penguin will say “Hello!” to you. Say “Hi!”"],["k","You are brave, kind and very clever!"],["k","In 2027 you will be the champion of games!"],["k","Next year your homework will be easy-peasy!"],["k","You will have a lot of sunny days next year."],["k","Your Christmas wish will come true!"],["k","In 2027 you will read your first English book."],["k","Next year you will sing a song in English!"],["k","You will get the present you really want."],["k","You are the best present for your family!"],["k","Snow, cake and fun — that is your 2027!"],["k","Next year you will be taller, happier and smarter!"],["t","Next year your phone battery will always be 100%."],["t","In 2027 someone special will smile at you. Be ready!"],["t","Your Wi-Fi will be fast and your homework short."],["t","In 2027 you will finally understand all your favourite English songs."],["t","Next year your parents will say “yes” more often."],["t","You will go viral — for something good!"],["t","Your next exam will be easier than you think."],["t","In 2027 you will help a lost tourist — in English!"],["t","A new hobby will change your whole year."],["t","Next year you will win more games than you lose."],["t","Your teacher will forget to check your homework. Once."],["t","In 2027 you will travel somewhere completely new."],["t","You will get the best mark in the class. At least once!"],["t","Your future self says: “Thank you for learning English!”"],["t","Next year your playlist will be 50% English."],["t","Someone will copy your style in 2027."],["t","Your best idea of 2027 will come to you in the shower."],["t","You will make a friend from another country."],["t","Next year you will sleep more and worry less."],["t","Santa reads your messages. Use good grammar!"],["t","In 2027 you will be braver than you think."],["t","You will watch a whole film in English — no subtitles!"],["t","Next year every selfie will be perfect on the first try."],["t","A small “yes” will open a big door for you."],["t","Your English will level up like in a video game."],["t","In 2027 you will finally clean your room. Maybe."],["t","You will find money in the pocket of an old jacket."],["t","Next year you will say “I can do it!” — and you will."],["t","Summer 2027 will be your best summer ever."],["t","Good news is coming. Keep your phone close!"],["a","In 2027 your dream will come true. Maybe two!"],["a","Next year you will have more time for yourself."],["a","A nice surprise is waiting for you in the spring."],["a","You will visit a place you have always wanted to see."],["a","Next year your money will grow faster than your worries."],["a","In 2027 you will speak English on holiday — and enjoy it!"],["a","Your family will give you many reasons to smile."],["a","Next year you will start something new and love it."],["a","In 2027 you will sleep well and wake up happy."],["a","A new friend will bring you good luck."],["a","Your hard work will finally pay off next year."],["a","Next year you will say “yes” to a real adventure."],["a","In 2027 your home will be full of guests and laughter."],["a","You will read a book that changes your life."],["a","Next year your coffee will always be hot."],["a","You will find time for your favourite hobby again."],["a","Good news will come to you by phone in 2027."],["a","Next year you will feel younger every month."],["a","Your English will surprise you — and your teacher!"],["a","In 2027 you will watch many beautiful sunsets by the sea."],["a","Someone will say “thank you” to you, and you will remember it all year."],["a","Next year a small step will become a big success."],["a","You will cook something new, and everybody will ask for more."],["a","In 2027 you will have more good days than bad days."],["a","Your kindness tonight will come back to you twice."],["a","Next year you will finally take that holiday."],["a","A message from an old friend will make your day."],["a","In 2027 you will learn something you thought was impossible."],["a","You will win something soon — maybe even tonight!"],["a","Next year will be calm, warm and full of light."],["p","In 2027 you’ll be over the moon far more often than under the weather."],["p","Next year the stars will align — just make sure you show up."],["p","2027 will be a breath of fresh air. Take it all in."],["p","Mark my words: next year you’ll hit the ground running and never look back."],["p","In 2027 opportunity will knock twice. Answer the door both times."],["p","Next year you’ll have your cake and eat it too."],["p","2027 will be smooth sailing, with just enough waves to keep it interesting."],["p","The best is yet to come — and it’s coming sooner than you think."],["p","Next year you’ll turn over a new leaf, and it’ll turn out to be pure gold."],["p","Your luck is about to take a turn for the better. Buckle up!"]];
+var VER='m16.12-20:00';
+function $(id){return document.getElementById(id)}
+var n=null,key='';
+try{var q=new URLSearchParams(location.search),t=q.get('t');if(t&&/^\d{1,3}$/.test(t)&&+t>=0&&+t<=WISHES.length)n=('00'+t).slice(-3);key=(q.get('k')||'').replace(/[^0-9a-z]/gi,'')}catch(e){}
+var TEST=n==='000';
+if(n){$('h1').textContent='Билет № '+n;$('no1').textContent='№ '+n;$('no2').textContent='№ '+n;var w=WISHES[+n-1];$('wish').textContent=TEST?'Test ticket: scan me and try everything!':(w?w[1]:'Merry Christmas!')}
+else $('wish').textContent='Merry Christmas and see you on the 24th!';
+
+function confetti(x,y,k){var cols=['#e8392f','#f6d36b','#ffffff','#1d7a4f','#7a5cff'];for(var i=0;i<(k||40);i++){var e=document.createElement('i');e.className='cf';var a=Math.random()*6.28,v=80+Math.random()*180;
+  e.style.left=x+'px';e.style.top=y+'px';e.style.background=cols[i%cols.length];e.style.setProperty('--x',Math.cos(a)*v+'px');e.style.setProperty('--y',(Math.sin(a)*v+120+Math.random()*160)+'px');e.style.setProperty('--r',(Math.random()*720-360)+'deg');
+  e.style.animationDelay=(Math.random()*.1)+'s';document.body.appendChild(e);(function(el){setTimeout(function(){el.remove()},1900)})(e)}}
+$('hit').onclick=function(){var c=$('tk');c.classList.toggle('open');if(c.classList.contains('open')){var r=c.getBoundingClientRect();setTimeout(function(){confetti(r.left+r.width/2,r.top+r.height/3,46)},350);$('hint').textContent='Ваше предсказание на 2027 ✦';try{navigator.vibrate&&navigator.vibrate(30)}catch(e){}}else $('hint').textContent='Нажмите на билет ✦'};
+// гирлянда
+(function(){var g=document.querySelector('.garland'),cols=['#e8392f','#f6d36b','#40c88c','#7aa8ff'];for(var i=0;i<12;i++){var b=document.createElement('i');b.style.color=cols[i%4];b.style.animationDelay=(i%4*.4)+'s';g.appendChild(b)}})();
+// снежинки в шапке
+(function(){var top=document.querySelector('.top');for(var i=0;i<24;i++){var e=document.createElement('span');e.className='sn';e.textContent=i%3?'•':'❄';
+  e.style.left=Math.random()*100+'%';e.style.fontSize=(i%3?6+Math.random()*6:10+Math.random()*8)+'px';e.style.animationDuration=(7+Math.random()*7)+'s';e.style.animationDelay=(-Math.random()*12)+'s';top.appendChild(e)}})();
+
+// когда можно загружать
+var OPEN=Date.parse('2026-12-24T14:00:00Z'),CLOSE=Date.parse('2026-12-27T20:59:00Z');
+var now=Date.now(),phase=TEST?'live':now<OPEN?'before':now<CLOSE?'live':'after';
+if(!n)phase='none';
+function showPhase(){$('before').hidden=phase!=='before';$('after').hidden=phase!=='after';$('live').hidden=phase!=='live'}
+showPhase();
+// школа может открыть или закрыть загрузку вручную (переключатель на странице проверки)
+if(n&&!TEST)fetch(UPLOAD_URL+'?a=status').then(function(r){return r.json()}).then(function(j){if(!j||!j.ok)return;var ph=j.open?'live':(Date.now()<OPEN?'before':'after');
+  if(ph!==phase){phase=ph;showPhase();tickLeft()}}).catch(function(){});
+if(phase==='none'){$('lim').textContent='Загрузка фото — по QR-коду с вашего билета.'}
+function tickLeft(){var ms=CLOSE-Date.now();if(phase!=='live'||TEST||ms<=0||Date.now()<OPEN){$('left').hidden=true;return}
+  var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);
+  $('left').hidden=false;$('left').innerHTML='⏳ На загрузку осталось <b>'+(d?d+' дн ':'')+h+' ч '+m+' мин</b>'}
+tickLeft();setInterval(tickLeft,30000);
+
+// журнал на билете 000
+function dlog(m){}
+window.addEventListener('error',function(e){dlog('ОШИБКА: '+e.message+' @'+e.lineno)});
+
+// имя
+var dev='',myName='';
+try{dev=localStorage.getItem('ledger-dev')||'';if(!dev){dev=Math.random().toString(36).slice(2,10);localStorage.setItem('ledger-dev',dev)}myName=localStorage.getItem('ledger-name')||''}catch(e){dev=dev||Math.random().toString(36).slice(2,10)}
+var un=$('uname');un.value=myName;
+un.oninput=function(){un.classList.remove('err');try{localStorage.setItem('ledger-name',un.value.trim())}catch(e){}};
+function fullName(v){return v.trim().split(/\s+/).filter(function(x){return x.length>1}).length>=2}
+
+// фото
+var MAX=TEST?1e9:10,photos=[],sent=0;
+try{sent=+(localStorage.getItem('ledger-sent-'+n)||0)}catch(e){}
+function left(){return MAX-sent-photos.length}
+function draw(){
+  $('grid').innerHTML=photos.map(function(p,i){return '<div class="'+(p.done?'up':'')+'"><img src="'+p.thumb+'" alt="">'+(p.done?'':'<button data-i="'+i+'" type="button">×</button>')+'</div>'}).join('');
+  var used=sent+photos.filter(function(p){return !p.done}).length;
+  $('cnt').textContent=TEST?used+' фото · тест, без лимита':Math.min(used,MAX)+' из '+MAX+' фото';
+  $('send').disabled=!photos.some(function(p){return !p.done})}
+$('grid').onclick=function(e){var b=e.target.closest('button');if(b){photos.splice(+b.dataset.i,1);draw()}};
+
+// Сразу уменьшаем фото до 1920 px в JPEG: так оно точно читается на iPhone (в т.ч. HEIC) и быстро отправляется
+function toJpeg(file){return new Promise(function(res,rej){
+  var url=URL.createObjectURL(file),img=new Image();
+  img.onload=function(){try{var s=Math.min(1,1600/Math.max(img.naturalWidth,img.naturalHeight)),c=document.createElement('canvas');
+    c.width=Math.round(img.naturalWidth*s);c.height=Math.round(img.naturalHeight*s);c.getContext('2d').drawImage(img,0,0,c.width,c.height);
+    var big=c.toDataURL('image/jpeg',.82);var k=Math.min(1,300/Math.max(c.width,c.height)),c2=document.createElement('canvas');c2.width=Math.round(c.width*k);c2.height=Math.round(c.height*k);c2.getContext('2d').drawImage(c,0,0,c2.width,c2.height);
+    URL.revokeObjectURL(url);c.width=c.height=0;res({data:big.split(',')[1],thumb:c2.toDataURL('image/jpeg',.7),w:img.naturalWidth,h:img.naturalHeight})}catch(e){rej(e)}};
+  img.onerror=function(){URL.revokeObjectURL(url);rej(new Error('телефон не смог открыть фото'))};img.src=url})}
+// дата съёмки (EXIF) — модератор сразу видит старые фото и мемы
+function shotDate(f){return new Promise(function(res){try{var r=new FileReader();r.onload=function(){try{var v=new DataView(r.result);if(v.getUint16(0)!==0xFFD8)return res('');var o=2;
+  while(o<v.byteLength-4){var m=v.getUint16(o),len=v.getUint16(o+2);if(m===0xFFE1&&v.getUint32(o+4)===0x45786966){var t=o+10,le=v.getUint16(t)===0x4949;
+   var u16=function(p){return v.getUint16(t+p,le)},u32=function(p){return v.getUint32(t+p,le)};
+   var find=function(ifd,tag){var c=u16(ifd);for(var i=0;i<c;i++){var e=ifd+2+i*12;if(u16(e)===tag)return e}return 0};
+   var ex=find(u32(4),0x8769);if(!ex)return res('');var d=find(u32(ex+8),0x9003);if(!d)return res('');var p=u32(d+8),s='';for(var i=0;i<19;i++)s+=String.fromCharCode(v.getUint8(t+p+i));return res(s)}
+   o+=2+len}res('')}catch(e){res('')}};r.onerror=function(){res('')};r.readAsArrayBuffer(f.slice(0,131072))}catch(e){res('')}})}
+
+var busy=false,lastSig='',lastAt=0;
+function onPick(e){var inp=e.target,fs=inp.files;if(busy&&e.type!=='change'&&e.type!=='input')return;dlog(e.type+' '+inp.id+': '+(fs?fs.length:0)+' файл(ов)'+(fs&&fs[0]?' · '+(fs[0].type||'без типа')+' · '+Math.round(fs[0].size/1024)+' КБ':''));
+  if(!fs||!fs.length)return;var sig=[].map.call(fs,function(f){return f.name+f.size+f.lastModified}).join('|');if(sig===lastSig&&Date.now()-lastAt<3000)return;lastSig=sig;lastAt=Date.now();
+  busy=true;var list=[].slice.call(fs);$('st').textContent='Добавляю…';var ok=0,i=0;
+  (function next(){
+    if(i>=list.length){busy=false;try{inp.value=''}catch(e){}clearInterval(watchT);draw();$('st').textContent=ok?(ok===1?'Фото добавлено ✓ Теперь нажмите «Отправить в альбом»':'Добавлено фото: '+ok+' ✓'):$('st').textContent;return}
+    var f=list[i++];if(left()<=0){$('st').textContent='Лимит 10 фото';return next()}
+    Promise.all([toJpeg(f),shotDate(f)]).then(function(r){photos.push({data:r[0].data,thumb:r[0].thumb,shot:r[1]});ok++;dlog('готово '+r[0].w+'×'+r[0].h+(r[1]?' · снято '+r[1]:''));draw();next()})
+      .catch(function(err){dlog('не уменьшилось ('+err.message+'), беру как есть');
+        var r=new FileReader();r.onload=function(){var d=String(r.result);photos.push({data:d.split(',')[1],thumb:d.length<3e6?d:'',shot:''});ok++;draw();next()};
+        r.onerror=function(){$('st').textContent='Не получилось прочитать фото';next()};r.readAsDataURL(f)})})()}
+['cam','gal'].forEach(function(id){var el=$(id);el.addEventListener('change',onPick);el.addEventListener('input',onPick);
+  el.addEventListener('click',function(){dlog('открыт выбор: '+id);startWatch()})});
+// запасной путь: если iPhone не прислал событие, сами смотрим, появился ли файл
+var watchT=0,watchN=0;
+function check(src){['cam','gal'].forEach(function(id){var el=$(id);if(el.files&&el.files.length){dlog('нашёл файл ('+src+')');onPick({target:el,type:src})}})}
+function startWatch(){clearInterval(watchT);watchN=0;watchT=setInterval(function(){check('проверка');if(++watchN>400)clearInterval(watchT)},400)}
+window.addEventListener('focus',function(){setTimeout(function(){check('focus')},300)});
+document.addEventListener('visibilitychange',function(){if(!document.hidden)setTimeout(function(){check('возврат')},300)});
+window.addEventListener('pageshow',function(e){dlog('pageshow'+(e.persisted?' (из памяти)':''))});
+
+// Отправка: по 3 фото одновременно — так в несколько раз быстрее
+$('send').onclick=function(){var who=un.value.trim();
+  if(!fullName(who)){un.classList.add('err');un.focus();$('st').textContent='Напишите имя и фамилию';return}
+  var todo=photos.filter(function(p){return !p.done});$('send').disabled=true;var idx=0,doneN=0,fail=null,live=0;
+  function st(){$('st').textContent='Отправляю… '+doneN+' из '+todo.length}st();
+  function finish(){if(fail){var m=String(fail.message);
+      $('st').textContent=(doneN?'Отправлено '+doneN+'. ':'')+(m==='limit'?'Лимит 10 фото уже набран':m==='closed'?'Приём фото закрыт':m==='bad ticket'?'Билет не найден — сканируйте QR ещё раз':m==='blocked'?'Загрузка с этого билета закрыта':m==='busy'?'Сервер занят, нажмите ещё раз через минуту':m==='size'?'Фото слишком большое':'Не отправилось. Проверьте интернет и нажмите ещё раз');draw();$('send').disabled=false;return}
+    var st=$('st');st.textContent='Спасибо! Фото отправлены ✓';st.classList.remove('ok');void st.offsetWidth;st.classList.add('ok');var r=$('send').getBoundingClientRect();confetti(r.left+r.width/2,r.top,50);draw()}
+  function work(){if(fail||idx>=todo.length){if(--live===0)finish();return}var p=todo[idx++];
+    fetch(UPLOAD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:n,k:key,name:who,dev:dev,shot:p.shot,data:p.data})})
+     .then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'error');sent=Math.max(sent,j.count||0);p.done=true;p.data=null;doneN++;try{localStorage.setItem('ledger-sent-'+n,sent)}catch(e){}draw();st();work()})
+     .catch(function(err){fail=err;work()})}
+  live=Math.min(3,todo.length);for(var w=0;w<live;w++)work()};
+draw();
+// что надеть
+var LOOKS=[[['🎄','Рождественский свитер','С оленями или снежинками.'],['👔','Рубашка поярче','Красная, зелёная или в клетку.'],['🧥','Пиджак','Поверх водолазки или свитшота.'],['🦌','Праздничная деталь','Носки с оленями, рожки, колпак.']],
+ [['👗','Платье','Красное, зелёное, с блеском.'],['✨','Блеск','Пайетки или яркие серьги.'],['🧶','Уютный вариант','Нарядный свитер + юбка.'],['🎅','Деталь','Рожки или колпак.']],
+ [['🧝','Костюм','Эльф, олень, снежинка, Санта.'],['🎄','Рождественский свитер','Тепло и празднично.'],['🎀','Как на утренник','Рубашка или платье.'],['🕶','Деталь','Очки или рожки на входе.']]];
+function wear(k){$('wl').innerHTML=LOOKS[k].map(function(l){return '<div><em>'+l[0]+'</em><p style="margin:0"><b>'+l[1]+'</b><span>'+l[2]+'</span></p></div>'}).join('');
+  [].forEach.call($('wt').children,function(b){b.classList.toggle('on',+b.dataset.k===k)})}
+$('wt').onclick=function(e){var b=e.target.closest('button');if(b)wear(+b.dataset.k)};wear(0);
+</script>
+</body>
+</html>

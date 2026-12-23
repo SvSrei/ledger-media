@@ -1,0 +1,216 @@
+/* LEDGER Christmas Eve — альбом фото (общий для страницы билета и галереи).
+   LedgerAlbum(root, opts) — рисует панель, сетку/ленту, просмотр на весь экран и слайд-шоу.
+   opts: api, demo, dev, voteEnd (Date), name(): string, setName(v), nameOk(v), sameName(a,b), fx(kind), burst(x,y,n), onInfo(text) */
+(function () {
+  const STYLE = `
+.la{--la-ink:#141414;--la-soft:#5c574f;--la-red:#e8392f;--la-line:#ddd5c6}
+.la-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 10px}
+.la-seg{display:flex;border:1.5px solid var(--la-ink);border-radius:22px;overflow:hidden}
+.la-seg button{min-height:42px;padding:6px 14px;border:0;background:#fff;color:var(--la-ink);font:600 14px Montserrat,sans-serif;cursor:pointer;transition:background .2s,color .2s}
+.la-seg button[aria-pressed=true]{background:var(--la-ink);color:#fff}
+.la-seg svg{width:18px;height:18px;vertical-align:-4px;fill:none;stroke:currentColor;stroke-width:2}
+.la-btn{min-height:44px;padding:8px 16px;border-radius:22px;border:1.5px solid var(--la-ink);background:#fff;color:var(--la-ink);font:700 14px Montserrat,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.la-btn.red{background:var(--la-red);border-color:var(--la-red);color:#fff;margin-left:auto}
+.la-btn b{background:var(--la-ink);color:#fff;border-radius:10px;padding:0 7px;font-size:12px}
+.la-panel{background:#fff;border:1.5px solid var(--la-line);border-radius:16px;padding:12px;margin-bottom:10px;box-shadow:0 12px 30px -16px rgba(0,0,0,.35);animation:la-in .25s ease both}
+.la-panel input{width:100%;min-height:44px;border-radius:10px;border:1.5px solid var(--la-line);padding:0 12px;font:500 16px Montserrat,sans-serif;margin-bottom:8px}
+.la-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:2px 10px;max-height:260px;overflow:auto}
+.la-list label{display:flex;align-items:center;gap:10px;min-height:40px;padding:4px 6px;border-radius:8px;cursor:pointer;font-size:15px}
+.la-list label:hover{background:#f6f2ea}.la-list input{width:20px;height:20px;margin:0;accent-color:var(--la-red)}
+.la-list span{flex:1}.la-list small{color:var(--la-soft)}
+.la-pf{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
+.la-sel{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.la-sel button{min-height:34px;padding:4px 10px 4px 12px;border-radius:17px;border:0;background:var(--la-ink);color:#fff;font:600 13px Montserrat,sans-serif;cursor:pointer}
+.la-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px}
+@media(min-width:700px){.la-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}}
+.la-cell{position:relative;will-change:transform}
+.la-ph{padding:0;border:0;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#e9e2d4;cursor:pointer;display:block}
+.la-ph img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .5s,transform .4s}
+.la-ph img.ld{opacity:1}.la-ph:hover img{transform:scale(1.04)}
+.la-hrt{position:absolute;right:5px;bottom:5px;display:inline-flex;align-items:center;gap:4px;min-height:32px;padding:3px 9px;border-radius:16px;background:rgba(0,0,0,.55);color:#fff;font:700 13px Montserrat,sans-serif;cursor:pointer;border:0}
+.la-hrt svg{width:16px;height:16px;fill:none;stroke:#fff;stroke-width:2;transition:transform .3s}
+.la-hrt.on svg{fill:var(--la-red);stroke:var(--la-red)}.la-hrt.pop svg{animation:la-pop .45s ease}
+@keyframes la-pop{40%{transform:scale(1.6)}}
+.la-medal{position:absolute;left:5px;top:5px;width:26px;height:26px;border-radius:50%;background:#f6d36b;color:#111;font:800 13px Montserrat,sans-serif;display:grid;place-items:center;box-shadow:0 2px 6px rgba(0,0,0,.3)}
+.la-feedwrap{position:relative}
+.la-feed{display:flex;gap:10px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:10px;scrollbar-width:thin;cursor:grab;overscroll-behavior-x:contain}
+.la-feed.drag{cursor:grabbing;scroll-snap-type:none}
+.la-card{flex:none;scroll-snap-align:center;position:relative;height:min(62vh,560px);border-radius:14px;overflow:hidden;background:#e9e2d4}
+.la-card img{height:100%;width:auto;max-width:86vw;object-fit:cover;display:block;opacity:0;transition:opacity .5s;-webkit-user-drag:none;user-select:none}
+.la-card img.ld{opacity:1}
+.la-card .la-cap{position:absolute;left:0;right:0;bottom:0;padding:30px 12px 10px;background:linear-gradient(transparent,rgba(0,0,0,.6));color:#fff;font:600 14px Montserrat,sans-serif;display:flex;justify-content:space-between;align-items:flex-end}
+.la-card .la-hrt{position:static}
+.la-arr{position:absolute;top:50%;translate:0 -50%;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.92);color:#111;font-size:24px;cursor:pointer;box-shadow:0 4px 12px rgba(0,0,0,.25);z-index:2}
+.la-arr.l{left:6px}.la-arr.r{right:6px}
+.la-demo{width:100%;height:100%;display:grid;place-items:end start;padding:8px;color:#fff;font:700 12px Montserrat,sans-serif}
+.la-empty{padding:30px 0;color:var(--la-soft);text-align:center}
+.la-lb{position:fixed;inset:0;z-index:80;background:#050806;display:flex;flex-direction:column;opacity:0;pointer-events:none;transition:opacity .35s;touch-action:pan-y}
+.la-lb.on{opacity:1;pointer-events:auto}
+.la-stage{position:relative;flex:1;overflow:hidden}
+.la-stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0;transition:opacity .9s ease;-webkit-user-drag:none;user-select:none}
+.la-stage img.cur{opacity:1}
+.la-lb.nav .la-stage img{transition:opacity .35s ease}
+.la-stage img.fx-zin{animation:la-zin 5s ease-out both}.la-stage img.fx-zout{animation:la-zout 5s ease-out both}
+.la-stage img.fx-pl{animation:la-pl 5s ease-in-out both}.la-stage img.fx-pr{animation:la-pr 5s ease-in-out both}
+.la-stage img.fx-up{animation:la-up 5s ease-out both}.la-stage img.fx-rot{animation:la-rot 5s ease-out both}
+@keyframes la-zin{from{transform:scale(1)}to{transform:scale(1.14)}}
+@keyframes la-zout{from{transform:scale(1.16)}to{transform:scale(1)}}
+@keyframes la-pl{from{transform:scale(1.12) translateX(3%)}to{transform:scale(1.12) translateX(-3%)}}
+@keyframes la-pr{from{transform:scale(1.12) translateX(-3%)}to{transform:scale(1.12) translateX(3%)}}
+@keyframes la-up{from{transform:scale(1.1) translateY(3%)}to{transform:scale(1.1) translateY(-2%)}}
+@keyframes la-rot{from{transform:scale(1.15) rotate(-1.5deg)}to{transform:scale(1.03) rotate(0)}}
+.la-bar{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px 16px calc(14px + env(safe-area-inset-bottom));color:#fff;font:600 15px Montserrat,sans-serif}
+.la-bar .la-hrt{position:static;min-height:42px;font-size:15px;padding:6px 14px;background:rgba(255,255,255,.14)}
+.la-lb .x,.la-lb .p,.la-lb .n{position:absolute;z-index:3;width:52px;height:52px;border-radius:50%;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:26px;cursor:pointer}
+.la-lb .x{top:calc(12px + env(safe-area-inset-top));right:12px}.la-lb .p{left:12px;top:45%}.la-lb .n{right:12px;top:45%}
+.la-lb.show .p,.la-lb.show .n{opacity:0;pointer-events:none}
+.la-prog{position:absolute;left:0;top:0;height:3px;background:var(--la-red);width:0;z-index:3}
+.la-lb.show .la-prog{animation:la-prog 5s linear both}
+@keyframes la-prog{to{width:100%}}
+@keyframes la-in{from{opacity:0;transform:translateY(-6px)}}
+@media (prefers-reduced-motion:reduce){.la *{animation:none!important;transition:none!important}.la-stage img{animation:none!important}}`;
+
+  const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.4 3.3 5 6.6 5c2 0 3.6 1.2 4.4 2.7h2C13.8 6.2 15.4 5 17.4 5c3.3 0 5.5 3.4 4.1 6.8C19.5 16.4 12 21 12 21z"/></svg>';
+  const ICO = { grid: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>', feed: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="2"/><path d="M18 6v12M22 8v8"/></svg>' };
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+  window.LedgerAlbum = function (root, o) {
+    if (!document.getElementById('la-css')) { const st = document.createElement('style'); st.id = 'la-css'; st.textContent = STYLE; document.head.append(st); }
+    const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+    const voting = () => !!o.voteEnd && Date.now() < o.voteEnd.getTime();
+    let items = [], sort = 'top', picked = new Set(), budget = { left: null, max: null }, q = '';
+    let view = ls('ledger-view') || (matchMedia('(min-width:768px)').matches ? 'feed' : 'grid');
+    root.classList.add('la');
+    root.innerHTML = `${o.vote ? '<div class="la-vote" data-vote></div>' : ''}
+<div class="la-tools">
+ <div class="la-seg" role="group" aria-label="Порядок"><button data-sort="top">Лучшие</button><button data-sort="new">По порядку</button></div>
+ <div class="la-seg" role="group" aria-label="Вид"><button data-view="grid" aria-label="Сеткой">${ICO.grid}</button><button data-view="feed" aria-label="Лентой">${ICO.feed}</button></div>
+ <button class="la-btn" data-authors aria-expanded="false">Авторы <b data-count></b> ▾</button>
+ <button class="la-btn red" data-play>▶ Слайд-шоу</button>
+</div>
+<div class="la-panel" data-panel hidden><input data-q placeholder="Найти по имени" aria-label="Найти автора"><div class="la-list" data-list></div>
+ <div class="la-pf"><button class="la-btn" data-clear>Показать всех</button><button class="la-btn" data-done style="background:#141414;color:#fff">Готово</button></div></div>
+<div class="la-sel" data-sel></div>
+<div data-body></div>`;
+    const $ = s => root.querySelector(s);
+    const lb = document.createElement('div'); lb.className = 'la-lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', 'Просмотр фото');
+    lb.innerHTML = '<div class="la-prog"></div><div class="la-stage"><img alt=""><img alt=""></div><div class="la-bar"><span data-cap></span><span data-lh></span></div><button class="x" aria-label="Закрыть">×</button><button class="p" aria-label="Предыдущее фото">‹</button><button class="n" aria-label="Следующее фото">›</button>';
+    document.body.append(lb);
+
+    const src = (a, w) => a.demo ? a.demoSrc : `https://drive.google.com/thumbnail?id=${encodeURIComponent(a.id)}&sz=w${w}`;
+    const rank = (a, b) => (b.hearts - a.hearts) || (a.ts - b.ts);
+    const shown = () => { let l = picked.size ? items.filter(a => picked.has(a.name)) : items.slice(); return sort === 'top' ? l.sort(rank) : l.sort((a, b) => a.ts - b.ts); };
+    const top3 = () => items.filter(a => a.hearts > 0).sort(rank).slice(0, 3).map(a => a.id);
+    const heart = (a, pop) => `<button class="la-hrt${a.mine ? ' on' : ''}${pop ? ' pop' : ''}" data-like="${esc(a.id)}" aria-label="Голос, ${a.hearts}" ${o.vote && voting() ? '' : 'disabled style="cursor:default"'}>${HEART}${a.hearts}</button>`;
+    const img = (a, w) => a.demo ? `<span class="la-demo" style="background:${a.c}">${esc(a.name)}</span>` : `<img src="${src(a, w)}" alt="Фото: ${esc(a.name)}" loading="lazy" draggable="false" onload="this.classList.add('ld')">`;
+
+    // ---------- рисование с плавной перестановкой (FLIP) ----------
+    let popId = null;
+    const render = () => {
+      root.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === sort));
+      root.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
+      $('[data-count]').textContent = picked.size ? picked.size : 'все';
+      $('[data-sel]').innerHTML = [...picked].map(n => `<button data-un="${esc(n)}" aria-label="Убрать ${esc(n)}">${esc(n)} ×</button>`).join('');
+      if (o.vote) $('[data-vote]').innerHTML = o.vote.line(budget);
+      const list = shown(), t3 = top3(), body = $('[data-body]');
+      if (!items.length) { body.innerHTML = ''; return; }
+      if (view === 'grid') {
+        const before = {}; body.querySelectorAll('.la-cell').forEach(e => before[e.dataset.id] = e.getBoundingClientRect());
+        body.innerHTML = `<div class="la-grid">${list.map((a, i) => `<div class="la-cell" data-id="${esc(a.id)}"><button class="la-ph" data-open="${i}" aria-label="Открыть фото ${i + 1}">${img(a, 400)}</button>${sort === 'top' && t3.includes(a.id) ? `<b class="la-medal">${t3.indexOf(a.id) + 1}</b>` : ''}${heart(a, a.id === popId)}</div>`).join('')}</div>`;
+        body.querySelectorAll('.la-cell').forEach(e => { const r0 = before[e.dataset.id]; if (!r0 || !e.animate) return; const r1 = e.getBoundingClientRect(); const dx = r0.left - r1.left, dy = r0.top - r1.top;
+          if (dx || dy) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
+      } else {
+        const sc = body.querySelector('.la-feed'), keep = sc ? sc.scrollLeft : 0;
+        body.innerHTML = `<div class="la-feedwrap"><button class="la-arr l" data-feed="-1" aria-label="Назад">‹</button><div class="la-feed" tabindex="0" aria-label="Лента фото">${list.map((a, i) => `<div class="la-card" data-id="${esc(a.id)}" style="${a.demo ? 'width:min(70vw,420px)' : ''}">${img(a, 1000).replace('class="la-demo"', 'class="la-demo" data-open="' + i + '"').replace('<img ', `<img data-open="${i}" `)}${sort === 'top' && t3.includes(a.id) ? `<b class="la-medal" style="width:32px;height:32px;font-size:15px;left:10px;top:10px">${t3.indexOf(a.id) + 1}</b>` : ''}<div class="la-cap"><span>${esc(a.name)}</span>${heart(a, a.id === popId)}</div></div>`).join('')}</div><button class="la-arr r" data-feed="1" aria-label="Вперёд">›</button></div>`;
+        const f = body.querySelector('.la-feed'); f.scrollLeft = keep; dragScroll(f);
+      }
+      popId = null;
+    };
+
+    // перетаскивание ленты мышью (на телефоне — обычный свайп пальцем)
+    const dragScroll = el => {
+      let x0 = 0, s0 = 0, moved = false, down = false;
+      el.addEventListener('pointerdown', e => { if (e.pointerType !== 'mouse') return; down = true; moved = false; x0 = e.clientX; s0 = el.scrollLeft; });
+      addEventListener('pointermove', e => { if (!down) return; const d = e.clientX - x0; if (Math.abs(d) > 5) { moved = true; el.classList.add('drag'); } el.scrollLeft = s0 - d; });
+      addEventListener('pointerup', () => { if (!down) return; down = false; el.classList.remove('drag'); if (moved) { el.dataset.moved = '1'; setTimeout(() => delete el.dataset.moved, 50); snap(el); } });
+    };
+    const snap = el => { const cards = [...el.children], mid = el.scrollLeft + el.clientWidth / 2; let best = cards[0];
+      cards.forEach(c => { if (Math.abs(c.offsetLeft + c.offsetWidth / 2 - mid) < Math.abs(best.offsetLeft + best.offsetWidth / 2 - mid)) best = c; });
+      if (best) el.scrollTo({ left: best.offsetLeft - (el.clientWidth - best.offsetWidth) / 2, behavior: 'smooth' }); };
+
+    // ---------- голосование ----------
+    const like = async id => {
+      const a = items.find(x => x.id === id); if (!a || !o.vote) return;
+      const r = o.vote.check(a, budget); if (r) return o.onInfo && o.onInfo(r);
+      a.mine = !a.mine; a.hearts += a.mine ? 1 : -1; if (budget.left !== null) budget.left += a.mine ? -1 : 1;
+      if (a.mine && o.fx) o.fx('ok');
+      // сначала сердечко «прыгает» на месте, и только потом фото плавно переезжает на новое место
+      root.querySelectorAll(`[data-like="${CSS.escape(id)}"]`).forEach(b => { b.classList.toggle('on', a.mine); b.classList.add('pop'); b.lastChild.textContent = a.hearts; });
+      if (lb.classList.contains('on')) lbCap();
+      setTimeout(() => { popId = null; render(); }, 700);
+      if (a.demo || !o.api) return;
+      try { const j = await o.vote.send(id); if (j.ok) { Object.assign(a, j.item); budget = { left: j.left, max: j.max }; } else { a.mine = !a.mine; a.hearts += a.mine ? 1 : -1; if (j.left !== undefined) budget = { left: j.left, max: j.max }; o.onInfo && o.onInfo(o.vote.err(j)); } setTimeout(render, 750); if (lb.classList.contains('on')) lbCap(); } catch (e) {}
+    };
+
+    // ---------- просмотр и слайд-шоу ----------
+    let li = 0, timer = null, front = 0;
+    const layers = lb.querySelectorAll('.la-stage img');
+    const FX = ['fx-zin', 'fx-zout', 'fx-pl', 'fx-pr', 'fx-up', 'fx-rot'];
+    const lbCap = () => { const a = shown()[li]; if (!a) return; lb.querySelector('[data-cap]').textContent = `${a.name} · ${li + 1} из ${shown().length}`; lb.querySelector('[data-lh]').innerHTML = heart(a); };
+    const showAt = (i, effect) => {
+      const list = shown(); if (!list.length) return; li = (i + list.length) % list.length; const a = list[li];
+      const next = layers[1 - front], cur = layers[front];
+      const go = () => { FX.forEach(c => next.classList.remove(c)); void next.offsetWidth; if (effect) next.classList.add(FX[Math.floor(Math.random() * FX.length)]);
+        next.classList.add('cur'); cur.classList.remove('cur'); front = 1 - front; lbCap();
+        const p = lb.querySelector('.la-prog'); p.style.animation = 'none'; void p.offsetWidth; p.style.animation = '';
+        const n2 = list[(li + 1) % list.length]; if (n2 && !n2.demo) new Image().src = src(n2, 1600); };   // заранее грузим следующее
+      if (a.demo) { next.removeAttribute('src'); next.style.background = a.c; go(); return; }
+      next.style.background = ''; next.onload = go; next.onerror = go; next.src = src(a, 1600);
+    };
+    const open = i => { lb.classList.add('on', 'nav'); lb.classList.remove('show'); layers.forEach(l => l.classList.remove('cur')); showAt(i, false); };
+    const close = () => { lb.classList.remove('on', 'show'); clearInterval(timer); timer = null; };
+    const step = d => { if (timer) return; showAt(li + d, false); };
+    const play = () => { lb.classList.add('on', 'show'); lb.classList.remove('nav'); layers.forEach(l => l.classList.remove('cur')); showAt(0, true); clearInterval(timer); timer = setInterval(() => showAt(li + 1, true), 5000); };
+    lb.querySelector('.x').onclick = close; lb.querySelector('.p').onclick = () => step(-1); lb.querySelector('.n').onclick = () => step(1);
+    lb.addEventListener('click', e => { const h = e.target.closest('[data-like]'); if (h) like(h.dataset.like); });
+    // свайп пальцем и перетаскивание мышью в просмотре
+    let sx = null; lb.querySelector('.la-stage').addEventListener('pointerdown', e => { sx = e.clientX; });
+    addEventListener('pointerup', e => { if (sx === null || !lb.classList.contains('on')) { sx = null; return; } const d = e.clientX - sx; sx = null; if (Math.abs(d) > 50) { if (timer) { clearInterval(timer); timer = null; lb.classList.remove('show'); lb.classList.add('nav'); } step(d < 0 ? 1 : -1); } });
+    addEventListener('keydown', e => { if (!lb.classList.contains('on')) return; if (e.key === 'ArrowRight') step(1); if (e.key === 'ArrowLeft') step(-1); if (e.key === 'Escape') close(); });
+
+    // ---------- панель «Авторы» ----------
+    const names = () => { const m = {}; items.forEach(a => m[a.name] = (m[a.name] || 0) + 1); return Object.entries(m).sort((x, y) => y[1] - x[1]); };
+    const drawList = () => { $('[data-list]').innerHTML = names().filter(([n]) => n.toLowerCase().includes(q)).map(([n, c]) => `<label><input type="checkbox" value="${esc(n)}" ${picked.has(n) ? 'checked' : ''}><span>${esc(n)}</span><small>${c} фото</small></label>`).join('') || '<div class="la-empty">Никого не нашли</div>'; };
+    root.addEventListener('click', e => {
+      const t = e.target;
+      const s = t.closest('[data-sort]'); if (s) { sort = s.dataset.sort; render(); return; }
+      const v = t.closest('[data-view]'); if (v) { view = v.dataset.view; ls('ledger-view', view); render(); return; }
+      if (t.closest('[data-authors]')) { const p = $('[data-panel]'); p.hidden = !p.hidden; t.closest('[data-authors]').setAttribute('aria-expanded', !p.hidden); if (!p.hidden) { drawList(); } return; }
+      if (t.closest('[data-done]')) { $('[data-panel]').hidden = true; return; }
+      if (t.closest('[data-clear]')) { picked.clear(); drawList(); render(); return; }
+      const u = t.closest('[data-un]'); if (u) { picked.delete(u.dataset.un); render(); return; }
+      if (t.closest('[data-play]')) { if (shown().length) play(); return; }
+      const fd = t.closest('[data-feed]'); if (fd) { const f = $('.la-feed'); f.scrollBy({ left: f.clientWidth * .8 * +fd.dataset.feed, behavior: 'smooth' }); return; }
+      const h = t.closest('[data-like]'); if (h) { like(h.dataset.like); return; }
+      const op = t.closest('[data-open]'); if (op) { const f = $('.la-feed'); if (f && f.dataset.moved) return; open(+op.dataset.open); return; }
+      if (o.vote && o.vote.click) o.vote.click(e, render);
+    });
+    root.addEventListener('change', e => { if (e.target.matches('[data-list] input')) { e.target.checked ? picked.add(e.target.value) : picked.delete(e.target.value); render(); } });
+    root.addEventListener('input', e => { if (e.target.matches('[data-q]')) { q = e.target.value.trim().toLowerCase(); drawList(); } });
+
+    // ---------- данные ----------
+    const demo = () => {
+      const nm = ['Маша Королёва', 'Дима Смирнов', 'Анна Петрова', 'Дима Смирнов', 'Маша Королёва', 'Олег Иванов', 'Анна Петрова', 'Маша Королёва', 'Дима Смирнов', 'Вита', 'Евгениос', 'Катя Белова'];
+      const c = ['#c8261e', '#1d4a32', '#b98a2e', '#2c3e66', '#7a2e5a', '#3c6e4f', '#c8261e', '#1d4a32', '#b98a2e', '#5b3a8c', '#2f6f73', '#8a4b2a'];
+      items = nm.map((x, i) => ({ demo: 1, id: 'd' + i, name: x, c: c[i], hearts: [12, 4, 15, 2, 7, 18, 5, 5, 3, 9, 1, 6][i], mine: false, ts: i }));
+      budget = { left: 3, max: 3 }; render(); o.onLoad && o.onLoad(items);
+    };
+    const load = async () => {
+      if (o.demo || !o.api) return demo();
+      try { const j = await (await fetch(o.api + '?a=album&dev=' + encodeURIComponent(o.dev || '') + '&name=' + encodeURIComponent(o.name ? o.name() : ''))).json();
+        if (j.ok) { items = j.items; budget = { left: j.left, max: j.max }; render(); o.onLoad && o.onLoad(items); } } catch (e) {}
+    };
+    load();
+    return { reload: load, render, items: () => items, top: () => items.slice().sort(rank) };
+  };
+})();
