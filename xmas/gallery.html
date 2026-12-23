@@ -138,7 +138,7 @@ const EVENT={
   winner:null           // после проверки голосов: {id:'id файла из альбома', name:'Маша Королёва'}
 };
 const API='https://script.google.com/macros/s/AKfycbxq4ReBkBIT-HiHtFAMV8deBXlJUnwOmrBg62mI5CGapeUGNYWSMuaIL6bheSq-Cu_m/exec';
-const UPLOAD_END=new Date('2026-12-26T23:59:00+03:00'),VOTE_END=new Date('2026-12-26T23:59:00+03:00');
+const UPLOAD_END=new Date('2026-12-25T23:59:00+03:00'),VOTE_END=new Date('2026-12-27T23:59:00+03:00');
 // ======================================================================
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -149,13 +149,13 @@ const fmt=n=>Number(n).toLocaleString('ru-RU');
 
 $('facts').innerHTML=[`<span>${esc(EVENT.date)} · ${esc(EVENT.place)}</span>`,EVENT.guests?`<span><b>${fmt(EVENT.guests)}</b> гостей</span>`:'',EVENT.raised?`<span>собрали <b>${fmt(EVENT.raised)} ₽</b></span>`:''].join('');
 const now=Date.now();
-$('state').innerHTML=now<UPLOAD_END.getTime()?'Фото можно добавить <b>до 26 декабря</b> по QR с билета':now<VOTE_END.getTime()?'Голосуйте за лучшее фото — <b>до 26 декабря</b>':'Голосование завершено. Спасибо!';
+$('state').innerHTML=now<UPLOAD_END.getTime()?'Фото можно добавить <b>до 25 декабря</b> по QR с билета, голосование — до 27 декабря':now<VOTE_END.getTime()?'Голосуйте за лучшее фото — <b>до 27 декабря</b>':'Голосование завершено. Спасибо!';
 $('did').innerHTML=EVENT.did.map(t=>`<li>${esc(t)}</li>`).join('');
 if(EVENT.charity){$('money').hidden=false;$('money').innerHTML=`Деньги переданы: <b>${esc(EVENT.charity)}</b>`}
 const winner=items=>{const box=$('winbox');
   if(EVENT.winner){const w=EVENT.winner;box.innerHTML=`<h2>Лучшее фото вечера</h2><div class="row"><div class="pic"><img src="${thumb(w.id,1600)}" alt="Фото-победитель"><b>★ Победитель</b></div><div><p>Автор фото</p><h3>${esc(w.name)}</h3><p>По голосам учеников LEDGER.</p><span class="prize">Приз: сувенир из Британии + стикер «Лучший фотограф»</span></div></div>`;return}
   const top=items.filter(a=>a.hearts>0).sort((a,b)=>b.hearts-a.hearts).slice(0,3);
-  box.innerHTML=`<h2>Фото-конкурс</h2><p style="color:#444;margin-top:10px">${now<VOTE_END.getTime()?'Голосование идёт до 26 декабря. Победителя по голосам учеников объявим 1 января.':'Голосование завершено — подводим итоги, победителя объявим совсем скоро.'}</p>`+
+  box.innerHTML=`<h2>Фото-конкурс</h2><p style="color:#444;margin-top:10px">${now<VOTE_END.getTime()?'Голосование идёт до 27 декабря. Победителя по голосам объявим 28 декабря.':'Голосование завершено — подводим итоги, победителя объявим совсем скоро.'}</p>`+
    (top.length?`<div class="top3">${top.map((a,i)=>`<div>${a.demo?`<span style="inset:0;border-radius:0;background:${a.c}"></span>`:`<img src="${thumb(a.id,600)}" alt="">`}<span>${i+1} место · ${esc(a.name)} · ♥ ${a.hearts}</span></div>`).join('')}</div>`:'')};
 winner([]);
 

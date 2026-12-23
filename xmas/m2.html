@@ -181,7 +181,7 @@ h1{background:linear-gradient(100deg,#f6f3ec 30%,#f6d36b 45%,#fff 50%,#f6f3ec 65
     <div class="prz">★ Автор лучшего фото получит приз!</div>
     <p class="lim" id="lim">До <b>10 фото</b> с билета — только самые красивые</p>
     <div id="before" class="msg" hidden>Загрузка откроется <b>24 декабря в 17:00</b></div>
-    <div id="after" class="msg" hidden>Приём фото закрыт 26 декабря. Спасибо!<br><a href="gallery.html" style="color:#111">Смотреть галерею →</a></div>
+    <div id="after" class="msg" hidden>Приём фото закрыт 25 декабря. Спасибо!<br><a href="gallery.html" style="color:#111">Смотреть галерею →</a></div>
     <div id="live" hidden>
       <div class="left" id="left" hidden></div>
       <label class="f" for="uname">Имя и фамилия</label>
@@ -247,7 +247,7 @@ $('hit').onclick=function(){var c=$('tk');c.classList.toggle('open');if(c.classL
   e.style.left=Math.random()*100+'%';e.style.fontSize=(i%3?6+Math.random()*6:10+Math.random()*8)+'px';e.style.animationDuration=(7+Math.random()*7)+'s';e.style.animationDelay=(-Math.random()*12)+'s';top.appendChild(e)}})();
 
 // когда можно загружать
-var OPEN=Date.parse('2026-12-24T14:00:00Z'),CLOSE=Date.parse('2026-12-26T20:59:00Z');
+var OPEN=Date.parse('2026-12-24T14:00:00Z'),CLOSE=Date.parse('2026-12-25T20:59:00Z');
 var now=Date.now(),phase=TEST?'live':now<OPEN?'before':now<CLOSE?'live':'after';
 if(!n)phase='none';
 function showPhase(){$('before').hidden=phase!=='before';$('after').hidden=phase!=='after';$('live').hidden=phase!=='live'}

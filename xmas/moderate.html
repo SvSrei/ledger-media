@@ -152,8 +152,8 @@ const card=(it,i)=>`<article class="cd" data-id="${esc(it.id)}" style="animation
 const skel=n=>Array.from({length:n},()=>'<article class="cd sk"><div class="ph"></div><div class="meta"><div style="width:70%"></div><div style="width:45%"></div></div><div class="act"><div class="btn" style="background:#ece6da"></div><div class="btn" style="background:#ece6da"></div></div></article>').join('');
 const HINT={review:n=>n?`Ждут проверки: ${n}. Подпись — это имя того, кто отправил фото, а не того, кто на нём.`:'',album:n=>n?`В альбоме: ${n}. Эти фото видны всем на сайте.`:'',deleted:n=>n?`Удалённых: ${n}. Их никто не видит; можно вернуть на проверку.`:''};
 const EMPTY={review:'Новых фото нет ✦',album:'В альбоме пока пусто',deleted:'Удалённых фото нет'};
-// переключатель загрузки фото: Авто (по расписанию 24.12 17:00 — 26.12 23:59) / Открыта / Закрыта
-const UPTXT={auto:'по расписанию: 24.12, 17:00 — 26.12, 23:59',open:'открыта для всех билетов прямо сейчас',closed:'закрыта для всех билетов (билет 000 работает всегда)'};
+// переключатель загрузки фото: Авто (по расписанию 24.12 17:00 — 25.12 23:59) / Открыта / Закрыта
+const UPTXT={auto:'по расписанию: 24.12, 17:00 — 25.12, 23:59',open:'открыта для всех билетов прямо сейчас',closed:'закрыта для всех билетов (билет 000 работает всегда)'};
 const showUp=j=>{if(!j||!j.ok)return;$('upsw').hidden=false;document.querySelectorAll('#upsw [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===j.mode)));
   $('upst').textContent=(j.open?'Сейчас открыта':'Сейчас закрыта')+' · '+UPTXT[j.mode]};
 const upload=async mode=>{try{const j=await call(mode?{a:'modupload',mode}:{a:'modupload'});if(j.ok){showUp(j);if(mode)toast(j.open?'Загрузка фото открыта':'Загрузка фото закрыта')}else if(mode)fail(j)}catch(e){if(mode)toast('Нет связи')}};
