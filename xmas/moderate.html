@@ -51,6 +51,7 @@ button,input{font:inherit}
     <button data-w="album" aria-pressed="false">В альбоме <span data-n="album"></span></button>
     <button data-w="deleted" aria-pressed="false">Удалённые <span data-n="deleted"></span></button>
     <button data-w="votes" aria-pressed="false">Голоса</button>
+    <button data-w="grinch" aria-pressed="false">Гринч</button>
   </div>
   <div class="upsw" id="upsw" hidden>
     <span>Загрузка фото:</span>
@@ -165,13 +166,13 @@ const load=async more=>{if(loading)return;loading=true;
   if(!items.length)$('grid').innerHTML=`<div class="empty">${EMPTY[where]}</div>`;else $('grid').insertAdjacentHTML('beforeend',j.items.map((it,i)=>card(it,i)).join(''));
   $('hint').textContent=HINT[where](total)}catch(e){$('grid').querySelectorAll('.sk').forEach(e=>e.remove());if(!items.length)$('grid').innerHTML='<div class="empty">Нет связи с сервером. Нажмите «Обновить».</div>'}
  loading=false};
-new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('app').hidden&&where!=='votes'&&items.length&&items.length<total)load(true)},{rootMargin:'400px'}).observe($('sent'));
+new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('app').hidden&&where!=='votes'&&where!=='grinch'&&items.length&&items.length<total)load(true)},{rootMargin:'400px'}).observe($('sent'));
 const fail=j=>{if(j.error==='password'||j.error==='busy'){pass='';try{sessionStorage.removeItem('ledger-mod')}catch(e){}show(false);$('lerr').textContent=j.error==='busy'?'Слишком много попыток. Подождите 5 минут.':'Неверный пароль'}else toast('Ошибка: '+j.error)};
-const show=on=>{$('login').hidden=on;$('app').hidden=!on||where==='votes';$('votes').hidden=!on||where!=='votes';$('tabs').hidden=!on;$('out').hidden=!on;if(!on)$('upsw').hidden=true};
+const show=on=>{$('login').hidden=on;$('app').hidden=!on||where==='votes'||where==='grinch';$('votes').hidden=!on||(where!=='votes'&&where!=='grinch');$('tabs').hidden=!on;$('out').hidden=!on;if(!on)$('upsw').hidden=true};
 $('login').onsubmit=async e=>{e.preventDefault();pass=$('pass').value.trim();if(!pass)return;$('lerr').textContent='Проверяю…';
  try{const j=await call({a:'modlogin'});if(j.ok){try{sessionStorage.setItem('ledger-mod',pass)}catch(e){}$('lerr').textContent='';show(true);load();counts();upload()}else fail(j)}catch(e){$('lerr').textContent='Нет связи с сервером'}};
 $('out').onclick=()=>{pass='';try{sessionStorage.removeItem('ledger-mod')}catch(e){}show(false)};
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;where=b.dataset.w;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));show(true);where==='votes'?votes():load()};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;where=b.dataset.w;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));show(true);where==='votes'?votes():where==='grinch'?grinch():load()};
 $('reload').onclick=()=>{load();counts()};
 
 // карточка: просмотр, подпись, действия
@@ -195,6 +196,18 @@ $('zx').onclick=()=>$('zoom').classList.remove('on');$('zoom').onclick=e=>{if(e.
 addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').classList.remove('on')});
 
 // вкладка «Голоса»
+// Grinch Mission: кто первым ввёл фразу и сколько попыток потратил
+const KIND={right:'✅ верно',wrong:'❌ мимо',missing:'❌ не все слова',order:'🔀 слова верные, порядок нет',shuffle:'🔀 просто переставляет',locked:'⏳ пауза'};
+const tm=ts=>new Date(ts).toLocaleTimeString('ru-RU',{timeZone:'Europe/Moscow'});
+const grinch=async()=>{const v=$('votes');v.innerHTML='<div class="empty">Загружаю…</div>';
+ try{const j=await call({a:'modgrinch'});if(!j.ok)return fail(j);
+  v.innerHTML=`<div class="bar"><p>Grinch Mission: <b>${j.solved.length}</b> разгадали. Время — московское.</p><button class="btn back" id="grel">Обновить</button></div>`
+   +(j.solved.length?j.solved.map((x,i)=>`<div class="vr"><div class="pl${i<3?' m':''}">${i+1}</div><div><b>${esc(x.name)}</b><br><span style="color:var(--soft)">${tm(x.ts)} · попыток: ${x.tries}</span></div></div>`).join(''):'<div class="empty">Пока никто не разгадал</div>')
+   +(j.tries.length?`<details style="margin-top:16px"><summary>Все попытки (последние ${j.tries.length})</summary>${j.tries.map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:14px">${tm(x.ts)} · <b>${esc(x.name)}</b> · ${KIND[x.kind]||x.kind} · №${x.tries}<br><span style="color:var(--soft)">${esc(x.words)}</span></div>`).join('')}</details>`:'')
+   +(TESTOK?`<p style="margin-top:16px"><button class="btn no" id="greset">Стереть результаты Гринча (тест)</button></p>`:'');
+  $('grel').onclick=grinch;
+  if(TESTOK){let armed=0;$('greset').onclick=async()=>{if(Date.now()-armed>4000){armed=Date.now();$('greset').textContent='Нажмите ещё раз — сотрёт всё';return}const r=await call({a:'modgrinchreset'});r.ok?(toast('Результаты стёрты'),grinch()):fail(r)}}
+ }catch(e){v.innerHTML='<div class="empty">Нет связи с сервером</div>'}};
 const votes=async()=>{const v=$('votes');v.innerHTML='<div class="empty">Считаю голоса…</div>';
  try{const j=await call({a:'modvotes'});if(!j.ok)return fail(j);const r=j.report;
   const warn=(r.multi.length?`<div class="warn"><h3>⚠ С одного телефона голосовали под разными именами</h3><ul>${r.multi.map(m=>`<li>${m.names.map(esc).join(', ')}</li>`).join('')}</ul></div>`:'')
