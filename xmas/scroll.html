@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script>/* Из России сайты на Cloudflare обрываются после первых 16 КБ — поэтому первым делом уводим на копию страницы на GitHub Pages (?stay=1 — остаться) */(function(){if(/(^|\.)ledger-school\.com$/.test(location.hostname)&&!/[?&]stay=1/.test(location.search))location.replace('https://svsrei.github.io/ledger-media/xmas/'+(location.pathname.split('/').pop()||'index.html')+location.search+location.hash)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>LEDGER Christmas Eve — тестовая версия со скроллом</title>
+<link rel="icon" href="/favicon.ico">
+<!-- ТЕСТ: отдельная страница по мотивам Scrolltide (layers + drawn path). Рабочие index.html / m.html не трогает. -->
+<style>
+html,body{background:#06120c;margin:0}
+@font-face{font-family:'Montserrat';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/montserrat-cyrillic-wght-normal.woff2) format('woff2-variations'),url(fonts/montserrat-cyrillic-wght-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Montserrat';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/montserrat-latin-wght-normal.woff2) format('woff2-variations'),url(fonts/montserrat-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Playfair Display';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/playfair-display-cyrillic-wght-normal.woff2) format('woff2-variations'),url(fonts/playfair-display-cyrillic-wght-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Playfair Display';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/playfair-display-latin-wght-normal.woff2) format('woff2-variations'),url(fonts/playfair-display-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:'Playfair Display';font-style:italic;font-display:swap;font-weight:100 900;src:url(fonts/playfair-display-cyrillic-wght-italic.woff2) format('woff2-variations'),url(fonts/playfair-display-cyrillic-wght-italic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:'Playfair Display';font-style:italic;font-display:swap;font-weight:100 900;src:url(fonts/playfair-display-latin-wght-italic.woff2) format('woff2-variations'),url(fonts/playfair-display-latin-wght-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+html.lenis,html.lenis body{height:auto}.lenis:not(.lenis-autoToggle).lenis-stopped{overflow:clip}.lenis [data-lenis-prevent],.lenis [data-lenis-prevent-wheel],.lenis [data-lenis-prevent-touch]{overscroll-behavior:contain}.lenis.lenis-smooth iframe{pointer-events:none}.lenis.lenis-autoToggle{transition-property:overflow;transition-duration:1ms;transition-behavior:allow-discrete}
+
+:root{--ink:#06120c;--ink2:#0b1d14;--paper:#efe9df;--text:#f4f0e8;--soft:rgba(244,240,232,.62);--accent:#e8392f;--gold:#f2c86b;
+ --e-out:cubic-bezier(.16,1,.3,1);--e-pop:cubic-bezier(.34,1.56,.64,1)}
+*{box-sizing:border-box}
+html{overflow-x:clip}
+body{overflow-x:clip;color:var(--text);font:400 17px/1.55 Montserrat,-apple-system,Arial,sans-serif;letter-spacing:-.01em;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.serif{font-family:'Playfair Display',Georgia,serif;font-style:italic;font-weight:500;letter-spacing:0}
+.hud{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;font-variant-numeric:tabular-nums;opacity:.75}
+.wrap{max-width:1100px;margin:0 auto;padding:0 22px}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:0 26px;border-radius:999px;font-weight:700;text-decoration:none;transition:transform .2s var(--e-out),background .2s}
+.pill.a{background:var(--accent);color:#fff}.pill.d{background:#111;color:#fff}.pill.o{border:1.5px solid currentColor}
+@media (hover:hover){.pill:hover{transform:translateY(-2px)}}
+
+/* нижнее меню */
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;display:flex;justify-content:space-around;align-items:flex-end;padding:8px 6px calc(10px + env(safe-area-inset-bottom));background:rgba(6,18,12,.94);border-top:1px solid rgba(244,240,232,.08)}
+.nav a{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--soft);font-size:11px;font-weight:700;text-decoration:none;-webkit-tap-highlight-color:transparent}
+.nav a.cur{color:var(--text)}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linejoin:round;stroke-linecap:round}
+.nav .cam{color:var(--text)}
+.nav .cam span{width:54px;height:54px;margin-top:-26px;border-radius:50%;background:var(--accent);display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 4px #06120c,0 8px 20px -6px rgba(232,57,47,.7)}
+.nav .cam svg{width:26px;height:26px;stroke:#fff}
+.close-pad{height:70px}
+/* top bar */
+.bar{position:fixed;top:0;left:0;right:0;z-index:30;display:flex;justify-content:space-between;align-items:center;padding:calc(12px + env(safe-area-inset-top)) 18px 12px;pointer-events:none;mix-blend-mode:difference;color:#fff}
+.bar b{letter-spacing:.28em;font-weight:800;font-size:13px}.bar .serif{font-size:14px;margin-left:4px}
+.bar .hud{opacity:.9}
+
+/* ===== stage 1: winter night (layers) ===== */
+.stage{position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+#night{height:440vh;height:440svh;background:var(--ink)}
+.layer{position:absolute;top:0;left:0;width:100%;height:100%;will-change:transform}
+svg .pt,.route.pt{display:none}@media (max-aspect-ratio:1/1){svg .pt{display:inline}.route.pt{display:block}svg .dk,.route.dk{display:none}}
+.layer svg{position:absolute;top:0;left:0;width:100%;height:100%}
+.apron{position:absolute;left:0;right:0;top:99.5%;height:120vh;background:var(--paper)}
+.tw{animation:tw 3s ease-in-out infinite}.tw:nth-child(3n){animation-delay:-1s}.tw:nth-child(4n){animation-delay:-2s}
+@keyframes tw{50%{opacity:.25}}
+.title{position:absolute;left:0;right:0;top:calc(9% + env(safe-area-inset-top));text-align:center;padding:0 16px;will-change:opacity,transform}
+.title .eb{display:block;color:var(--gold);margin-bottom:14px}
+.title h1{margin:0;font-weight:900;font-size:clamp(42px,8vw,104px);line-height:.92;letter-spacing:-.04em;text-transform:uppercase}
+.title h1 .serif{display:block;text-transform:none;font-size:.62em;letter-spacing:-.01em;color:var(--gold);margin-top:.12em}
+.title p{margin:16px 0 0;color:var(--soft);font-size:clamp(14px,1.6vw,17px)}
+.cue{position:absolute;left:0;right:0;bottom:calc(84px + env(safe-area-inset-bottom));text-align:center;font-size:13px;color:var(--soft)}
+.cue i{display:block;width:1px;height:34px;margin:8px auto 0;background:linear-gradient(var(--text),transparent);animation:cue 1.8s var(--e-out) infinite}
+@keyframes cue{0%{transform:scaleY(0);transform-origin:top}50%{transform:scaleY(1);transform-origin:top}51%{transform-origin:bottom}100%{transform:scaleY(0);transform-origin:bottom}}
+.readouts{position:absolute;left:18px;right:18px;bottom:calc(22px + env(safe-area-inset-bottom));display:flex;justify-content:space-between;pointer-events:none}
+.snow i{position:absolute;top:-10px;width:4px;height:4px;border-radius:50%;background:#fff;opacity:.8;animation:fall linear infinite}
+@keyframes fall{to{transform:translate3d(30px,105svh,0)}}
+
+/* ===== stage: the ticket ===== */
+.paper{background:var(--paper);color:#111}
+.eyebrow{display:inline-block;font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);margin-bottom:10px}
+h2{margin:0 0 10px;font-weight:900;font-size:clamp(32px,5vw,64px);line-height:1;letter-spacing:-.03em}
+#ticket{height:340vh;height:340svh}
+.tpin{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(56px + env(safe-area-inset-top)) 16px 30px}
+.thead{will-change:opacity,transform}
+.tstage{position:relative;width:min(70vw,290px);width:min(70vw,290px,calc((100svh - 230px) * .7));aspect-ratio:7/10;margin-top:18px;perspective:1100px}
+.card{position:absolute;top:0;left:0;width:100%;height:100%;transform-style:preserve-3d;-webkit-transform-style:preserve-3d;will-change:transform}
+.face{position:absolute;top:0;left:0;width:100%;height:100%;-webkit-backface-visibility:hidden;backface-visibility:hidden;border-radius:6px;background:#fffdf8;color:#111;padding:7%;display:flex;flex-direction:column;text-align:left;box-shadow:0 30px 60px -28px rgba(0,0,0,.55),0 0 0 1px rgba(0,0,0,.06)}
+.ft{display:flex;justify-content:space-between;font-size:11px;border-bottom:1.5px solid #111;padding-bottom:6px}.ft b{letter-spacing:.2em}
+.big{display:flex;align-items:flex-end;gap:8px;margin-top:7%}
+.big .d{font-weight:900;font-size:clamp(56px,19vw,94px);line-height:.8;letter-spacing:-.06em;color:var(--accent)}
+.big .m{font-size:11px;font-weight:800;line-height:1.25;padding-bottom:4px}.big .m b{font-size:16px}
+.ce{margin-top:7%;font-size:clamp(17px,5vw,22px);font-weight:900;text-transform:uppercase;line-height:1}
+.pl{font-size:11px;color:#555;margin-top:3px}
+.fmid{margin:auto 0}.fmid .serif{font-size:clamp(15px,4.6vw,19px);color:#333;line-height:1.25}
+.dc{font-size:12px;font-weight:800;color:var(--accent);margin-top:6px}
+.tap{border-top:1.5px solid #111;padding-top:8px;font-size:12px;font-weight:800;color:var(--accent)}
+.back{transform:rotateY(180deg);align-items:center;justify-content:center;text-align:center;gap:14px}
+.back .serif{font-size:clamp(19px,6vw,26px);line-height:1.3}
+.back .st{font-size:30px;color:var(--gold)}
+.tcap{margin-top:18px;color:#777;opacity:1}
+.apron2{position:absolute;left:0;right:0;bottom:0;height:100%;background:var(--ink);transform:translate3d(0,101%,0);will-change:transform}
+
+/* ===== stage: photos reel ===== */
+#photos{height:380vh;height:380svh;background:var(--ink)}
+.reel{display:flex;align-items:center}
+.rintro{flex:none;width:36vw;padding:0 2.5rem 0 6vw;position:relative;z-index:2;align-self:stretch;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;background:linear-gradient(90deg,var(--ink) 82%,rgba(6,18,12,0))}
+.prize-band{display:inline-block;margin:6px 0 16px;padding:11px 18px;border-radius:999px;background:var(--accent);color:#fff;font-weight:800;font-size:15px;transform-origin:left center}
+.rcount{margin:0 0 18px}
+.rbar{display:inline-block;position:relative;width:8rem;height:1px;background:rgba(255,255,255,.15);vertical-align:middle;margin-left:8px}
+.rbar>span{position:absolute;top:0;left:0;right:0;bottom:0;background:var(--accent);transform-origin:left;transform:scaleX(0)}
+.rcta{display:flex;gap:8px;flex-wrap:wrap;margin:0}
+.rtrack{display:flex;gap:1.75rem;will-change:transform;list-style:none;margin:0;padding:0}
+.rcard{flex:none;width:clamp(15rem,22vw,21rem);transform-origin:bottom}
+.rframe{position:relative;aspect-ratio:3/4;border-radius:6px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.rframe.c1{background:#16382a}.rframe.c2{background:#efe9df;color:#111}.rframe.c3{background:#3a1c1e}.rframe.c4{background:var(--accent)}
+.glyph{font-size:clamp(70px,9vw,120px);line-height:1;will-change:transform}
+.rn{position:absolute;left:14px;top:12px;font-family:ui-monospace,Menlo,monospace;font-size:12px;letter-spacing:.14em;opacity:.7}
+.rcard h3{margin:14px 0 4px;font-size:22px;letter-spacing:-.02em}.rcard p{margin:0;color:var(--soft);font-size:15px}
+@media (max-width:767px){.reel{flex-direction:column;align-items:stretch;justify-content:center;padding-top:calc(46px + env(safe-area-inset-top))}
+ .rintro{width:auto;padding:0 18px;background:none;align-self:auto;display:block}.rtrack{margin-top:16px;padding-left:18px;gap:1rem}.rcard{width:58vw}.rframe{aspect-ratio:4/3}
+ .rcard h3{font-size:18px;margin-top:10px}.rcard p{font-size:13px}.rcount{margin-bottom:12px}.prize-band{font-size:14px;padding:9px 14px;margin-bottom:12px}}
+
+/* ===== stage: prizes fan ===== */
+#prizes{height:340vh;height:340svh;background:var(--ink2)}
+.fan{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:calc(56px + env(safe-area-inset-top)) 18px 30px}
+.lead2{color:var(--soft);margin:0}
+.fcards{position:relative;width:min(66vw,290px);height:min(44svh,320px);margin:34px auto 0}
+.fcard{position:absolute;top:0;left:0;width:100%;height:100%;border-radius:28px;background:#f8f4ec;color:#111;padding:24px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;box-shadow:0 30px 60px -30px rgba(0,0,0,.7);will-change:transform,opacity;transform-origin:50% 130%}
+.fcard.red{background:var(--accent);color:#fff}
+.fcard .tag{font-family:ui-monospace,Menlo,monospace;font-size:11px;letter-spacing:.14em;text-transform:uppercase;opacity:.7;margin-bottom:auto}
+.fcard h3{margin:0 0 6px;font-size:clamp(24px,3vw,32px);letter-spacing:-.02em}.fcard p{margin:0;font-size:15px;opacity:.85}
+.fcta{margin:30px 0 0;will-change:opacity,transform}
+
+/* ===== stage: wear ===== */
+#wear{height:380vh;height:380svh;background:var(--ink)}
+.wpin{display:flex;flex-direction:column;justify-content:center;max-width:1100px;margin:0 auto;padding:calc(60px + env(safe-area-inset-top)) 22px 30px}
+.tabs{display:flex;gap:6px;margin:14px 0 16px}
+.tabs button{min-height:42px;padding:0 16px;border-radius:999px;border:1.5px solid rgba(244,240,232,.3);background:none;color:var(--text);font:inherit;font-size:14px;font-weight:700;cursor:pointer;transition:background .3s,color .3s}
+.tabs button.on{background:var(--text);color:#111;border-color:var(--text)}
+.wsets{position:relative;height:330px}
+@media (min-width:700px){.wsets{height:170px}}
+.wset{position:absolute;top:0;left:0;right:0;display:grid;gap:10px;grid-template-columns:1fr;will-change:transform,opacity}
+@media (min-width:700px){.wset{grid-template-columns:1fr 1fr}}
+.wset div{display:flex;gap:14px;align-items:center;padding:13px 16px;border-radius:18px;background:rgba(255,255,255,.05)}
+.wset em{font-style:normal;font-size:28px}.wset b{display:block}.wset span{color:var(--soft);font-size:14px}
+.wnote{color:var(--soft);margin:12px 0 0;font-size:15px}
+
+/* ===== stage: finale ===== */
+#finale{height:240vh;height:240svh;background:var(--ink)}
+.fin{display:flex;flex-direction:column;justify-content:center;padding:0 22px calc(90px + env(safe-area-inset-bottom))}
+.wmw{width:100%;max-width:1100px;margin:0 auto;text-align:center}
+.wm{display:inline-block;white-space:nowrap;font-weight:900;line-height:.8;letter-spacing:-.04em;color:var(--text);will-change:transform,opacity}
+.wm .serif{color:var(--accent);font-weight:500;letter-spacing:-.02em}
+.foot{display:flex;flex-wrap:wrap;gap:10px 24px;justify-content:space-between;max-width:1100px;width:100%;margin:40px auto 0;color:var(--soft);font-size:14px}
+.foot a{text-decoration:none}
+@media (prefers-reduced-motion:reduce){.snow,.cue i{display:none}.tw{animation:none}}
+:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+</style>
+</head>
+<body>
+
+<nav class="nav" aria-label="Разделы">
+  <a href="#ticket" data-go="ticket"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16v3a2 2 0 0 0 0 4v3H4v-3a2 2 0 0 0 0-4z"/></svg>Билет</a>
+  <a href="#prizes" data-go="prizes"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 11h16v9H4zM3 7h18v4H3zM12 7v13M12 7c-1.5-3-5-3-5-1s3 1 5 1c2 0 5 1 5-1s-3.5-2-5 1"/></svg>Призы</a>
+  <a class="cam" id="nav-photo" href="index.html"><span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2h6l2 2h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span>Фото</a>
+  <a href="#photos" data-go="photos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3l2.6 5.6 6.1.7-4.5 4.2 1.2 6L12 16.6 6.6 19.5l1.2-6L3.3 9.3l6.1-.7z"/></svg>Конкурс</a>
+  <a href="#wear" data-go="wear"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4l3 2 3-2 5 3-2 4-2-1v10H8V10l-2 1-2-4z"/></svg>Надеть</a>
+</nav>
+<header class="bar"><span><b>LEDGER</b><span class="serif">school</span></span><span class="hud" id="clock" aria-hidden="true"></span></header>
+
+<!-- 1. ЗИМНЯЯ НОЧЬ: слои расходятся, в зале зажигаются окна -->
+<section class="stage" id="night" aria-label="Зимний вечер у Конгресс-холла">
+  <div class="pin">
+    <div class="layer" data-layer="sky"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs><linearGradient id="g-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#030a07"/><stop offset=".6" stop-color="#0b2419"/><stop offset="1" stop-color="#16382a"/></linearGradient>
+      <radialGradient id="g-moon"><stop offset="0" stop-color="#fff6dc" stop-opacity=".5"/><stop offset="1" stop-color="#fff6dc" stop-opacity="0"/></radialGradient></defs>
+      <rect width="1200" height="800" fill="url(#g-sky)"/>
+      <g fill="#fff" id="stars"></g>
+    </svg></div>
+    <div class="layer" data-layer="moon"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g class="dk"><circle cx="1060" cy="330" r="130" fill="url(#g-moon)"/><circle cx="1060" cy="330" r="44" fill="#fbf3dc"/><circle cx="1046" cy="320" r="7" fill="#efe3c0"/><circle cx="1074" cy="342" r="5" fill="#efe3c0"/></g><g class="pt"><circle cx="735" cy="250" r="130" fill="url(#g-moon)"/><circle cx="735" cy="250" r="40" fill="#fbf3dc"/><circle cx="722" cy="241" r="7" fill="#efe3c0"/><circle cx="748" cy="262" r="5" fill="#efe3c0"/></g>
+    </svg></div>
+    <div class="layer" data-layer="far"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 520 C 160 440 260 470 380 430 C 520 385 600 450 720 420 C 860 385 980 440 1200 400 L1200 800 L0 800Z" fill="#163628"/>
+      <path d="M0 520 C 160 440 260 470 380 430 C 520 385 600 450 720 420 C 860 385 980 440 1200 400 L1200 420 C 980 460 860 405 720 440 C 600 470 520 405 380 450 C 260 490 160 460 0 540Z" fill="#cfe0d6" opacity=".35"/>
+    </svg></div>
+    <div class="layer" data-layer="hall"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <rect x="390" y="430" width="420" height="160" fill="#0a1a12"/>
+      <path d="M370 432 L600 380 L830 432Z" fill="#0d2118"/>
+      <path d="M370 432 L600 380 L830 432 L830 440 L600 388 L370 440Z" fill="#e9f1ec"/>
+      <rect x="560" y="520" width="80" height="70" fill="#0a1a12"/>
+      <g id="wins"></g>
+      <rect x="566" y="526" width="68" height="64" fill="#f2c86b" id="door" opacity=".15"/>
+    </svg></div>
+    <div class="layer" data-layer="mid"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g fill="#0e2a1d" id="midtrees"></g>
+      <path d="M0 600 C 300 570 500 610 700 590 C 900 570 1050 600 1200 585 L1200 800 L0 800Z" fill="#dce8e0"/>
+      <g id="tree"></g>
+    </svg></div>
+    <div class="title" id="ttl">
+      <span class="hud eb">Благотворительный вечер · 24.12 · 17:00</span>
+      <h1>Christmas Eve<span class="serif">в Конгресс-холле</span></h1>
+      <p>Санаторий «Русь» · Дресс-код: праздничный</p>
+    </div>
+    <div class="layer" data-layer="fore"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <g fill="#071710" id="foretrees" class="dk"></g><g fill="#071710" id="foretreesM" class="pt"></g>
+    </svg></div>
+    <div class="layer" data-layer="ground"><svg viewBox="0 0 1200 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <path d="M0 700 C 200 660 420 690 600 672 C 800 652 1000 690 1200 664 L1200 800 L0 800Z" fill="#efe9df"/>
+    </svg><div class="apron"></div></div>
+    <div class="snow" id="snow" aria-hidden="true"></div>
+    <div class="cue" id="cue">Листайте вниз<i></i></div>
+  </div>
+</section>
+
+<!-- 2. БИЛЕТ: поднимается из снега и переворачивается скроллом -->
+<section class="stage paper" id="ticket" aria-labelledby="tno">
+  <div class="pin tpin">
+    <div class="thead" id="thead">
+      <span class="eyebrow">Ваш билет</span>
+      <h2 id="tno">Ваш <span class="serif">билет</span></h2>
+    </div>
+    <div class="tstage" id="tstage">
+      <div class="card" id="card">
+        <div class="face front">
+          <div class="ft"><span><b>LEDGER</b> <i class="serif">school</i></span><b id="no1"></b></div>
+          <div class="big"><span class="d">24</span><span class="m">ДЕКАБРЯ<br>ЧЕТВЕРГ<br><b>17:00</b></span></div>
+          <div class="ce">Christmas Eve</div>
+          <div class="pl">Санаторий «Русь», Конгресс-холл</div>
+          <div class="fmid"><div class="serif">Внутри — предсказание на 2027</div><div class="dc">Дресс-код: праздничный</div></div>
+          <div class="tap">Листайте — билет перевернётся ✦</div>
+        </div>
+        <div class="face back"><div class="st">✦</div><span class="hud" style="color:var(--accent);opacity:1">Your 2027 forecast</span><div class="serif" id="wish"></div><span class="hud" id="no2"></span></div>
+      </div>
+    </div>
+    <p class="tcap hud" id="tcap" aria-hidden="true">Листайте ↓</p>
+    <div class="apron2" id="tapron"></div>
+  </div>
+</section>
+
+<!-- 4. ФОТО: лента карточек едет вбок -->
+<section class="stage" id="photos" aria-labelledby="ph-t">
+  <div class="pin reel">
+    <div class="rintro">
+      <span class="eyebrow">Фото-конкурс · до 31 декабря</span>
+      <h2 id="ph-t">Снимайте <span class="serif">вечер</span></h2>
+      <div class="prize-band" id="pband">★ Автор лучшего фото получит приз!</div>
+      <p class="rcount hud" aria-hidden="true"><span id="rnow">01</span> / 04 <span class="rbar"><span id="rbar"></span></span></p>
+      <p class="rcta"><a class="pill a" id="go-photos" href="index.html">📷 Загрузить фото</a><a class="pill o" href="gallery.html">Альбом</a></p>
+    </div>
+    <ol class="rtrack" id="rtrack">
+      <li class="rcard"><div class="rframe c1"><span class="glyph">📷</span><span class="rn">01</span></div><h3>Снимите</h3><p>Улыбки, наряды, ёлку, друзей.</p></li>
+      <li class="rcard"><div class="rframe c2"><span class="glyph">⬆</span><span class="rn">02</span></div><h3>Загрузите</h3><p>До 10 фото с билета, 24–27 декабря.</p></li>
+      <li class="rcard"><div class="rframe c3"><span class="glyph">♥</span><span class="rn">03</span></div><h3>Голосуйте</h3><p>Сердечки лучшим фото в альбоме.</p></li>
+      <li class="rcard"><div class="rframe c4"><span class="glyph">★</span><span class="rn">04</span></div><h3>Приз</h3><p>Сувенир из Британии + стикер «Лучший фотограф» в приложении LEDGER.</p></li>
+    </ol>
+  </div>
+</section>
+
+<!-- 5. ПРИЗЫ: карты прилетают и раскрываются веером -->
+<section class="stage" id="prizes" aria-labelledby="pr-t">
+  <div class="pin fan">
+    <div class="fhead" id="fhead">
+      <span class="eyebrow">Благотворительность</span>
+      <h2 id="pr-t">Больше билетов — <span class="serif">больше</span> шансов</h2>
+      <p class="lead2">Каждый билет — помощь тем, кому она нужна.</p>
+    </div>
+    <div class="fcards" id="fcards">
+      <div class="fcard"><span class="tag">Главный приз</span><h3>1 to 1</h3><p>Индивидуальный урок с любимым преподавателем. 60 минут в школе.</p></div>
+      <div class="fcard red"><span class="tag">Главный приз</span><h3>Lesson &amp; Lunch</h3><p>Урок в кафе с любимым преподавателем. Угощение — за счёт школы.</p></div>
+      <div class="fcard"><span class="tag">И ещё</span><h3>Сюрпризы</h3><p>Кружки, шарфы и подарки.</p></div>
+    </div>
+    <p class="fcta" id="fcta"><a class="pill a" href="https://t.me/LEDGERschool">Купить билет</a></p>
+  </div>
+</section>
+
+<!-- 6. ЧТО НАДЕТЬ: образы сменяют друг друга -->
+<section class="stage" id="wear" aria-labelledby="we-t">
+  <div class="pin wpin">
+    <div class="whead">
+      <span class="eyebrow">Дресс-код: праздничный</span>
+      <h2 id="we-t">Что <span class="serif">надеть?</span></h2>
+      <div class="tabs" id="tabs"><button class="on" data-k="0">Для него</button><button data-k="1">Для неё</button><button data-k="2">Для детей</button></div>
+    </div>
+    <div class="wsets" id="wsets"></div>
+    <p class="wnote">Нет наряда? Колпак, рожки, очки или галстук — на входе за монетки LEDGER.</p>
+  </div>
+</section>
+
+<!-- 7. ФИНАЛ: слово собирается из букв -->
+<section class="stage" id="finale" aria-label="LEDGER Xmas">
+  <div class="pin fin">
+    <div class="wmw"><span class="wm" id="wm">LEDGER <span class="serif">Xmas</span></span></div>
+    <div class="foot" id="foot"><span>24.12 · 17:00 · Санаторий «Русь»</span><span><a href="https://t.me/LEDGERschool">Telegram @LEDGERschool</a> · <a href="tel:+79183990738">+7 918 399-07-38</a></span><span>ledger-school.com</span></div>
+  </div>
+</section>
+
+<script>
+function t(t,e,i){return Math.max(t,Math.min(e,i))}var e=class{isRunning=!1;value=0;from=0;to=0;currentTime=0;lerp;duration;easing;onUpdate;advance(e){if(!this.isRunning)return;let i=!1;if(this.duration&&this.easing){this.currentTime+=e;const s=t(0,this.currentTime/this.duration,1);i=s>=1;const o=i?1:this.easing(s);this.value=this.from+(this.to-this.from)*o}else this.lerp?(this.value=function(t,e,i,s){return function(t,e,i){return(1-i)*t+i*e}(t,e,1-Math.exp(-i*s))}(this.value,this.to,60*this.lerp,e),Math.round(this.value)===this.to&&(this.value=this.to,i=!0)):(this.value=this.to,i=!0);i&&this.stop(),this.onUpdate?.(this.value,i)}stop(){this.isRunning=!1}fromTo(t,e,{lerp:i,duration:s,easing:o,onStart:n,onUpdate:r}){this.from=this.value=t,this.to=e,this.lerp=i,this.duration=s,this.easing=o,this.currentTime=0,this.isRunning=!0,n?.(),this.onUpdate=r}};var i=class{constructor(t,e,{autoResize:i=!0,debounce:s=250}={}){this.wrapper=t,this.content=e,i&&(this.debouncedResize=function(t,e){let i;return function(...s){let o=this;clearTimeout(i),i=setTimeout((()=>{i=void 0,t.apply(o,s)}),e)}}(this.resize,s),this.wrapper instanceof Window?window.addEventListener("resize",this.debouncedResize,!1):(this.wrapperResizeObserver=new ResizeObserver(this.debouncedResize),this.wrapperResizeObserver.observe(this.wrapper)),this.contentResizeObserver=new ResizeObserver(this.debouncedResize),this.contentResizeObserver.observe(this.content)),this.resize()}width=0;height=0;scrollHeight=0;scrollWidth=0;debouncedResize;wrapperResizeObserver;contentResizeObserver;destroy(){this.wrapperResizeObserver?.disconnect(),this.contentResizeObserver?.disconnect(),this.wrapper===window&&this.debouncedResize&&window.removeEventListener("resize",this.debouncedResize,!1)}resize=()=>{this.onWrapperResize(),this.onContentResize()};onWrapperResize=()=>{this.wrapper instanceof Window?(this.width=window.innerWidth,this.height=window.innerHeight):(this.width=this.wrapper.clientWidth,this.height=this.wrapper.clientHeight)};onContentResize=()=>{this.wrapper instanceof Window?(this.scrollHeight=this.content.scrollHeight,this.scrollWidth=this.content.scrollWidth):(this.scrollHeight=this.wrapper.scrollHeight,this.scrollWidth=this.wrapper.scrollWidth)};get limit(){return{x:this.scrollWidth-this.width,y:this.scrollHeight-this.height}}},s=class{events={};emit(t,...e){let i=this.events[t]||[];for(let t=0,s=i.length;t<s;t++)i[t]?.(...e)}on(t,e){return this.events[t]?.push(e)||(this.events[t]=[e]),()=>{this.events[t]=this.events[t]?.filter((t=>e!==t))}}off(t,e){this.events[t]=this.events[t]?.filter((t=>e!==t))}destroy(){this.events={}}},o=100/6,n={passive:!1},r=class{constructor(t,e={wheelMultiplier:1,touchMultiplier:1}){this.element=t,this.options=e,window.addEventListener("resize",this.onWindowResize,!1),this.onWindowResize(),this.element.addEventListener("wheel",this.onWheel,n),this.element.addEventListener("touchstart",this.onTouchStart,n),this.element.addEventListener("touchmove",this.onTouchMove,n),this.element.addEventListener("touchend",this.onTouchEnd,n)}touchStart={x:0,y:0};lastDelta={x:0,y:0};window={width:0,height:0};emitter=new s;on(t,e){return this.emitter.on(t,e)}destroy(){this.emitter.destroy(),window.removeEventListener("resize",this.onWindowResize,!1),this.element.removeEventListener("wheel",this.onWheel,n),this.element.removeEventListener("touchstart",this.onTouchStart,n),this.element.removeEventListener("touchmove",this.onTouchMove,n),this.element.removeEventListener("touchend",this.onTouchEnd,n)}onTouchStart=t=>{const{clientX:e,clientY:i}=t.targetTouches?t.targetTouches[0]:t;this.touchStart.x=e,this.touchStart.y=i,this.lastDelta={x:0,y:0},this.emitter.emit("scroll",{deltaX:0,deltaY:0,event:t})};onTouchMove=t=>{const{clientX:e,clientY:i}=t.targetTouches?t.targetTouches[0]:t,s=-(e-this.touchStart.x)*this.options.touchMultiplier,o=-(i-this.touchStart.y)*this.options.touchMultiplier;this.touchStart.x=e,this.touchStart.y=i,this.lastDelta={x:s,y:o},this.emitter.emit("scroll",{deltaX:s,deltaY:o,event:t})};onTouchEnd=t=>{this.emitter.emit("scroll",{deltaX:this.lastDelta.x,deltaY:this.lastDelta.y,event:t})};onWheel=t=>{let{deltaX:e,deltaY:i,deltaMode:s}=t;e*=1===s?o:2===s?this.window.width:1,i*=1===s?o:2===s?this.window.height:1,e*=this.options.wheelMultiplier,i*=this.options.wheelMultiplier,this.emitter.emit("scroll",{deltaX:e,deltaY:i,event:t})};onWindowResize=()=>{this.window={width:window.innerWidth,height:window.innerHeight}}},l=t=>Math.min(1,1.001-Math.pow(2,-10*t)),Lenis=class{_isScrolling=!1;_isStopped=!1;_isLocked=!1;_preventNextNativeScrollEvent=!1;_resetVelocityTimeout=null;__rafID=null;isTouching;time=0;userData={};lastVelocity=0;velocity=0;direction=0;options;targetScroll;animatedScroll;animate=new e;emitter=new s;dimensions;virtualScroll;constructor({wrapper:t=window,content:e=document.documentElement,eventsTarget:s=t,smoothWheel:o=!0,syncTouch:n=!1,syncTouchLerp:h=.075,touchInertiaExponent:a=1.7,duration:c,easing:p,lerp:d=.1,infinite:u=!1,orientation:m="vertical",gestureOrientation:v=("horizontal"===m?"both":"vertical"),touchMultiplier:g=1,wheelMultiplier:S=1,autoResize:w=!0,prevent:f,virtualScroll:y,overscroll:E=!0,autoRaf:T=!1,anchors:b=!1,autoToggle:z=!1,allowNestedScroll:_=!1,__experimental__naiveDimensions:L=!1}={}){window.lenisVersion="1.3.11",t&&t!==document.documentElement||(t=window),"number"==typeof c&&"function"!=typeof p?p=l:"function"==typeof p&&"number"!=typeof c&&(c=1),this.options={wrapper:t,content:e,eventsTarget:s,smoothWheel:o,syncTouch:n,syncTouchLerp:h,touchInertiaExponent:a,duration:c,easing:p,lerp:d,infinite:u,gestureOrientation:v,orientation:m,touchMultiplier:g,wheelMultiplier:S,autoResize:w,prevent:f,virtualScroll:y,overscroll:E,autoRaf:T,anchors:b,autoToggle:z,allowNestedScroll:_,__experimental__naiveDimensions:L},this.dimensions=new i(t,e,{autoResize:w}),this.updateClassName(),this.targetScroll=this.animatedScroll=this.actualScroll,this.options.wrapper.addEventListener("scroll",this.onNativeScroll,!1),this.options.wrapper.addEventListener("scrollend",this.onScrollEnd,{capture:!0}),this.options.anchors&&this.options.wrapper===window&&this.options.wrapper.addEventListener("click",this.onClick,!1),this.options.wrapper.addEventListener("pointerdown",this.onPointerDown,!1),this.virtualScroll=new r(s,{touchMultiplier:g,wheelMultiplier:S}),this.virtualScroll.on("scroll",this.onVirtualScroll),this.options.autoToggle&&this.rootElement.addEventListener("transitionend",this.onTransitionEnd,{passive:!0}),this.options.autoRaf&&(this.__rafID=requestAnimationFrame(this.raf))}destroy(){this.emitter.destroy(),this.options.wrapper.removeEventListener("scroll",this.onNativeScroll,!1),this.options.wrapper.removeEventListener("scrollend",this.onScrollEnd,{capture:!0}),this.options.wrapper.removeEventListener("pointerdown",this.onPointerDown,!1),this.options.anchors&&this.options.wrapper===window&&this.options.wrapper.removeEventListener("click",this.onClick,!1),this.virtualScroll.destroy(),this.dimensions.destroy(),this.cleanUpClassName(),this.__rafID&&cancelAnimationFrame(this.__rafID)}on(t,e){return this.emitter.on(t,e)}off(t,e){return this.emitter.off(t,e)}onScrollEnd=t=>{t instanceof CustomEvent||"smooth"!==this.isScrolling&&!1!==this.isScrolling||t.stopPropagation()};dispatchScrollendEvent=()=>{this.options.wrapper.dispatchEvent(new CustomEvent("scrollend",{bubbles:this.options.wrapper===window,detail:{lenisScrollEnd:!0}}))};onTransitionEnd=t=>{if(t.propertyName.includes("overflow")){const t=this.isHorizontal?"overflow-x":"overflow-y",e=getComputedStyle(this.rootElement)[t];["hidden","clip"].includes(e)?this.internalStop():this.internalStart()}};setScroll(t){this.isHorizontal?this.options.wrapper.scrollTo({left:t,behavior:"instant"}):this.options.wrapper.scrollTo({top:t,behavior:"instant"})}onClick=t=>{const e=t.composedPath().find((t=>t instanceof HTMLAnchorElement&&(t.getAttribute("href")?.startsWith("#")||t.getAttribute("href")?.startsWith("/#")||t.getAttribute("href")?.startsWith("./#"))));if(e){const t=e.getAttribute("href");if(t){const e="object"==typeof this.options.anchors&&this.options.anchors?this.options.anchors:void 0;let i=`#${t.split("#")[1]}`;["#","/#","./#","#top","/#top","./#top"].includes(t)&&(i=0),this.scrollTo(i,e)}}};onPointerDown=t=>{1===t.button&&this.reset()};onVirtualScroll=t=>{if("function"==typeof this.options.virtualScroll&&!1===this.options.virtualScroll(t))return;const{deltaX:e,deltaY:i,event:s}=t;if(this.emitter.emit("virtual-scroll",{deltaX:e,deltaY:i,event:s}),s.ctrlKey)return;if(s.lenisStopPropagation)return;const o=s.type.includes("touch"),n=s.type.includes("wheel");this.isTouching="touchstart"===s.type||"touchmove"===s.type;const r=0===e&&0===i;if(this.options.syncTouch&&o&&"touchstart"===s.type&&r&&!this.isStopped&&!this.isLocked)return void this.reset();const l="vertical"===this.options.gestureOrientation&&0===i||"horizontal"===this.options.gestureOrientation&&0===e;if(r||l)return;let h=s.composedPath();h=h.slice(0,h.indexOf(this.rootElement));const a=this.options.prevent;if(h.find((t=>t instanceof HTMLElement&&("function"==typeof a&&a?.(t)||t.hasAttribute?.("data-lenis-prevent")||o&&t.hasAttribute?.("data-lenis-prevent-touch")||n&&t.hasAttribute?.("data-lenis-prevent-wheel")||this.options.allowNestedScroll&&this.checkNestedScroll(t,{deltaX:e,deltaY:i})))))return;if(this.isStopped||this.isLocked)return void(s.cancelable&&s.preventDefault());if(!(this.options.syncTouch&&o||this.options.smoothWheel&&n))return this.isScrolling="native",this.animate.stop(),void(s.lenisStopPropagation=!0);let c=i;"both"===this.options.gestureOrientation?c=Math.abs(i)>Math.abs(e)?i:e:"horizontal"===this.options.gestureOrientation&&(c=e),(!this.options.overscroll||this.options.infinite||this.options.wrapper!==window&&this.limit>0&&(this.animatedScroll>0&&this.animatedScroll<this.limit||0===this.animatedScroll&&i>0||this.animatedScroll===this.limit&&i<0))&&(s.lenisStopPropagation=!0),s.cancelable&&s.preventDefault();const p=o&&this.options.syncTouch,d=o&&"touchend"===s.type;d&&(c=Math.sign(this.velocity)*Math.pow(Math.abs(this.velocity),this.options.touchInertiaExponent)),this.scrollTo(this.targetScroll+c,{programmatic:!1,...p?{lerp:d?this.options.syncTouchLerp:1}:{lerp:this.options.lerp,duration:this.options.duration,easing:this.options.easing}})};resize(){this.dimensions.resize(),this.animatedScroll=this.targetScroll=this.actualScroll,this.emit()}emit(){this.emitter.emit("scroll",this)}onNativeScroll=()=>{if(null!==this._resetVelocityTimeout&&(clearTimeout(this._resetVelocityTimeout),this._resetVelocityTimeout=null),this._preventNextNativeScrollEvent)this._preventNextNativeScrollEvent=!1;else if(!1===this.isScrolling||"native"===this.isScrolling){const t=this.animatedScroll;this.animatedScroll=this.targetScroll=this.actualScroll,this.lastVelocity=this.velocity,this.velocity=this.animatedScroll-t,this.direction=Math.sign(this.animatedScroll-t),this.isStopped||(this.isScrolling="native"),this.emit(),0!==this.velocity&&(this._resetVelocityTimeout=setTimeout((()=>{this.lastVelocity=this.velocity,this.velocity=0,this.isScrolling=!1,this.emit()}),400))}};reset(){this.isLocked=!1,this.isScrolling=!1,this.animatedScroll=this.targetScroll=this.actualScroll,this.lastVelocity=this.velocity=0,this.animate.stop()}start(){this.isStopped&&(this.options.autoToggle?this.rootElement.style.removeProperty("overflow"):this.internalStart())}internalStart(){this.isStopped&&(this.reset(),this.isStopped=!1,this.emit())}stop(){this.isStopped||(this.options.autoToggle?this.rootElement.style.setProperty("overflow","clip"):this.internalStop())}internalStop(){this.isStopped||(this.reset(),this.isStopped=!0,this.emit())}raf=t=>{const e=t-(this.time||t);this.time=t,this.animate.advance(.001*e),this.options.autoRaf&&(this.__rafID=requestAnimationFrame(this.raf))};scrollTo(e,{offset:i=0,immediate:s=!1,lock:o=!1,duration:n=this.options.duration,easing:r=this.options.easing,lerp:h=this.options.lerp,onStart:a,onComplete:c,force:p=!1,programmatic:d=!0,userData:u}={}){if(!this.isStopped&&!this.isLocked||p){if("string"==typeof e&&["top","left","start"].includes(e))e=0;else if("string"==typeof e&&["bottom","right","end"].includes(e))e=this.limit;else{let t;if("string"==typeof e?t=document.querySelector(e):e instanceof HTMLElement&&e?.nodeType&&(t=e),t){if(this.options.wrapper!==window){const t=this.rootElement.getBoundingClientRect();i-=this.isHorizontal?t.left:t.top}const s=t.getBoundingClientRect();e=(this.isHorizontal?s.left:s.top)+this.animatedScroll}}if("number"==typeof e){if(e+=i,e=Math.round(e),this.options.infinite){if(d){this.targetScroll=this.animatedScroll=this.scroll;const t=e-this.animatedScroll;t>this.limit/2?e-=this.limit:t<-this.limit/2&&(e+=this.limit)}}else e=t(0,e,this.limit);if(e===this.targetScroll)return a?.(this),void c?.(this);if(this.userData=u??{},s)return this.animatedScroll=this.targetScroll=e,this.setScroll(this.scroll),this.reset(),this.preventNextNativeScrollEvent(),this.emit(),c?.(this),this.userData={},void requestAnimationFrame((()=>{this.dispatchScrollendEvent()}));d||(this.targetScroll=e),"number"==typeof n&&"function"!=typeof r?r=l:"function"==typeof r&&"number"!=typeof n&&(n=1),this.animate.fromTo(this.animatedScroll,e,{duration:n,easing:r,lerp:h,onStart:()=>{o&&(this.isLocked=!0),this.isScrolling="smooth",a?.(this)},onUpdate:(t,e)=>{this.isScrolling="smooth",this.lastVelocity=this.velocity,this.velocity=t-this.animatedScroll,this.direction=Math.sign(this.velocity),this.animatedScroll=t,this.setScroll(this.scroll),d&&(this.targetScroll=t),e||this.emit(),e&&(this.reset(),this.emit(),c?.(this),this.userData={},requestAnimationFrame((()=>{this.dispatchScrollendEvent()})),this.preventNextNativeScrollEvent())}})}}}preventNextNativeScrollEvent(){this._preventNextNativeScrollEvent=!0,requestAnimationFrame((()=>{this._preventNextNativeScrollEvent=!1}))}checkNestedScroll(t,{deltaX:e,deltaY:i}){const s=Date.now(),o=t._lenis??={};let n,r,l,h,a,c,p,d;const u=this.options.gestureOrientation;if(s-(o.time??0)>2e3){o.time=Date.now();const e=window.getComputedStyle(t);o.computedStyle=e;const i=e.overflowX,s=e.overflowY;if(n=["auto","overlay","scroll"].includes(i),r=["auto","overlay","scroll"].includes(s),o.hasOverflowX=n,o.hasOverflowY=r,!n&&!r)return!1;if("vertical"===u&&!r)return!1;if("horizontal"===u&&!n)return!1;a=t.scrollWidth,c=t.scrollHeight,p=t.clientWidth,d=t.clientHeight,l=a>p,h=c>d,o.isScrollableX=l,o.isScrollableY=h,o.scrollWidth=a,o.scrollHeight=c,o.clientWidth=p,o.clientHeight=d}else l=o.isScrollableX,h=o.isScrollableY,n=o.hasOverflowX,r=o.hasOverflowY,a=o.scrollWidth,c=o.scrollHeight,p=o.clientWidth,d=o.clientHeight;if(!n&&!r||!l&&!h)return!1;if(!("vertical"!==u||r&&h))return!1;if(!("horizontal"!==u||n&&l))return!1;let m,v,g,S,w,f;if("horizontal"===u)m="x";else if("vertical"===u)m="y";else{0!==e&&n&&l&&(m="x"),0!==i&&r&&h&&(m="y")}if(!m)return!1;if("x"===m)v=t.scrollLeft,g=a-p,S=e,w=n,f=l;else{if("y"!==m)return!1;v=t.scrollTop,g=c-d,S=i,w=r,f=h}return(S>0?v<g:v>0)&&w&&f}get rootElement(){return this.options.wrapper===window?document.documentElement:this.options.wrapper}get limit(){return this.options.__experimental__naiveDimensions?this.isHorizontal?this.rootElement.scrollWidth-this.rootElement.clientWidth:this.rootElement.scrollHeight-this.rootElement.clientHeight:this.dimensions.limit[this.isHorizontal?"x":"y"]}get isHorizontal(){return"horizontal"===this.options.orientation}get actualScroll(){const t=this.options.wrapper;return this.isHorizontal?t.scrollX??t.scrollLeft:t.scrollY??t.scrollTop}get scroll(){return this.options.infinite?(t=this.animatedScroll,e=this.limit,(t%e+e)%e):this.animatedScroll;var t,e}get progress(){return 0===this.limit?1:this.scroll/this.limit}get isScrolling(){return this._isScrolling}set isScrolling(t){this._isScrolling!==t&&(this._isScrolling=t,this.updateClassName())}get isStopped(){return this._isStopped}set isStopped(t){this._isStopped!==t&&(this._isStopped=t,this.updateClassName())}get isLocked(){return this._isLocked}set isLocked(t){this._isLocked!==t&&(this._isLocked=t,this.updateClassName())}get isSmooth(){return"smooth"===this.isScrolling}get className(){let t="lenis";return this.options.autoToggle&&(t+=" lenis-autoToggle"),this.isStopped&&(t+=" lenis-stopped"),this.isLocked&&(t+=" lenis-locked"),this.isScrolling&&(t+=" lenis-scrolling"),"smooth"===this.isScrolling&&(t+=" lenis-smooth"),t}updateClassName(){this.cleanUpClassName(),this.rootElement.className=`${this.rootElement.className} ${this.className}`.trim()}cleanUpClassName(){this.rootElement.className=this.rootElement.className.replace(/lenis(-\w+)?/g,"").trim()}};globalThis.Lenis=Lenis,globalThis.Lenis.prototype=Lenis.prototype;
+</script>
+<script>
+(function(){
+var WISHES=[["k","Santa says: you are on the nice list!"],["k","Next year you will have a very funny pet."],["k","You will eat the biggest cake in 2027!"],["k","A snowman told me: you are super cool!"],["k","In 2027 you will find a magic pencil."],["k","Your teacher will say “Wow!” ten times next year."],["k","Next year you will laugh every day."],["k","You will get a big hug from a reindeer!"],["k","Your English is growing like a Christmas tree!"],["k","In 2027 you will have the best birthday ever."],["k","The elves say: you are a little star!"],["k","Next year you will learn 100 new words!"],["k","You will see something magic this winter."],["k","Your smile is better than a present!"],["k","In 2027 you will make a new best friend."],["k","Santa likes your English. Keep going!"],["k","You will win a big snowball fight next year!"],["k","Rudolph the reindeer wants to be your friend!"],["k","A penguin will say “Hello!” to you. Say “Hi!”"],["k","You are brave, kind and very clever!"],["k","In 2027 you will be the champion of games!"],["k","Next year your homework will be easy-peasy!"],["k","You will have a lot of sunny days next year."],["k","Your Christmas wish will come true!"],["k","In 2027 you will read your first English book."],["k","Next year you will sing a song in English!"],["k","You will get the present you really want."],["k","You are the best present for your family!"],["k","Snow, cake and fun — that is your 2027!"],["k","Next year you will be taller, happier and smarter!"],["t","Next year your phone battery will always be 100%."],["t","In 2027 someone special will smile at you. Be ready!"],["t","Your Wi-Fi will be fast and your homework short."],["t","In 2027 you will finally understand all your favourite English songs."],["t","Next year your parents will say “yes” more often."],["t","You will go viral — for something good!"],["t","Your next exam will be easier than you think."],["t","In 2027 you will help a lost tourist — in English!"],["t","A new hobby will change your whole year."],["t","Next year you will win more games than you lose."],["t","Your teacher will forget to check your homework. Once."],["t","In 2027 you will travel somewhere completely new."],["t","You will get the best mark in the class. At least once!"],["t","Your future self says: “Thank you for learning English!”"],["t","Next year your playlist will be 50% English."],["t","Someone will copy your style in 2027."],["t","Your best idea of 2027 will come to you in the shower."],["t","You will make a friend from another country."],["t","Next year you will sleep more and worry less."],["t","Santa reads your messages. Use good grammar!"],["t","In 2027 you will be braver than you think."],["t","You will watch a whole film in English — no subtitles!"],["t","Next year every selfie will be perfect on the first try."],["t","A small “yes” will open a big door for you."],["t","Your English will level up like in a video game."],["t","In 2027 you will finally clean your room. Maybe."],["t","You will find money in the pocket of an old jacket."],["t","Next year you will say “I can do it!” — and you will."],["t","Summer 2027 will be your best summer ever."],["t","Good news is coming. Keep your phone close!"],["a","In 2027 your dream will come true. Maybe two!"],["a","Next year you will have more time for yourself."],["a","A nice surprise is waiting for you in the spring."],["a","You will visit a place you have always wanted to see."],["a","Next year your money will grow faster than your worries."],["a","In 2027 you will speak English on holiday — and enjoy it!"],["a","Your family will give you many reasons to smile."],["a","Next year you will start something new and love it."],["a","In 2027 you will sleep well and wake up happy."],["a","A new friend will bring you good luck."],["a","Your hard work will finally pay off next year."],["a","Next year you will say “yes” to a real adventure."],["a","In 2027 your home will be full of guests and laughter."],["a","You will read a book that changes your life."],["a","Next year your coffee will always be hot."],["a","You will find time for your favourite hobby again."],["a","Good news will come to you by phone in 2027."],["a","Next year you will feel younger every month."],["a","Your English will surprise you — and your teacher!"],["a","In 2027 you will watch many beautiful sunsets by the sea."],["a","Someone will say “thank you” to you, and you will remember it all year."],["a","Next year a small step will become a big success."],["a","You will cook something new, and everybody will ask for more."],["a","In 2027 you will have more good days than bad days."],["a","Your kindness tonight will come back to you twice."],["a","Next year you will finally take that holiday."],["a","A message from an old friend will make your day."],["a","In 2027 you will learn something you thought was impossible."],["a","You will win something soon — maybe even tonight!"],["a","Next year will be calm, warm and full of light."],["p","In 2027 you’ll be over the moon far more often than under the weather."],["p","Next year the stars will align — just make sure you show up."],["p","2027 will be a breath of fresh air. Take it all in."],["p","Mark my words: next year you’ll hit the ground running and never look back."],["p","In 2027 opportunity will knock twice. Answer the door both times."],["p","Next year you’ll have your cake and eat it too."],["p","2027 will be smooth sailing, with just enough waves to keep it interesting."],["p","The best is yet to come — and it’s coming sooner than you think."],["p","Next year you’ll turn over a new leaf, and it’ll turn out to be pure gold."],["p","Your luck is about to take a turn for the better. Buckle up!"]];
+function $(id){return document.getElementById(id)}
+var clamp=function(v,a,b){a=a==null?0:a;b=b==null?1:b;return Math.min(b,Math.max(a,v))};
+var lerp=function(a,b,t){return a+(b-a)*t};
+var range=function(v,a,b){return clamp((v-a)/(b-a))};
+var eo=function(t){return 1-Math.pow(1-t,3)};
+var reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+var ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+
+// ---- билет: номер и пожелание из ссылки ----
+var q=new URLSearchParams(location.search),n=null,t=q.get('t'),k=(q.get('k')||'').replace(/[^0-9a-z]/gi,'');
+if(t&&/^\d{1,3}$/.test(t)&&+t>=0&&+t<=WISHES.length)n=('00'+t).slice(-3);
+var w=n&&n!=='000'?WISHES[+n-1]:null;
+$('wish').textContent=n==='000'?'Test ticket: scan me and try everything!':(w?w[1]:'Merry Christmas — see you on the 24th!');
+if(n){$('no1').textContent='№ '+n;$('no2').textContent='№ '+n;$('tno').innerHTML='Билет <span class="serif">№ '+n+'</span>'}
+var qs=n?'?t='+n+'&k='+k:'';
+$('go-photos').href=$('nav-photo').href=(ios?'m.html':'index.html')+qs+'#photos';
+
+// ---- сцена: звёзды, окна, деревья (рисуем один раз) ----
+var NS='http://www.w3.org/2000/svg';
+function el(tag,a,parent){var e=document.createElementNS(NS,tag);for(var x in a)e.setAttribute(x,a[x]);parent.appendChild(e);return e}
+var rnd=(function(s){return function(){s=(s*16807)%2147483647;return s/2147483647}})(24122026);
+for(var i=0;i<90;i++)el('circle',{cx:rnd()*1200,cy:rnd()*430,r:(rnd()*1.4+.4).toFixed(2),opacity:(rnd()*.6+.3).toFixed(2),'class':i%3?'':'tw'},$('stars'));
+var wins=[];for(var r=0;r<2;r++)for(var c=0;c<8;c++){if(r===1&&(c===3||c===4))continue;wins.push(el('rect',{x:410+c*49,y:452+r*58,width:30,height:40,rx:2,fill:'#f2c86b',opacity:.08},$('wins')))}
+function fir(g,x,base,h,snow){var w=h*.42;var d='';for(var j=0;j<3;j++){var y=base-h+j*h*.28,ww=w*(.55+j*.22);d+='M'+x+' '+y+' L'+(x+ww)+' '+(y+h*.42)+' L'+(x-ww)+' '+(y+h*.42)+'Z'}
+  el('path',{d:d},g);if(snow)el('path',{d:'M'+x+' '+(base-h)+' L'+(x+w*.22)+' '+(base-h+h*.12)+' L'+(x-w*.22)+' '+(base-h+h*.12)+'Z',fill:'#e9f1ec'},g)}
+[[60,610,150],[150,600,110],[250,605,130],[330,598,90],[880,598,95],[960,604,135],[1060,600,115],[1150,608,150]].forEach(function(a){fir($('midtrees'),a[0],a[1],a[2],true)});
+[[-20,820,420],[90,820,300],[1110,820,320],[1230,820,440]].forEach(function(a){fir($('foretrees'),a[0],a[1],a[2],false)});
+[[400,830,330],[455,830,210],[800,830,350],[748,830,220]].forEach(function(a){fir($('foretreesM'),a[0],a[1],a[2],false)});
+// ёлка с огоньками у входа
+var tg=$('tree');el('path',{d:'M600 470 L640 560 L560 560Z M600 500 L650 600 L550 600Z',fill:'#123b28'},tg);el('rect',{x:594,y:600,width:12,height:12,fill:'#3a2618'},tg);el('path',{d:'M600 460 l4 9 l9 1 l-7 6 l2 9 l-8-5 l-8 5 l2-9 l-7-6 l9-1z',fill:'#f2c86b'},tg);
+var bulbs=[];[[585,520],[612,532],[595,548],[575,575],[620,570],[600,588],[630,592],[568,596]].forEach(function(b,i){bulbs.push(el('circle',{cx:b[0],cy:b[1],r:3.2,fill:['#e8392f','#f2c86b','#7ad1a6'][i%3],opacity:0},tg))});
+// снег
+if(!reduced)for(var s=0;s<(innerWidth<700?26:44);s++){var f=document.createElement('i');f.style.left=(Math.random()*100)+'%';var z=Math.random()*3+2;f.style.width=f.style.height=z+'px';f.style.opacity=(.4+Math.random()*.5).toFixed(2);f.style.animationDuration=(7+Math.random()*8)+'s';f.style.animationDelay=(-Math.random()*14)+'s';$('snow').appendChild(f)}
+
+// ---- один цикл на всю страницу ----
+var subs=[],lenis=null;
+if(!reduced&&!ios&&window.Lenis&&matchMedia('(hover:hover) and (pointer:fine)').matches)lenis=new Lenis({lerp:.09,smoothWheel:true,wheelMultiplier:.9});
+function loop(time){if(lenis)lenis.raf(time);for(var i=0;i<subs.length;i++)subs[i]();requestAnimationFrame(loop)}
+function drive(section,render){var last=-1;subs.push(function(){var rc=section.getBoundingClientRect(),vh=innerHeight;if(rc.bottom<0||rc.top>vh)return;var p=clamp(-rc.top/Math.max(1,rc.height-vh));if(Math.abs(p-last)<.00005)return;last=p;render(p)})}
+
+// Сцена «ночь»: окна зажигаются, слои расходятся
+// 0.00–0.50  небо и луна оседают, лес поднимается
+// 0.08–0.24  заголовок проявляется · 0.46–0.56 уходит
+// 0.18–0.55  в зале зажигаются окна, затем огни ёлки
+// 0.70–1.00  всё уходит вверх, снег с «фартуком» передаёт страницу дальше
+var night=$('night'),L={};[].forEach.call(night.querySelectorAll('[data-layer]'),function(e){L[e.dataset.layer]=e});
+var ttl=$('ttl'),cue=$('cue');
+function set(name,y,s,o){var e=L[name];e.style.transform='translate3d(0,'+y.toFixed(2)+'vh,0) scale('+(s||1).toFixed(4)+')';if(o!=null)e.style.opacity=o.toFixed(3)}
+drive(night,function(p){
+  var settle=eo(range(p,0,.5)),exit=range(p,.7,1);
+  set('sky',lerp(0,-6,p)-exit*4,lerp(1.12,1,settle));
+  set('moon',lerp(16,0,eo(range(p,.02,.5)))-exit*10);
+  set('far',lerp(6,0,settle)-exit*18);
+  set('hall',lerp(10,0,eo(range(p,.04,.5)))-exit*26,lerp(.94,1,settle));
+  set('mid',lerp(14,0,settle)-exit*36);
+  var rim=eo(range(p,.24,.56));set('fore',lerp(18,0,rim)-exit*56,lerp(1.35,1,rim),rim);
+  set('ground',lerp(24,0,eo(range(p,.3,.6)))-exit*96);
+  var tIn=eo(range(p,.08,.24)),tOut=range(p,.46,.56);
+  ttl.style.opacity=(tIn*(1-tOut)).toFixed(3);ttl.style.transform='translate3d(0,'+(-p*8).toFixed(2)+'vh,0)';
+  ttl.style.letterSpacing=lerp(.3,0,tIn).toFixed(3)+'em';ttl.style.filter=tIn<.99?'blur('+((1-tIn)*8).toFixed(1)+'px)':'';
+  cue.style.opacity=(1-range(p,0,.08)).toFixed(2);
+  var on=range(p,.18,.5)*wins.length;for(var i=0;i<wins.length;i++)wins[i].setAttribute('opacity',(.08+.82*clamp(on-i)).toFixed(2));
+  $('door').setAttribute('opacity',(.15+.75*range(p,.45,.55)).toFixed(2));
+  var b=range(p,.5,.62)*bulbs.length;for(var j=0;j<bulbs.length;j++)bulbs[j].setAttribute('opacity',clamp(b-j).toFixed(2));
+});
+
+// ---- часы в шапке: до начала ----
+var START=Date.parse('2026-12-24T14:00:00Z');
+function tick(){var ms=START-Date.now(),c=$('clock');if(ms>0){var d=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);c.textContent='До начала '+(d?d+'д ':'')+String(h).padStart(2,'0')+':'+String(m).padStart(2,'0')}else c.textContent='24.12 · 17:00'}
+tick();setInterval(tick,30000);
+
+// ---- что надеть: наборы образов ----
+var LOOKS=[[['🎄','Рождественский свитер','С оленями или снежинками.'],['👔','Рубашка поярче','Красная, зелёная или в клетку.'],['🧥','Пиджак','Поверх водолазки или свитшота.'],['🦌','Праздничная деталь','Носки с оленями, рожки, колпак.']],
+ [['👗','Платье','Красное, зелёное, с блеском.'],['✨','Блеск','Пайетки или яркие серьги.'],['🧶','Уютный вариант','Нарядный свитер + юбка.'],['🎅','Деталь','Рожки или колпак.']],
+ [['🧝','Костюм','Эльф, олень, снежинка, Санта.'],['🎄','Рождественский свитер','Тепло и празднично.'],['🎀','Как на утренник','Рубашка или платье.'],['🕶','Деталь','Очки или рожки на входе.']]];
+$('wsets').innerHTML=LOOKS.map(function(set){return '<div class="wset">'+set.map(function(l){return '<div><em>'+l[0]+'</em><p style="margin:0"><b>'+l[1]+'</b><span>'+l[2]+'</span></p></div>'}).join('')+'</div>'}).join('');
+
+// ===== Сцена «билет» =====
+// 0.00–0.30  билет поднимается из снега, выпрямляясь
+// 0.10–0.30  заголовок проявляется
+// 0.42–0.66  билет переворачивается — предсказание
+// 0.84–1.00  билет уходит вверх, снизу поднимается тёмный «фартук» следующей сцены
+var tk=$('ticket'),card=$('card'),thead=$('thead'),tcap=$('tcap'),tap=$('tapron'),tcapState=-1;
+drive(tk,function(p){
+  var rise=eo(range(p,0,.3)),flipK=range(p,.42,.66),fl=flipK*flipK*(3-2*flipK),out=range(p,.84,1);
+  var y=lerp(30,0,rise)-out*40,rx=lerp(38,0,rise),rz=lerp(-10,0,rise),ry=fl*180;
+  card.style.transform='translate3d(0,'+y.toFixed(2)+'vh,0) rotateX('+rx.toFixed(2)+'deg) rotateZ('+rz.toFixed(2)+'deg) rotateY('+ry.toFixed(2)+'deg) scale('+lerp(.9,1,rise).toFixed(3)+')';
+  thead.style.opacity=(1-out).toFixed(3);thead.style.transform='translate3d(0,'+(-out*30).toFixed(1)+'px,0)';
+  var st=p<.4?0:p<.7?1:2;if(st!==tcapState){tcapState=st;tcap.textContent=['Листайте — билет перевернётся ↓','✦ Ваше предсказание на 2027','Дальше — фото-конкурс ↓'][st]}
+  tcap.style.opacity=(1-out).toFixed(2);
+  tap.style.transform='translate3d(0,'+(101-eo(out)*101).toFixed(2)+'%,0)';
+});
+
+// ===== Сцена «фото»: лента едет вбок =====
+var ph=$('photos'),track=$('rtrack'),rcards=[].slice.call(track.children),glyphs=rcards.map(function(c){return c.querySelector('.glyph')}),rbar=$('rbar'),rnow=$('rnow'),pband=$('pband');
+drive(ph,function(p){
+  var vw=innerWidth,k=range(p,.06,.94);
+  var travel=Math.max(0,track.offsetLeft+track.scrollWidth-vw*.94);
+  track.style.transform='translate3d('+(-k*travel).toFixed(1)+'px,0,0)';
+  var focus=vw<768?.4:.62,near=0,best=1e9,rects=rcards.map(function(c){return c.getBoundingClientRect()});
+  rects.forEach(function(r,i){var off=(r.left+r.width/2-vw*focus)/vw,a=clamp(Math.abs(off)*1.6);
+    rcards[i].style.opacity=(1-a*.55).toFixed(3);rcards[i].style.transform='scale('+(1-a*.08).toFixed(4)+')';
+    glyphs[i].style.transform='translate3d('+(off*-80).toFixed(1)+'px,0,0) rotate('+(off*-20).toFixed(1)+'deg)';
+    if(Math.abs(off)<best){best=Math.abs(off);near=i}});
+  rbar.style.transform='scaleX('+k.toFixed(4)+')';rnow.textContent='0'+(near+1);
+  var pb=eo(range(p,0,.15));pband.style.transform='scale('+lerp(.85,1,pb).toFixed(3)+')';pband.style.opacity=pb.toFixed(2);
+});
+
+// ===== Сцена «призы»: карты прилетают и раскрываются веером =====
+// 0.05–0.50  три карты прилетают снизу по очереди
+// 0.50–0.75  веер раскрывается
+// 0.65–0.80  кнопка «Купить билет»
+var pr=$('prizes'),fc=[].slice.call($('fcards').children),fhead=$('fhead'),fcta=$('fcta');
+drive(pr,function(p){
+  var wide=innerWidth>=760,open=smooth(range(p,.5,.75));
+  fhead.style.transform='translate3d(0,'+(-eo(range(p,.5,.75))*(wide?0:2)).toFixed(1)+'vh,0)';
+  fc.forEach(function(c,i){var inK=eo(range(p,.05+i*.13,.25+i*.13)),side=i-1;
+    var x=side*open*(wide?108:24),yy=Math.abs(side)*open*(wide?14:8),rot=side*open*(wide?7:6)+(1-inK)*(i%2?-12:12),sc=wide?1:1-Math.abs(side)*open*.1;
+    c.style.transform='translate3d('+x.toFixed(1)+'%,'+((1-inK)*70+yy).toFixed(1)+'vh,0) rotate('+rot.toFixed(2)+'deg) scale('+(lerp(.8,1,inK)*sc).toFixed(3)+')';
+    c.style.opacity=clamp(inK*1.4).toFixed(3);c.style.zIndex=String(i===1?3:i===0?1:2)});
+  var cta=eo(range(p,.65,.8));fcta.style.opacity=cta.toFixed(3);fcta.style.transform='translate3d(0,'+((1-cta)*20).toFixed(1)+'px,0)';fcta.style.pointerEvents=cta>.5?'auto':'none';
+});
+function smooth(t){return t*t*(3-2*t)}
+
+// ===== Сцена «что надеть»: образы сменяют друг друга =====
+var we=$('wear'),sets=[].slice.call($('wsets').children),tabs=[].slice.call($('tabs').children),wcur=-1;
+drive(we,function(p){
+  var u=range(p,.08,.92)*3;
+  sets.forEach(function(el,i){var d=u-(i+.5),a=clamp((.62-Math.abs(d))/.2);if(i===0&&u<.5)a=1;if(i===2&&u>2.5)a=1;
+    el.style.opacity=a.toFixed(3);el.style.transform='translate3d('+(-d*40).toFixed(1)+'px,0,0)';el.style.pointerEvents=a>.5?'auto':'none'});
+  var c=clamp(Math.floor(u),0,2);if(c!==wcur){wcur=c;tabs.forEach(function(b,i){b.classList.toggle('on',i===c)})}
+});
+$('tabs').onclick=function(e){var b=e.target.closest('button');if(!b)return;var i=+b.dataset.k,rc=we.getBoundingClientRect(),H=we.offsetHeight-innerHeight;
+  var y=scrollY+rc.top+H*(.08+(i+.5)/3*.84);if(lenis)lenis.scrollTo(y,{duration:1.2});else window.scrollTo({top:y,behavior:'smooth'})};
+
+// ===== Сцена «финал»: слово собирается =====
+var fi=$('finale'),wm=$('wm'),foot=$('foot');
+function fit(){wm.style.letterSpacing='-.04em';wm.style.fontSize='100px';var av=wm.parentElement.clientWidth,nat=wm.offsetWidth;if(nat>0)wm.style.fontSize=(100*av/nat*.98)+'px'}
+fit();if(document.fonts)document.fonts.ready.then(fit);addEventListener('resize',fit);
+drive(fi,function(p){var k=eo(range(p,.05,.55));
+  wm.style.opacity=k.toFixed(3);wm.style.transform='translate3d(0,'+((1-k)*12).toFixed(2)+'vh,0) scale('+lerp(.8,1,k).toFixed(3)+')';wm.style.filter=k<.99?'blur('+((1-k)*12).toFixed(1)+'px)':'';
+  var f=eo(range(p,.5,.75));foot.style.opacity=f.toFixed(3);foot.style.transform='translate3d(0,'+((1-f)*20).toFixed(1)+'px,0)'});
+
+// нижнее меню: плавно к сцене, подсветка текущей
+[].forEach.call(document.querySelectorAll('.nav [data-go]'),function(a){a.addEventListener('click',function(e){e.preventDefault();var t=$(a.dataset.go),y=scrollY+t.getBoundingClientRect().top+(a.dataset.go==='ticket'?innerHeight*.9:0);
+  if(lenis)lenis.scrollTo(y,{duration:1.4});else window.scrollTo({top:y,behavior:'smooth'})})});
+var navs=[].slice.call(document.querySelectorAll('.nav [data-go]')),navCur='';
+subs.push(function(){var id='',mid=innerHeight/2;['ticket','photos','prizes','wear'].forEach(function(k){var r=$(k).getBoundingClientRect();if(r.top<=mid&&r.bottom>mid)id=k});
+  if(id!==navCur){navCur=id;navs.forEach(function(a){a.classList.toggle('cur',a.dataset.go===id)})}});
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script>/* Из России сайты на Cloudflare обрываются после первых 16 КБ — поэтому первым делом уводим на копию страницы на GitHub Pages (?stay=1 — остаться) */(function(){if(/(^|\.)ledger-school\.com$/.test(location.hostname)&&!/[?&]stay=1/.test(location.search))location.replace('https://svsrei.github.io/ledger-media/xmas/'+(location.pathname.split('/').pop()||'index.html')+location.search+location.hash)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>LEDGER Christmas Eve — Проявка</title>
+<link rel="icon" href="/favicon.ico">
+<!-- ВАРИАНТ «Проявка»: тёмная комната, красный фонарь, снимок проявляется скроллом. Тестовая страница. -->
+<style>
+@font-face{font-family:Unbounded;font-weight:500;font-display:swap;src:url(fonts/unbounded-cyrillic-500-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:Unbounded;font-weight:500;font-display:swap;src:url(fonts/unbounded-latin-500-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Unbounded;font-weight:800;font-display:swap;src:url(fonts/unbounded-cyrillic-800-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:Unbounded;font-weight:800;font-display:swap;src:url(fonts/unbounded-latin-800-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(fonts/onest-cyrillic-400-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(fonts/onest-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+@font-face{font-family:Onest;font-weight:700;font-display:swap;src:url(fonts/onest-cyrillic-700-normal.woff2) format('woff2');unicode-range:U+0400-045F,U+0490-0491,U+2116}
+@font-face{font-family:Onest;font-weight:700;font-display:swap;src:url(fonts/onest-latin-700-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+2000-206F}
+:root{--room:#170807;--room2:#220c0a;--safe:#e0301e;--amber:#f2a23a;--print:#f7f3ee;--steel:#4a4442;--text:#f3dcd6;--soft:#b98b84}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--room)}
+html{overflow-x:clip}
+body{overflow-x:clip;color:var(--text);font:400 17px/1.55 Onest,-apple-system,Arial,sans-serif;-webkit-font-smoothing:antialiased}
+.disp{font-family:Unbounded,Arial Black,sans-serif;font-weight:800;letter-spacing:-.02em;line-height:1.02}
+.stage{position:relative}
+.pin{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden}
+
+/* свет красного фонаря */
+.glow{position:absolute;left:50%;top:-30vh;width:120vw;height:80vh;transform:translateX(-50%);background:radial-gradient(closest-side,rgba(224,48,30,.38),rgba(224,48,30,0));pointer-events:none}
+
+/* 1. проявка */
+#dev{height:380vh;height:380svh}
+.devpin{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:calc(30px + env(safe-area-inset-top)) 18px 120px;text-align:center}
+.brand{font-family:Unbounded,sans-serif;font-weight:500;font-size:12px;letter-spacing:.08em;color:var(--soft);margin-bottom:22px}
+.tray{position:relative;width:min(88vw,620px);padding:5% 5% 6%;border-radius:10px;background:linear-gradient(#2c1715,#1c0c0b);box-shadow:inset 0 2px 0 rgba(255,255,255,.04),0 30px 60px -30px #000}
+.liquid{position:absolute;left:3%;right:3%;top:4%;bottom:4%;border-radius:6px;background:rgba(224,48,30,.07)}
+.print{position:relative;background:var(--print);padding:4%;box-shadow:0 10px 20px -12px #000}
+.print svg{display:block;width:100%;height:auto}
+.veil{position:absolute;top:4%;left:4%;right:4%;bottom:4%;background:var(--print);pointer-events:none}
+.timer{display:flex;justify-content:space-between;width:min(88vw,620px);margin-top:14px;color:var(--soft);font-size:14px;font-variant-numeric:tabular-nums}
+.timer b{color:var(--text);font-weight:700}
+.devh{margin:26px 0 0;font-size:clamp(26px,5.4vw,52px);max-width:15em;color:var(--print);opacity:0}
+.devh span{color:var(--safe)}
+
+/* 2. сушилка */
+#line{height:340vh;height:340svh}
+.linepin{display:flex;flex-direction:column;justify-content:center;padding:calc(30px + env(safe-area-inset-top)) 0 120px}
+.lineh{text-align:center;font-size:clamp(24px,4.4vw,44px);margin:0 18px 6vh;color:var(--print)}
+.rope{position:relative;height:min(52vh,420px)}
+.rope svg.cord{position:absolute;left:0;top:0;width:100%;height:60px}
+.prints{position:absolute;left:0;right:0;top:20px;display:flex;justify-content:center;gap:min(3vw,28px);padding:0 12px}
+.pr{width:min(29vw,250px);transform-origin:50% 0;will-change:transform}
+.pin2{display:block;width:14px;height:34px;margin:0 auto -14px;position:relative;z-index:1;border-radius:3px;background:#c9a27a;box-shadow:inset -3px 0 0 #a4805c}
+.pr .ph{background:var(--print);color:#1d0d0b;padding:8% 8% 12%;box-shadow:0 18px 30px -16px #000}
+.pr .pic{aspect-ratio:1;background:#2a1412;display:flex;align-items:center;justify-content:center;font-size:clamp(30px,8vw,64px)}
+.pr h3{font-family:Unbounded,sans-serif;font-weight:800;font-size:clamp(11px,1.9vw,17px);margin:10px 0 2px;letter-spacing:-.01em;line-height:1.15}
+.pr p{margin:0;font-size:clamp(11px,1.5vw,14px);line-height:1.35;color:#5c4541}
+
+/* 3. финал */
+.final{padding:16vh 20px 22vh;text-align:center;background:var(--room2)}
+.final h2{font-size:clamp(30px,6vw,64px);margin:0 auto 16px;max-width:13em;color:var(--print)}
+.final p{margin:0 auto 32px;max-width:30em;color:var(--soft)}
+.btns{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:4px;font-family:Unbounded,sans-serif;font-weight:500;font-size:15px;text-decoration:none}
+.btn.go{background:var(--safe);color:#fff}
+.btn.al{border:1.5px solid var(--soft);color:var(--text)}
+.prize{display:inline-block;margin:0 0 28px;padding:12px 18px;border:1.5px dashed var(--amber);color:var(--amber);font-weight:700}
+
+/* нижняя панель */
+.dock{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(23,8,7,.92);border-top:1px solid rgba(243,220,214,.08)}
+.dock a{flex:1;display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:4px;font-family:Unbounded,sans-serif;font-weight:500;font-size:14px;text-decoration:none}
+.dock .go{background:var(--safe);color:#fff;flex:1.4}.dock .al{border:1.5px solid rgba(243,220,214,.3);color:var(--text)}
+:focus-visible{outline:2px solid var(--amber);outline-offset:3px}
+@media (prefers-reduced-motion:reduce){.veil{display:none}.devh{opacity:1!important}}
+</style>
+</head>
+<body>
+
+<section class="stage" id="dev" aria-labelledby="devh">
+  <div class="pin devpin">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="brand">LEDGER school · Christmas Eve 24.12</div>
+    <div class="tray">
+      <div class="liquid" aria-hidden="true"></div>
+      <div class="print">
+        <svg viewBox="0 0 600 400" role="img" aria-label="Снимок праздника: ёлка, гирлянда, гости">
+          <g id="l1">
+            <rect width="600" height="400" fill="#2b2523"/>
+            <rect y="300" width="600" height="100" fill="#3b3330"/>
+            <path d="M300 40 L360 140 L330 140 L390 230 L350 230 L420 330 L180 330 L250 230 L210 230 L270 140 L240 140Z" fill="#1d2a22"/>
+            <rect x="288" y="330" width="24" height="30" fill="#241c19"/>
+          </g>
+          <g id="l2">
+            <circle cx="90" cy="250" r="34" fill="#151110"/><path d="M40 400 C 40 320 140 320 140 400Z" fill="#151110"/>
+            <circle cx="150" cy="270" r="26" fill="#1b1614"/><path d="M110 400 C 110 335 190 335 190 400Z" fill="#1b1614"/>
+            <circle cx="480" cy="245" r="32" fill="#151110"/><path d="M430 400 C 430 318 530 318 530 400Z" fill="#151110"/>
+            <circle cx="530" cy="280" r="22" fill="#1b1614"/><path d="M500 400 C 500 345 562 345 562 400Z" fill="#1b1614"/>
+            <path d="M80 222 l14-26 l14 26z" fill="#6b1f17"/><path d="M466 216 l14-26 l14 26z" fill="#6b1f17"/>
+          </g>
+          <g id="l3">
+            <path d="M230 160 Q 300 190 370 160 M215 250 Q 300 285 385 250" fill="none" stroke="#c7b9a5" stroke-width="2"/>
+            <g fill="#f4e7c6"><circle cx="245" cy="168" r="5"/><circle cx="280" cy="178" r="5"/><circle cx="320" cy="178" r="5"/><circle cx="355" cy="168" r="5"/><circle cx="235" cy="258" r="5"/><circle cx="275" cy="272" r="5"/><circle cx="325" cy="272" r="5"/><circle cx="365" cy="258" r="5"/></g>
+            <path d="M300 22 l7 15 l16 2 l-12 11 l3 16 l-14-8 l-14 8 l3-16 l-12-11 l16-2z" fill="#f4e7c6"/>
+            <g fill="#d9cbb6"><rect x="40" y="60" width="6" height="6" transform="rotate(20 43 63)"/><rect x="540" y="90" width="6" height="6" transform="rotate(-30 543 93)"/><rect x="120" y="120" width="5" height="5"/><rect x="470" y="40" width="5" height="5" transform="rotate(40 472 42)"/><rect x="420" y="150" width="6" height="6"/><rect x="170" y="40" width="6" height="6" transform="rotate(15 173 43)"/></g>
+          </g>
+        </svg>
+        <div class="veil" id="veil" aria-hidden="true"></div>
+      </div>
+    </div>
+    <div class="timer" aria-hidden="true"><span>Проявитель</span><b id="tm">0:00</b><span>1:30</span></div>
+    <h1 class="disp devh" id="devh">Ваш вечер проявится в <span>общем альбоме</span></h1>
+  </div>
+</section>
+
+<section class="stage" id="line" aria-labelledby="lineh">
+  <div class="pin linepin">
+    <div class="glow" aria-hidden="true"></div>
+    <h2 class="disp lineh" id="lineh">Три снимка до приза</h2>
+    <div class="rope">
+      <svg class="cord" viewBox="0 0 1000 60" preserveAspectRatio="none" aria-hidden="true"><path d="M0 18 Q 500 46 1000 18" fill="none" stroke="#8a6f66" stroke-width="2"/></svg>
+      <div class="prints">
+        <div class="pr"><i class="pin2"></i><div class="ph"><div class="pic">📷</div><h3>Снимайте</h3><p>Весь вечер: наряды, ёлку, друзей</p></div></div>
+        <div class="pr"><i class="pin2"></i><div class="ph"><div class="pic">⇪</div><h3>Загружайте</h3><p>До 10 фото с билета, по 27 декабря</p></div></div>
+        <div class="pr"><i class="pin2"></i><div class="ph"><div class="pic">★</div><h3>Выигрывайте</h3><p>Автор лучшего фото получит приз</p></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final" aria-labelledby="fh">
+  <h2 class="disp" id="fh">Пришлите свои кадры</h2>
+  <p>Все фото гостей попадут в общий альбом. Голосовать за лучшее можно до 31 декабря.</p>
+  <div class="prize">Приз: сувенир из Британии и стикер «Лучший фотограф» в приложении LEDGER</div>
+  <div class="btns"><a class="btn go" data-upload href="index.html">Загрузить фото</a><a class="btn al" data-album href="gallery.html">Открыть общий альбом</a></div>
+</section>
+<div style="height:80px;background:var(--room2)"></div>
+
+<nav class="dock" aria-label="Фото"><a class="go" data-upload href="index.html">📷 Загрузить фото</a><a class="al" data-album href="gallery.html">Альбом</a></nav>
+
+<script>
+(function(){
+window.X={};
+var $=X.$=function(id){return document.getElementById(id)};
+var clamp=X.clamp=function(v,a,b){a=a==null?0:a;b=b==null?1:b;return Math.min(b,Math.max(a,v))};
+X.lerp=function(a,b,t){return a+(b-a)*t};
+X.range=function(v,a,b){return clamp((v-a)/(b-a))};
+X.eo=function(t){return 1-Math.pow(1-t,3)};
+X.sm=function(t){return t*t*(3-2*t)};
+X.reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
+X.ios=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+// ссылки на загрузку фото и альбом — с номером и ключом билета
+var q=new URLSearchParams(location.search),t=q.get('t'),k=(q.get('k')||'').replace(/[^0-9a-z]/gi,''),n=null;
+if(t&&/^\d{1,3}$/.test(t))n=('00'+t).slice(-3);
+X.n=n;X.upload=(X.ios?'m.html':'index.html')+(n?'?t='+n+'&k='+k:'')+'#photos';X.album='gallery.html';
+document.querySelectorAll('[data-upload]').forEach(function(a){a.href=X.upload});
+document.querySelectorAll('[data-album]').forEach(function(a){a.href=X.album});
+// один цикл: сцены считают прогресс только когда видны и только если он изменился
+var subs=[];X.drive=function(section,render){var last=-1;subs.push(function(){var r=section.getBoundingClientRect(),vh=innerHeight;if(r.bottom<0||r.top>vh)return;
+  var p=clamp(-r.top/Math.max(1,r.height-vh));if(Math.abs(p-last)<.00005)return;last=p;render(p)})};
+X.start=function(){(function loop(){for(var i=0;i<subs.length;i++)subs[i]();requestAnimationFrame(loop)})()};
+})();
+
+</script>
+<script>
+(function(){
+var $=X.$,range=X.range,eo=X.eo,lerp=X.lerp,clamp=X.clamp;
+// Проявка: 0.05–0.75 снимок проступает — сначала тени, потом полутона, потом блики; таймер идёт 0:00→1:30
+// 0.72–0.88 появляется заголовок
+var veil=$('veil'),l1=$('l1'),l2=$('l2'),l3=$('l3'),tm=$('tm'),h=$('devh');
+X.drive($('dev'),function(p){
+  var d=range(p,.05,.75);
+  veil.style.opacity=(1-eo(d)).toFixed(3);
+  l1.setAttribute('opacity',range(d,0,.45).toFixed(3));
+  l2.setAttribute('opacity',range(d,.2,.7).toFixed(3));
+  l3.setAttribute('opacity',range(d,.5,1).toFixed(3));
+  var s=Math.round(d*90);tm.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
+  var t=eo(range(p,.72,.88));h.style.opacity=t.toFixed(3);h.style.transform='translate3d(0,'+((1-t)*24).toFixed(1)+'px,0)';
+});
+// Сушилка: три снимка по очереди въезжают справа и вешаются на верёвку, покачиваясь
+var prs=[].slice.call(document.querySelectorAll('.pr'));
+X.drive($('line'),function(p){
+  prs.forEach(function(el,i){var a=range(p,.08+i*.2,.34+i*.2),e=eo(a);
+    var swing=Math.sin(a*Math.PI*3)*(1-a)*14;
+    el.style.transform='translate3d('+((1-e)*110).toFixed(1)+'vw,'+((1-e)*-30).toFixed(1)+'px,0) rotate('+swing.toFixed(2)+'deg)';
+    el.style.opacity=a>0?'1':'0'});
+});
+X.start();
+})();
+</script>
+</body>
+</html>
