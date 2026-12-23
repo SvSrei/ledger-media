@@ -197,16 +197,17 @@ addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').classList.remove('o
 
 // вкладка «Голоса»
 // Grinch Mission: кто первым ввёл фразу и сколько попыток потратил
-const KIND={right:'✅ верно',wrong:'❌ мимо',missing:'❌ не все слова',order:'🔀 слова верные, порядок нет',shuffle:'🔀 просто переставляет',locked:'⏳ пауза'};
-const tm=ts=>new Date(ts).toLocaleTimeString('ru-RU',{timeZone:'Europe/Moscow'});
+const KIND={right:'✅ верно',wrong:'❌ мимо',missing:'❌ не все слова',order:'🔀 слова верные, порядок нет',shuffle:'🔀 просто переставляет',locked:'⏳ пауза',принято:'✅',отклонено:'❌',повтор:'↩︎ повтор'};
+const tm=ts=>new Date(ts).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const grinch=async()=>{const v=$('votes');v.innerHTML='<div class="empty">Загружаю…</div>';
  try{const j=await call({a:'modgrinch'});if(!j.ok)return fail(j);
-  v.innerHTML=`<div class="bar"><p>Grinch Mission: <b>${j.solved.length}</b> разгадали. Время — московское.</p><button class="btn back" id="grel">Обновить</button></div>`
+  v.innerHTML=`<div class="bar"><p>Grinch Mission: разгадали <b>${j.solved.length}</b>. Время — московское. Тестовые проходы сами уберутся из рейтинга 24.12 в 17:00.</p><button class="btn back" id="grel">Обновить</button></div>`
    +(j.solved.length?j.solved.map((x,i)=>`<div class="vr"><div class="pl${i<3?' m':''}">${i+1}</div><div><b>${esc(x.name)}</b><br><span style="color:var(--soft)">${tm(x.ts)} · попыток: ${x.tries}</span></div></div>`).join(''):'<div class="empty">Пока никто не разгадал</div>')
-   +(j.tries.length?`<details style="margin-top:16px"><summary>Все попытки (последние ${j.tries.length})</summary>${j.tries.map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:14px">${tm(x.ts)} · <b>${esc(x.name)}</b> · ${KIND[x.kind]||x.kind} · №${x.tries}<br><span style="color:var(--soft)">${esc(x.words)}</span></div>`).join('')}</details>`:'')
-   +(TESTOK?`<p style="margin-top:16px"><button class="btn no" id="greset">Стереть результаты Гринча (тест)</button></p>`:'');
+   +`<p style="margin:16px 0 6px"><a class="btn back" href="${esc(j.sheet||'#')}" target="_blank" rel="noopener" style="text-decoration:none">Вся история в Google Таблице</a></p>`
+   +(j.log.length?`<details style="margin-top:8px"><summary>Последние действия (${j.log.length})</summary>${j.log.map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:14px">${tm(x.ts)} · <b>${esc(x.name)}</b> · ${esc(x.ev)} ${KIND[x.res]||esc(x.res||'')}${x.tries?' · №'+x.tries:''}${x.mode==='ТЕСТ'?' · <i>тест</i>':''}<br><span style="color:var(--soft)">${esc(x.words||'')}</span></div>`).join('')}</details>`:'')
+   +`<p style="margin-top:16px"><button class="btn no" id="greset">Сбросить результаты (история сохранится)</button></p>`;
   $('grel').onclick=grinch;
-  if(TESTOK){let armed=0;$('greset').onclick=async()=>{if(Date.now()-armed>4000){armed=Date.now();$('greset').textContent='Нажмите ещё раз — сотрёт всё';return}const r=await call({a:'modgrinchreset'});r.ok?(toast('Результаты стёрты'),grinch()):fail(r)}}
+  let armed=0;$('greset').onclick=async()=>{if(Date.now()-armed>4000){armed=Date.now();$('greset').textContent='Нажмите ещё раз — рейтинг обнулится';return}const r=await call({a:'modgrinchreset'});r.ok?(toast('Результаты сброшены, история осталась'),grinch()):fail(r)}
  }catch(e){v.innerHTML='<div class="empty">Нет связи с сервером</div>'}};
 const votes=async()=>{const v=$('votes');v.innerHTML='<div class="empty">Считаю голоса…</div>';
  try{const j=await call({a:'modvotes'});if(!j.ok)return fail(j);const r=j.report;

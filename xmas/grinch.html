@@ -103,6 +103,9 @@ var store={get:function(k){try{return localStorage.getItem('grinch-'+k)}catch(e)
 var dev=store.get('dev');if(!dev){dev=Math.random().toString(36).slice(2,10);store.set('dev',dev)}
 var name=store.get('name')||'';
 
+// история для организаторов: что вводили и когда (в таблицу Google; ответ не ждём)
+function glog(ev,extra){try{var o={a:'glog',name:name,dev:dev,ev:ev};for(var k in extra)o[k]=extra[k];
+  fetch(API,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(function(){})}catch(e){}}
 // --- чат ---
 var chat=$('chat'),act=$('act'),queue=Promise.resolve(),av=$('av');
 // Голос — встроенный в телефон (бесплатно). Включается кнопкой 🔇/🔊, на iPhone — только после нажатия.
@@ -141,7 +144,7 @@ function askName(){me('I’m ready!');setAct('');
   say('Wait. What’s your name? First name <b>and</b> surname.');
   queue.then(function(){setAct('<div class="field"><input id="nm" autocomplete="name" placeholder="e.g. Sergei Shuvaloff" value="'+esc(name)+'"><button id="nmok">OK</button></div>');
     var go=function(){var v=$('nm').value.trim().replace(/\s+/g,' ');if(v.split(' ').filter(function(x){return x.length>1}).length<2){say(pick(['Both names, please, you silly sock!','First name AND surname, sleepy head!']));return}
-      name=v;store.set('name',name);me(name);setAct('');
+      name=v;store.set('name',name);me(name);setAct('');glog('имя введено',{words:name});
       say(esc(name.split(' ')[0])+'? What a silly name. Ha!');
       say('Tell me my words. One or more at a time. There are <b>'+SLOTS+'</b>.');
       queue.then(board)};
@@ -161,13 +164,13 @@ function board(){
   var add=function(){if(Date.now()<badUntil)return;var parts=$('wd').value.split(/[\s,;.!?]+/).filter(Boolean);if(!parts.length)return;$('wd').value='';
     var got=[],bad=[],dup=[];
     parts.forEach(function(p){var n=norm(p);if(!n)return;if(HW.indexOf(hw(n))<0)bad.push(p);else if(words.map(norm).indexOf(n)>=0)dup.push(p);else{words.push(n);got.push(n)}});
-    store.set('found',JSON.stringify(words));drawFound();
+    store.set('found',JSON.stringify(words));drawFound();glog('words',{ok:got,bad:bad,dup:dup});
     if(got.length)me(got.join(' '));
     if(bad.length){badN+=bad.length;say(pick(NOPE).replace('{w}',esc(bad[0].slice(0,20))));
       if(badN>=5){badN=0;badUntil=Date.now()+30000;say('Stop guessing, you noisy jingle bell! Wait 30 seconds.');lockInput()}}
     if(dup.length)say('You already said “'+esc(dup[0])+'”, you sleepy reindeer!');
     if(got.length&&words.length<SLOTS&&!bad.length)say(pick(['Hmph. That’s one of mine. '+(SLOTS-words.length)+' left.','Grr. Correct. '+(SLOTS-words.length)+' more.','Lucky! '+(SLOTS-words.length)+' to go.']));
-    if(words.length>=SLOTS){setAct('');say('Grr! You found ALL my words.');say('Now put them in the right order. Tap one word, then another — they swap.');queue.then(function(){arrange(false)})}};
+    if(words.length>=SLOTS){setAct('');glog('все слова найдены',{words:words.join(' ')});say('Grr! You found ALL my words.');say('Now put them in the right order. Tap one word, then another — they swap.');queue.then(function(){arrange(false)})}};
   $('wdok').onclick=add;$('wd').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();add()}};
   drawFound();lockInput();
 }
@@ -246,8 +249,15 @@ function showWin(place,tries,safe){
 
 // старт: уже разгадал на этом телефоне — сразу экран победы
 var won=null;try{won=JSON.parse(store.get('won')||'null')}catch(e){}
-if(won&&won.name){name=won.name;say('You again? Yes, yes, you won. Go away!');queue.then(function(){showWin(won.place,won.tries,won.safe)})}
-else intro();
+function fresh(){['won','found','order','until'].forEach(function(k){try{localStorage.removeItem('grinch-'+k)}catch(e){}});won=null;words=[];lockUntil=0;intro()}
+if(won&&won.name){name=won.name;
+  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'gstate',name:name,dev:dev})}).then(function(r){return r.json()})
+   .then(function(j){if(j&&j.ok&&j.solved){say('You again? Yes, yes, you won. Go away!');queue.then(function(){showWin(j.place||won.place,j.tries||won.tries,j.safe||won.safe)})}else if(j&&j.ok)fresh();else{say('You again? Yes, yes, you won. Go away!');queue.then(function(){showWin(won.place,won.tries,won.safe)})}})
+   .catch(function(){say('You again? Yes, yes, you won. Go away!');queue.then(function(){showWin(won.place,won.tries,won.safe)})})}
+else{
+  // старые слова/порядок тестового прохода не тянем в праздник
+  var stamp=+(store.get('stamp')||0),START=Date.parse('2026-12-24T14:00:00Z');if(Date.now()>=START&&stamp<START){['found','order','until'].forEach(function(k){try{localStorage.removeItem('grinch-'+k)}catch(e){}});words=[];lockUntil=0}
+  store.set('stamp',Date.now());intro()}
 })();
 </script>
 </body>
