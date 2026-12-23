@@ -36,17 +36,17 @@ body{color:var(--me);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",
 .field input:focus{outline:none;border-color:var(--him)}
 .field button{flex:none;min-width:64px;border:0;border-radius:14px;background:var(--him);color:var(--ink);font:inherit;font-weight:800;font-size:16px}
 .lbl{font-size:13px;color:var(--soft);margin:14px 0 6px}
-.slots{display:flex;flex-wrap:wrap;gap:8px 6px;margin:6px 0 4px}
-.slot{min-width:64px;min-height:44px;flex:1 1 64px;border-bottom:2.5px solid rgba(232,240,230,.45);display:flex;align-items:flex-end;justify-content:center;padding-bottom:4px;position:relative}
-.slot.hot{border-color:var(--him);background:rgba(127,191,63,.1)}
-.slot .n{position:absolute;left:2px;top:0;font-size:10px;color:var(--soft)}
 .bank{display:flex;flex-wrap:wrap;gap:8px;min-height:48px;padding:10px;border-radius:14px;background:var(--bg2)}
-.bank:empty:before{content:'Your words will appear here';color:var(--soft);font-size:14px;align-self:center}
+.bank:empty:before{content:'Your words will appear here — in this order';color:var(--soft);font-size:14px;align-self:center}
 .chip{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:0 12px;border-radius:20px;background:var(--me);color:var(--ink);font-weight:700;font-size:16px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab}
 .chip{position:relative}
 .chip .x{position:absolute;top:-9px;right:-9px;width:24px;height:24px;display:flex;align-items:center;justify-content:center;border-radius:50%;background:var(--red);color:#fff;font-size:16px;line-height:1;cursor:pointer;box-shadow:0 0 0 2px var(--bg2)}
 .bank{padding-top:14px!important;gap:12px 14px!important}
-.ghost-chip{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-60%) scale(1.08);box-shadow:0 8px 20px rgba(0,0,0,.4)}
+.chip.ghost-chip{position:fixed;z-index:50;pointer-events:none;margin:0;box-shadow:0 8px 20px rgba(0,0,0,.45)}
+.chip.sel{background:#ffcf6e;transform:scale(1.06)}
+.chip.hot{outline:3px solid var(--him);outline-offset:2px}
+.chip .no{font-size:11px;font-weight:700;opacity:.45;margin-right:2px}
+.chip{transition:transform .15s,background .15s}
 .hint{font-size:13px;color:var(--soft);margin:8px 0 0}
 .wait{color:#ffcf6e;font-weight:700;text-align:center;margin:10px 0 0;font-variant-numeric:tabular-nums}
 .win{margin-top:14px;padding:22px 18px;border-radius:22px;background:var(--me);color:var(--ink);text-align:center;animation:in .4s ease-out both}
@@ -104,62 +104,52 @@ function askName(){me('I’m ready to enter the code');setAct('');
     var go=function(){var v=$('nm').value.trim().replace(/\s+/g,' ');if(v.split(' ').filter(function(x){return x.length>1}).length<2){say(pick(['Both names, please. I’m a Grinch, not a mind reader.','First name AND surname. Is that so hard?']));return}
       name=v;store.set('name',name);me(name);setAct('');
       say('Hmm. '+esc(name.split(' ')[0])+'. Never heard of you.');
-      say('Type every word you found, one by one. You can type several at once. Then put them in the right order. <b>'+SLOTS+' gaps</b> — I counted.');
+      say('Type the words you found — one at a time or all at once. Then swap them around until they’re in the right order. <b>'+SLOTS+' words</b>, I counted.');
       queue.then(board)};
     $('nmok').onclick=go;$('nm').onkeydown=function(e){if(e.key==='Enter')go()};})}
 
-// --- 3. доска: слова + пропуски ---
-var bank=[],slots=[],lockUntil=+(store.get('until')||0);
+// --- 3. доска: одна строка слов — это и есть фраза; меняем слова местами ---
+var words=[],sel=-1,lockUntil=+(store.get('until')||0);
 function board(){
-  for(var i=0;i<SLOTS;i++)slots[i]=slots[i]||null;
-  setAct('<div class="field"><input id="wd" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type a word you found"><button id="wdok">Add</button></div>'+
-    '<div class="lbl">Your words — tap one (or drag it) to put it in a gap</div><div class="bank" id="bank"></div>'+
-    '<div class="lbl">My secret phrase</div><div class="slots" id="slots"></div><p class="hint">Tap a filled gap to send the word back. Tap × to delete a word.</p>'+
+  setAct('<div class="field"><input id="wd" autocapitalize="none" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="Type the words you found"><button id="wdok">Add</button></div>'+
+    '<div class="lbl" id="cnt"></div><div class="bank" id="bank"></div>'+
+    '<p class="hint">Tap one word, then another — they swap places. Or drag a word onto another. × deletes a word.</p>'+
     '<div class="wait" id="wait"></div><div style="height:10px"></div><button class="btn" id="try">Open the safe</button>');
   var add=function(){var parts=$('wd').value.split(/[\s,;.!?]+/).filter(Boolean);if(!parts.length)return; // несколько слов сразу → отдельные карточки
-    for(var i=0;i<parts.length;i++){if(bank.length+slots.filter(Boolean).length>=SLOTS+3){say('That’s more words than my phrase has. Stop collecting junk.');break}bank.push(parts[i].slice(0,24))}
-    $('wd').value='';$('wd').focus();draw()};
+    for(var i=0;i<parts.length;i++){if(words.length>=SLOTS+3){say('That’s more words than my phrase has. Stop collecting junk.');break}words.push(parts[i].slice(0,24))}
+    $('wd').value='';sel=-1;draw()};
   $('wdok').onclick=add;$('wd').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();add()}};
   $('try').onclick=send;draw();tickWait();
 }
-function draw(){
-  var b=$('bank'),s=$('slots');if(!b)return;
-  b.innerHTML=bank.map(function(w,i){return '<span class="chip" data-b="'+i+'">'+esc(w)+'<span class="x" data-x="'+i+'" role="button" aria-label="Delete">×</span></span>'}).join('');
-  s.innerHTML=slots.map(function(w,i){return '<div class="slot" data-s="'+i+'"><span class="n">'+(i+1)+'</span>'+(w?'<span class="chip" data-f="'+i+'">'+esc(w)+'</span>':'')+'</div>'}).join('');
-  $('try').disabled=slots.some(function(x){return !x})||Date.now()<lockUntil;
+function draw(){var b=$('bank');if(!b)return;
+  b.innerHTML=words.map(function(w,i){return '<span class="chip'+(i===sel?' sel':'')+'" data-i="'+i+'"><span class="no">'+(i+1)+'</span>'+esc(w)+'<span class="x" data-x="'+i+'" role="button" aria-label="Delete">×</span></span>'}).join('');
+  var n=words.length;$('cnt').innerHTML='My secret phrase — <b>'+n+' of '+SLOTS+'</b> words'+(n>SLOTS?' · too many, delete the extra ones':'');
+  $('try').disabled=n!==SLOTS||Date.now()<lockUntil;
 }
-// нажатие: слово → первый пустой пропуск; слово в пропуске → обратно. Перетаскивание пальцем — тоже.
+function swap(a,b){var t=words[a];words[a]=words[b];words[b]=t}
+// нажатие: выбрать слово, нажатие на другое — поменять местами. Перетаскивание: карточка едет точно под пальцем.
 var drag=null;
-document.addEventListener('pointerdown',function(e){var x=e.target.closest&&e.target.closest('.x');if(x){e.preventDefault();bank.splice(+x.dataset.x,1);draw();return} // × — удалить слово
-  var c=e.target.closest&&e.target.closest('.chip');if(!c)return;
-  drag={el:c,x:e.clientX,y:e.clientY,moved:false,ghost:null,from:c.dataset.b!=null?{b:+c.dataset.b}:{f:+c.dataset.f}};try{c.setPointerCapture(e.pointerId)}catch(_){}});
+document.addEventListener('pointerdown',function(e){var x=e.target.closest&&e.target.closest('.x');if(x){e.preventDefault();words.splice(+x.dataset.x,1);sel=-1;draw();return}
+  var c=e.target.closest&&e.target.closest('.chip');if(!c||!c.closest('#bank'))return;e.preventDefault();
+  var r=c.getBoundingClientRect();drag={el:c,i:+c.dataset.i,x:e.clientX,y:e.clientY,ox:e.clientX-r.left,oy:e.clientY-r.top,moved:false,ghost:null}});
 document.addEventListener('pointermove',function(e){if(!drag)return;var dx=e.clientX-drag.x,dy=e.clientY-drag.y;
-  if(!drag.moved&&dx*dx+dy*dy>64){drag.moved=true;var g=drag.el.cloneNode(true);g.classList.add('ghost-chip');document.body.appendChild(g);drag.ghost=g;drag.el.style.opacity='.3'}
-  if(drag.moved){drag.ghost.style.left=e.clientX+'px';drag.ghost.style.top=e.clientY+'px';
-    [].forEach.call(document.querySelectorAll('.slot'),function(s){s.classList.remove('hot')});var t=target(e);if(t)t.classList.add('hot')}});
-function target(e){var el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest?el.closest('.slot,.bank'):null}
+  if(!drag.moved&&dx*dx+dy*dy>64){drag.moved=true;var r=drag.el.getBoundingClientRect(),g=drag.el.cloneNode(true);g.classList.add('ghost-chip');g.style.width=r.width+'px';document.body.appendChild(g);drag.ghost=g;drag.el.style.opacity='.25'}
+  if(drag.moved){e.preventDefault();drag.ghost.style.left=(e.clientX-drag.ox)+'px';drag.ghost.style.top=(e.clientY-drag.oy)+'px';
+    [].forEach.call(document.querySelectorAll('#bank .chip'),function(s){s.classList.remove('hot')});var t=over(e);if(t&&t!==drag.el)t.classList.add('hot')}},{passive:false});
+function over(e){var el=document.elementFromPoint(e.clientX,e.clientY);return el&&el.closest?el.closest('#bank .chip'):null}
 document.addEventListener('pointerup',function(e){if(!drag)return;var d=drag;drag=null;if(d.ghost)d.ghost.remove();d.el.style.opacity='';
-  var word=d.from.b!=null?bank[d.from.b]:slots[d.from.f];
-  if(!d.moved){ // просто нажали
-    if(d.from.b!=null){var k=slots.indexOf(null);if(k<0)return;slots[k]=word;bank.splice(d.from.b,1)}
-    else{slots[d.from.f]=null;bank.push(word)}
-    draw();return}
-  var t=target(e);[].forEach.call(document.querySelectorAll('.slot'),function(s){s.classList.remove('hot')});if(!t)return draw();
-  if(t.classList.contains('bank')){if(d.from.f!=null){slots[d.from.f]=null;bank.push(word)}}
-  else{var i=+t.dataset.s,old=slots[i];
-    if(d.from.b!=null){bank.splice(d.from.b,1);if(old)bank.push(old);slots[i]=word}
-    else{slots[d.from.f]=old;slots[i]=word}}
-  draw()});
+  if(!d.moved){if(sel<0)sel=d.i;else if(sel===d.i)sel=-1;else{swap(sel,d.i);sel=-1}draw();return}
+  var t=over(e);if(t){var k=+t.dataset.i;if(k!==d.i)swap(d.i,k)}sel=-1;draw()});
 document.addEventListener('pointercancel',function(){if(drag){if(drag.ghost)drag.ghost.remove();drag.el.style.opacity='';drag=null}});
 
 // --- 4. проверка на сервере ---
 var TAUNT={
   wrong:['WRONG. My dog could do better — and he can’t even read.','Ha! Not even close. Try using your brain this time.','Nope. That’s not my phrase. That’s word soup.','Wrong! I haven’t laughed this hard since I stole Christmas.'],
-  missing:['You haven’t found all my words yet. Eight gaps, remember? Go look harder.','Some of those aren’t my words, genius. Back to the clues!','Missing pieces! Did you even leave your chair?'],
+  missing:['You haven’t found all my words yet. Eight words, remember? Go look harder.','Some of those aren’t my words, genius. Back to the clues!','Missing pieces! Did you even leave your chair?'],
   order:['Oooh, all the right words… in the WRONG order. So close. So sad.','Right words, wrong order. Think like a Grinch. Grammar matters!','You have the pieces. You just can’t put them together. Adorable.'],
   shuffle:['Just shuffling words around? I can SEE you. Think, don’t guess.','Shuffle, shuffle… That’s not how safes work, kid.']};
 function send(){if(Date.now()<lockUntil)return;
-  var words=slots.slice();me(words.join(' '));$('try').disabled=true;$('status').textContent='checking…';
+  me(words.join(' '));$('try').disabled=true;$('status').textContent='checking…';
   fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'grinch',name:name,dev:dev,words:words})})
    .then(function(r){return r.json()}).then(function(j){$('status').textContent='online · guarding the safe';
      if(!j.ok){say(j.error==='name'?'I need your first name AND surname. Reload and try again.':'My safe is jammed. Try again in a moment.');draw();return}
