@@ -7,6 +7,7 @@ import sharp from 'sharp';
 
 const API = process.env.ALBUM_API || 'https://script.google.com/macros/s/AKfycbxq4ReBkBIT-HiHtFAMV8deBXlJUnwOmrBg62mI5CGapeUGNYWSMuaIL6bheSq-Cu_m/exec';
 const DRIVE = process.env.DRIVE_THUMB || 'https://drive.google.com/thumbnail';
+const DRIVE_FILE = process.env.DRIVE_FILE || 'https://drive.google.com/uc?export=download';   // сам файл — без пересжатия Диском
 const OUT = process.env.OUT_DIR || 'xmas/photos';
 const STOP = Date.parse('2027-02-01T00:00:00Z');   // после этого копировать больше нечего
 const MARK = 'LEDGER school · Christmas Eve 2026';
@@ -20,7 +21,7 @@ const get = async (url, tries = 3) => {
   }
 };
 
-const MARKV = 2;   // поменять — и подписи на всех фото пересоздадутся
+const MARKV = 3;   // поменять — и подписи на всех фото пересоздадутся
 const mark = (w, h) => {
   let fs_ = Math.max(11, Math.round(w * 0.026));
   // узкое фото: подпись в две строки, чтобы не обрезалась
@@ -52,10 +53,14 @@ const main = async () => {
     const big = path.join(OUT, it.id + '.jpg'), small = path.join(OUT, 't', it.id + '.jpg');
     if (!(had.has(it.id) && fs.existsSync(big) && fs.existsSync(small))) {
       try {
-        const r = await get(`${DRIVE}?id=${encodeURIComponent(it.id)}&sz=w1600`);
-        if (!/^image\//.test(r.headers.get('content-type') || '')) throw new Error('не картинка');
-        const buf = Buffer.from(await r.arrayBuffer());
-        fs.writeFileSync(big, await make(buf, 1600, 80));
+        // берём сам файл (лучшее качество); если Диск не отдал — его уменьшенную копию
+        let buf = null;
+        try { const r = await get(`${DRIVE_FILE}&id=${encodeURIComponent(it.id)}`, 2);
+          if (/^image\//.test(r.headers.get('content-type') || '')) buf = Buffer.from(await r.arrayBuffer()); } catch (e) {}
+        if (!buf) { const r = await get(`${DRIVE}?id=${encodeURIComponent(it.id)}&sz=w2000`);
+          if (!/^image\//.test(r.headers.get('content-type') || '')) throw new Error('не картинка');
+          buf = Buffer.from(await r.arrayBuffer()); }
+        fs.writeFileSync(big, await make(buf, 2000, 90));
         fs.writeFileSync(small, await make(buf, 360, 60));
         added++;
       } catch (e) { failed++; console.log('не скопировалось', it.id, e.message); continue; }
