@@ -110,7 +110,7 @@ button,input{font:inherit}
 .toast.on{opacity:1;translate:-50% 0}
 </style>
 <main class="w" id="app" hidden>
-  <div class="bar"><p id="hint"></p><button class="btn back" id="reload">Обновить</button></div>
+  <div class="bar"><p id="hint"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn no" id="purgeall" hidden>🗑 Очистить «Удалённые»</button><button class="btn back" id="reload">Обновить</button></div></div>
   <div class="grid" id="grid"></div>
   <div class="sent" id="sent"></div>
 </main>
@@ -139,12 +139,12 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'
 let pass='';try{pass=sessionStorage.getItem('ledger-mod')||''}catch(e){}
 let where='review',items=[],total=0,loading=false,thumbs={};
 const TESTOK=Date.now()<new Date('2026-12-24T17:00:00+03:00').getTime(); // тестовые кнопки — только до праздника
-const call=async body=>{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({pass},body))});return r.json()};
+const call=async body=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({pass},body)),signal:c.signal});return await r.json()}finally{clearTimeout(t)}};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)};
 const flags=f=>{const m=String(f).match(/⚠[^⚠]*?(?=\s⚠|\.jpg$|$)/g);return m?m.map(x=>`<span class="flag">${esc(x.trim())}</span>`).join(' '):''};
 const when=ts=>new Date(ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
 const pen='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
-const ACT={review:[['yes','modapprove','✓ В альбом'],['no','modreject','✕ Удалить']],album:[['back','modback','↩ На проверку'],['no','modreject','✕ Удалить']],deleted:[['back','modrestore','↩ Восстановить']]};
+const ACT={review:[['yes','modapprove','✓ В альбом'],['no','modreject','✕ Удалить']],album:[['back','modback','↩ На проверку'],['no','modreject','✕ Удалить']],deleted:[['back','modrestore','↩ Восстановить'],['no','modpurge','🗑 Навсегда']]};
 const card=(it,i)=>`<article class="cd" data-id="${esc(it.id)}" style="animation-delay:${Math.min(i,8)*40}ms">
  <button class="ph${it.thumb?'':' noimg'}" data-zoom aria-label="Открыть фото крупно">${it.thumb?`<img src="data:image/jpeg;base64,${it.thumb}" alt="" onload="this.classList.add('ld')">`:'<span>Нажмите, чтобы открыть</span>'}</button>
  <div class="meta"><div class="who" data-who><small>Отправил(а):</small> <b>${esc(it.name)}</b> <button class="pen" data-pen aria-label="Изменить подпись">${pen}</button></div>
@@ -152,7 +152,7 @@ const card=(it,i)=>`<article class="cd" data-id="${esc(it.id)}" style="animation
  <div class="act" style="${ACT[where].length===1?'grid-template-columns:1fr':''}">${ACT[where].map(([c,a,l])=>`<button class="btn ${c}" data-do="${a}">${l}</button>`).join('')}</div>
 </article>`;
 const skel=n=>Array.from({length:n},()=>'<article class="cd sk"><div class="ph"></div><div class="meta"><div style="width:70%"></div><div style="width:45%"></div></div><div class="act"><div class="btn" style="background:#ece6da"></div><div class="btn" style="background:#ece6da"></div></div></article>').join('');
-const HINT={review:n=>n?`Ждут проверки: ${n}. Подпись — это имя того, кто отправил фото, а не того, кто на нём.`:'',album:n=>n?`В альбоме: ${n}. Эти фото видны всем на сайте.`:'',deleted:n=>n?`Удалённых: ${n}. Их никто не видит; можно вернуть на проверку.`:''};
+const HINT={review:n=>n?`Ждут проверки: ${n}. Подпись — это имя того, кто отправил фото, а не того, кто на нём.`:'',album:n=>n?`В альбоме: ${n}. Эти фото видны всем на сайте.`:'',deleted:n=>n?`Удалённых: ${n}. Их никто не видит; можно вернуть на проверку или удалить навсегда.`:''};
 const EMPTY={review:'Новых фото нет ✦',album:'В альбоме пока пусто',deleted:'Удалённых фото нет'};
 // переключатель загрузки фото: Авто (по расписанию 24.12 17:00 — 25.12 23:59) / Открыта / Закрыта
 const UPTXT={auto:'по расписанию: 24.12, 17:00 — 25.12, 23:59',open:'открыта для всех билетов прямо сейчас',closed:'закрыта для всех билетов (билет 000 работает всегда)'};
@@ -161,14 +161,21 @@ const showUp=j=>{if(!j||!j.ok)return;$('upsw').hidden=false;document.querySelect
 const upload=async mode=>{try{const j=await call(mode?{a:'modupload',mode}:{a:'modupload'});if(j.ok){showUp(j);if(mode)toast(j.open?'Загрузка фото открыта':'Загрузка фото закрыта')}else if(mode)fail(j)}catch(e){if(mode)toast('Нет связи')}};
 document.querySelectorAll('#upsw [data-mode]').forEach(b=>b.onclick=()=>upload(b.dataset.mode));
 const counts=async()=>{try{const j=await call({a:'modcounts'});if(j.ok)for(const k of ['review','album','deleted'])document.querySelector(`[data-n="${k}"]`).textContent=j[k]?'· '+j[k]:''}catch(e){}};
-const load=async more=>{if(loading)return;loading=true;
- if(!more){items=[];total=0;$('grid').innerHTML=skel(6)}else $('grid').insertAdjacentHTML('beforeend',skel(3));
- try{const j=await call({a:'modlist',where,from:items.length,size:more?12:9});$('grid').querySelectorAll('.sk').forEach(e=>e.remove());
-  if(!j.ok){loading=false;return fail(j)}total=j.total;items=items.concat(j.items);j.items.forEach(it=>{if(it.thumb)thumbs[it.id]=it.thumb});
-  if(!items.length)$('grid').innerHTML=`<div class="empty">${EMPTY[where]}</div>`;else $('grid').insertAdjacentHTML('beforeend',j.items.map((it,i)=>card(it,i)).join(''));
-  $('hint').textContent=HINT[where](total)}catch(e){$('grid').querySelectorAll('.sk').forEach(e=>e.remove());if(!items.length)$('grid').innerHTML='<div class="empty">Нет связи с сервером. Нажмите «Обновить».</div>'}
- loading=false};
-new IntersectionObserver(es=>{if(es[0].isIntersecting&&!$('app').hidden&&where!=='votes'&&where!=='grinch'&&items.length&&items.length<total)load(true)},{rootMargin:'400px'}).observe($('sent'));
+// список грузится порциями по 8, до 4 порций одновременно — 50+ фото открываются за несколько секунд
+const PAGE=8;let gen=0;
+const put=(p,list)=>{const box=$('grid').querySelector(`.pg[data-p="${p}"]`);if(!box)return;list.forEach(it=>{if(it.thumb)thumbs[it.id]=it.thumb});items=items.concat(list);box.innerHTML=list.map((it,i)=>card(it,i)).join('')};
+const page=async(p,g,tries=0)=>{try{const j=await call({a:'modlist',where,from:p*PAGE,size:PAGE});if(g!==gen)return;if(!j.ok)throw j;put(p,j.items)}
+ catch(e){if(g!==gen)return;if(e&&e.error==='password')return fail(e);if(tries<1)return page(p,g,tries+1);const box=$('grid').querySelector(`.pg[data-p="${p}"]`);
+  if(box)box.innerHTML=`<div class="empty" style="grid-column:1/-1">Часть фото не загрузилась. <button class="btn back" data-retry="${p}">Повторить</button></div>`}};
+const load=async()=>{const g=++gen;items=[];total=0;$('grid').innerHTML=skel(8);$('purgeall').hidden=true;
+ let j;try{j=await call({a:'modlist',where,from:0,size:PAGE})}catch(e){if(g===gen)$('grid').innerHTML='<div class="empty">Нет связи с сервером. Нажмите «Обновить».</div>';return}
+ if(g!==gen)return;if(!j.ok)return fail(j);
+ total=j.total;$('hint').textContent=HINT[where](total);$('purgeall').hidden=!(where==='deleted'&&total);
+ if(!total){$('grid').innerHTML=`<div class="empty">${EMPTY[where]}</div>`;return}
+ const pages=Math.ceil(total/PAGE);let h='';for(let p=0;p<pages;p++)h+=`<div class="pg" data-p="${p}" style="display:contents">${p?skel(Math.min(PAGE,total-p*PAGE)):''}</div>`;
+ $('grid').innerHTML=h;put(0,j.items);
+ let next=1;const worker=async()=>{while(next<pages&&g===gen){const p=next++;await page(p,g)}};
+ await Promise.all([worker(),worker(),worker(),worker()])};
 const fail=j=>{if(j.error==='password'||j.error==='busy'){pass='';try{sessionStorage.removeItem('ledger-mod')}catch(e){}show(false);$('lerr').textContent=j.error==='busy'?'Слишком много попыток. Подождите 5 минут.':'Неверный пароль'}else toast('Ошибка: '+j.error)};
 const show=on=>{$('login').hidden=on;$('app').hidden=!on||where==='votes'||where==='grinch';$('votes').hidden=!on||(where!=='votes'&&where!=='grinch');$('tabs').hidden=!on;$('out').hidden=!on;if(!on)$('upsw').hidden=true};
 $('login').onsubmit=async e=>{e.preventDefault();pass=$('pass').value.trim();if(!pass)return;$('lerr').textContent='Проверяю…';
@@ -176,20 +183,24 @@ $('login').onsubmit=async e=>{e.preventDefault();pass=$('pass').value.trim();if(
 $('out').onclick=()=>{pass='';try{sessionStorage.removeItem('ledger-mod')}catch(e){}show(false)};
 $('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;where=b.dataset.w;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));show(true);where==='votes'?votes():where==='grinch'?grinch():load()};
 $('reload').onclick=()=>{load();counts()};
+$('purgeall').onclick=async()=>{const b=$('purgeall');if(!b.dataset.armed){b.dataset.armed='1';b.textContent=`Удалить навсегда все ${total}? Нажмите ещё раз`;setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent='🗑 Очистить «Удалённые»'}},5000);return}
+ delete b.dataset.armed;b.disabled=true;b.textContent='Удаляю…';try{const j=await call({a:'modpurgeall'});if(!j.ok)throw j;toast('Удалено навсегда: '+j.n)}catch(e){e&&e.error?fail(e):toast('Нет связи, попробуйте ещё раз')}b.disabled=false;b.textContent='🗑 Очистить «Удалённые»';load();counts()};
 
 // карточка: просмотр, подпись, действия
 const zoomOpen=async id=>{const z=$('zimg');z.src=thumbs[id]?'data:image/jpeg;base64,'+thumbs[id]:'';z.classList.add('blur');$('zoom').classList.add('on');
  try{const j=await call({a:'modphoto',id});if(j.ok){const im=new Image();im.onload=()=>{z.src=im.src;z.classList.remove('blur')};im.src='data:image/jpeg;base64,'+j.data}}catch(e){}};
-$('grid').onclick=async e=>{const cd=e.target.closest('.cd:not(.sk)');if(!cd)return;const id=cd.dataset.id;
+$('grid').onclick=async e=>{const rt=e.target.closest('[data-retry]');if(rt){const p=+rt.dataset.retry,box=rt.closest('.pg');if(box)box.innerHTML=skel(Math.min(PAGE,total-p*PAGE));page(p,gen);return}
+ const cd=e.target.closest('.cd:not(.sk)');if(!cd)return;const id=cd.dataset.id;
  if(e.target.closest('[data-zoom]'))return zoomOpen(id);
  if(e.target.closest('[data-pen]')){const w=cd.querySelector('[data-who]'),cur=w.querySelector('b').textContent;
   w.outerHTML=`<form class="ed" data-ed><input value="${esc(cur)}" maxlength="40" aria-label="Подпись"><button>OK</button></form>`;const inp=cd.querySelector('.ed input');inp.focus();inp.select();return}
  const b=e.target.closest('[data-do]');if(!b)return;
+ if(b.dataset.do==='modpurge'&&!b.dataset.armed){b.dataset.armed='1';const l=b.textContent;b.textContent='Точно? Ещё раз';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=l}},4000);return}
  cd.querySelectorAll('button').forEach(x=>x.disabled=true);cd.classList.add('gone');
- const msg={modapprove:'✓ В альбоме',modback:'Вернули на проверку',modrestore:'Вернули на проверку',modreject:'Перенесено в «Удалённые»'}[b.dataset.do];
+ const msg={modapprove:'✓ В альбоме',modback:'Вернули на проверку',modrestore:'Вернули на проверку',modreject:'Перенесено в «Удалённые»',modpurge:'Удалено навсегда'}[b.dataset.do];
  setTimeout(()=>{if(cd.classList.contains('gone'))cd.style.display='none'},300);
  try{const j=await call({a:b.dataset.do,id});if(!j.ok)throw j;toast(msg);cd.remove();items=items.filter(x=>x.id!==id);total--;$('hint').textContent=HINT[where](total);counts();
-  if(!items.length)$('grid').innerHTML=`<div class="empty">${EMPTY[where]}</div>`;else if(items.length<total&&items.length<6)load(true)}
+  if(!total){$('grid').innerHTML=`<div class="empty">${EMPTY[where]}</div>`;$('purgeall').hidden=true}}
  catch(err){cd.style.display='';cd.classList.remove('gone');cd.querySelectorAll('button').forEach(x=>x.disabled=false);err&&err.error?fail(err):toast('Нет связи, попробуйте ещё раз')}};
 $('grid').addEventListener('submit',async e=>{const f=e.target.closest('[data-ed]');if(!f)return;e.preventDefault();const cd=f.closest('.cd'),id=cd.dataset.id,name=f.querySelector('input').value.trim();if(!name)return;
  f.outerHTML=`<div class="who" data-who><small>Отправил(а):</small> <b>${esc(name)}</b> <button class="pen" data-pen aria-label="Изменить подпись">${pen}</button></div>`;
