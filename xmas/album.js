@@ -97,7 +97,9 @@
     lb.innerHTML = '<div class="la-prog"></div><div class="la-stage"><img alt=""><img alt=""></div><div class="la-bar"><span data-cap></span><span data-lh></span></div><button class="x" aria-label="Закрыть">×</button><button class="p" aria-label="Предыдущее фото">‹</button><button class="n" aria-label="Следующее фото">›</button>';
     document.body.append(lb);
 
-    const src = (a, w) => a.demo ? a.demoSrc : `https://drive.google.com/thumbnail?id=${encodeURIComponent(a.id)}&sz=w${w}`;
+    // копии на GitHub (с водяным знаком) грузятся быстрее; пока фото не скопировано — берём из Google Диска
+    let gh = {};
+    const src = (a, w) => a.demo ? a.demoSrc : gh[a.id] ? `${o.fast}${w <= 600 ? 't/' : ''}${a.id}.jpg?v=${gh[a.id]}` : `https://drive.google.com/thumbnail?id=${encodeURIComponent(a.id)}&sz=w${w}`;
     const rank = (a, b) => (b.hearts - a.hearts) || (a.ts - b.ts);
     const shown = () => { let l = picked.size ? items.filter(a => picked.has(a.name)) : items.slice(); if (sort === 'mix') { l.forEach(a => { if (rnd[a.id] === undefined) rnd[a.id] = Math.random(); }); return l.sort((a, b) => rnd[a.id] - rnd[b.id]); } return sort === 'top' ? l.sort(rank) : l.sort((a, b) => a.ts - b.ts); };
     const top3 = () => items.filter(a => a.hearts > 0).sort(rank).slice(0, 3).map(a => a.id);
@@ -207,6 +209,10 @@
     };
     const load = async () => {
       if (o.demo || !o.api) return demo();
+      // сначала — мгновенный список с GitHub, потом сердечки и свежие фото с сервера
+      if (o.fast) try { const g = await (await fetch(o.fast + 'photos.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })).json();
+        gh = {}; (g.items || []).forEach(x => { gh[x.id] = x.v || 1; });
+        if (!items.length && g.items && g.items.length) { items = g.items.map(x => ({ id: x.id, name: x.name, t: x.t, ts: x.ts, hearts: 0, mine: false })); render(); } } catch (e) {}
       try { const j = await (await fetch(o.api + '?a=album&dev=' + encodeURIComponent(o.dev || '') + '&name=' + encodeURIComponent(o.name ? o.name() : ''))).json();
         if (j.ok) { items = j.items; budget = { left: j.left, max: j.max }; render(); o.onLoad && o.onLoad(items); } } catch (e) {}
     };

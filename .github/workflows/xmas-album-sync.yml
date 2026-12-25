@@ -1,0 +1,45 @@
+name: xmas album sync
+
+# Копирует одобренные фото альбома праздника с Google Диска на GitHub Pages (xmas/photos/)
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: xmas-album-sync
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            .github
+            xmas/photos
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Install sharp
+        run: |
+          mkdir -p /tmp/sync && cd /tmp/sync && npm init -y >/dev/null && npm i sharp@0.33 --no-audit --no-fund
+      - name: Copy photos
+        run: |
+          cp .github/scripts/xmas-album-sync.mjs /tmp/sync/run.mjs
+          OUT_DIR="$GITHUB_WORKSPACE/xmas/photos" node /tmp/sync/run.mjs
+      - name: Commit
+        run: |
+          git config user.name "ledger-album-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add xmas/photos
+          if git diff --cached --quiet; then echo "без изменений"; exit 0; fi
+          git commit -m "xmas: фото альбома с Google Диска"
+          for i in 1 2 3; do git pull --rebase --quiet origin main && git push --quiet origin HEAD:main && exit 0; sleep 5; done
+          exit 1

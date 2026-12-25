@@ -39,14 +39,37 @@ section{padding:56px 0}
 </style>
 </head>
 <body>
-<canvas id="snow" aria-hidden="true" style="position:absolute;left:0;top:0;width:100%;height:400px;pointer-events:none"></canvas>
 
 <style>
-.hero{background:radial-gradient(120% 90% at 50% 0%,#1d4a32 0%,var(--bg) 65%);color:var(--ink);padding:calc(24px + env(safe-area-inset-top)) 0 26px}
-.hero .top{font-size:13px;color:var(--soft)}.hero .top b{color:var(--ink);letter-spacing:3px;font-weight:900}
-.hero h1{font-size:clamp(36px,7vw,64px);margin:10px 0 6px}
-.hero h1 i{color:var(--red)}
-.hero p{color:var(--soft);font-size:16px;margin:0}
+.mini{position:sticky;top:0;z-index:40;background:var(--bg);color:var(--ink);padding:env(safe-area-inset-top) 0 0;box-shadow:0 6px 18px -12px rgba(0,0,0,.6)}
+.mini .mw{max-width:1600px;margin:0 auto;padding:0 12px;height:50px;display:flex;align-items:center;gap:8px}
+.mini .lg{display:flex;align-items:baseline;gap:6px;color:var(--ink);text-decoration:none;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:auto}
+.mini .lg b{letter-spacing:2.5px;font-weight:900}.mini .lg i{font-family:'Playfair Display',serif;color:var(--soft)}
+.mini .lg span{font-family:'Playfair Display',serif;font-size:16px;margin-left:4px}
+.mini .mb{flex:none;height:38px;min-width:38px;padding:0 12px;border-radius:19px;border:1px solid rgba(246,243,236,.3);background:none;color:var(--ink);font:700 14px Montserrat,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mini .mb.r{background:var(--red);border-color:var(--red)}
+.msheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.msheet.on{display:flex}
+.mbox{position:relative;background:var(--bg);color:var(--ink);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+.mbox h2{font-size:30px;margin:0 0 4px}.mbox>p{color:var(--soft);margin:0}
+.mbox .x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;cursor:pointer}
+.mbox .did{margin:8px 0 0;padding:0;flex-wrap:wrap}
+.mbox .sh{justify-content:flex-start;margin-top:10px}.mbox h3{font-size:18px;margin:20px 0 4px}
+.mbox .ct{font-size:14px;color:var(--soft);margin-top:18px}.mbox .ct a{color:var(--ink)}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:70;background:#111;color:#fff;padding:12px 18px;border-radius:22px;font-weight:600;font-size:14px;max-width:92vw;opacity:0;transition:opacity .25s;pointer-events:none}
+.toast.on{opacity:1}
+.nameq{position:fixed;inset:0;z-index:65;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;padding:14px}
+.nameq.on{display:flex}.nameq>div{background:#fff;border-radius:20px;max-width:420px;width:100%;padding:20px}
+.nameq b{display:block;font-size:18px;margin-bottom:10px}.nameq input{width:100%;min-height:50px;border-radius:12px;border:1.5px solid #cfc5b3;padding:0 12px;font:500 16px Montserrat}
+.nameq button{width:100%;min-height:50px;margin-top:10px;border-radius:25px;border:0;background:var(--red);color:#fff;font:800 16px Montserrat;cursor:pointer}
+.nameq .no{background:none;color:#555;font-weight:600;margin-top:2px}
+/* компактные кнопки альбома */
+.gal .la-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin:0 0 8px;padding-bottom:2px}
+.gal .la-tools::-webkit-scrollbar{display:none}.gal .la-tools>*{flex:none}
+.gal .la-seg button,.gal .la-btn{min-height:34px;padding:4px 11px;font-size:13px;white-space:nowrap}
+.gal [data-play]{display:none!important}
+.gal .vl{margin:0 0 8px;font-size:13px;color:#555}.gal .vl b{color:#111}
+.gal .vl button{border:0;background:none;color:#e8392f;font:600 13px Montserrat;text-decoration:underline;cursor:pointer;padding:0}
 .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
 .facts span{padding:7px 12px;border-radius:18px;background:var(--bg2);font-size:14px}
 .facts b{color:var(--gold)}
@@ -56,31 +79,37 @@ section{padding:56px 0}
 .state{margin-top:12px;font-size:13px;color:var(--soft)}.state b{color:var(--gold)}
 .go{margin-top:16px;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:24px;background:var(--gold);color:#111;font-weight:800;text-decoration:none}
 </style>
-<header class="hero">
-  <div class="w">
-    <div class="top"><b>LEDGER</b> <i style="font-family:'Playfair Display',serif">school</i></div>
-    <h1>Christmas Eve <i>2026</i></h1>
-    <p>Спасибо, что были с нами!</p>
-    <div class="facts" id="facts"></div>
-    <ul class="did" id="did"></ul>
-    <div class="money" id="money" hidden></div>
-    <div class="state" id="state"></div>
-    <a class="go" href="#win">★ Лучшее фото</a>
-  </div>
-</header>
+<header class="mini" id="top"><div class="mw">
+  <a class="lg" href="#top"><b>LEDGER</b> <i>school</i> <span>Christmas Eve 2026</span></a>
+  <button class="mb r" id="play" type="button" aria-label="Слайд-шоу">▶</button>
+  <button class="mb" id="menu" type="button" aria-label="О вечере и конкурсе">☰</button>
+</div></header>
+<div class="msheet" id="msheet" role="dialog" aria-label="О вечере"><div class="mbox">
+  <button class="x" id="mx" type="button" aria-label="Закрыть">×</button>
+  <h2>Christmas Eve 2026</h2>
+  <p>Спасибо, что были с нами!</p>
+  <div class="facts" id="facts"></div>
+  <ul class="did" id="did"></ul>
+  <div class="money" id="money" hidden></div>
+  <div class="state" id="state"></div>
+  <a class="go" href="#win" id="gowin">★ Фото-конкурс и лучшие фото</a>
+  <h3>Поделиться альбомом</h3>
+  <div class="sh" id="sh"></div>
+  <div class="ct">LEDGER school · <a href="https://ledger-school.com">ledger-school.com</a><br>Telegram <a href="https://t.me/LEDGERschool">@LEDGERschool</a> · <a href="tel:+79183990738">+7 918 399-07-38</a></div>
+</div></div>
+<div class="nameq" id="nameq"><div><b>Как вас зовут?</b><input id="vname" placeholder="Имя и фамилия, например Sergei Shuvaloff" autocomplete="name"><button id="vgo" type="button">Голосовать</button><button class="no" id="vno" type="button">Отмена</button></div></div>
+<div class="toast" id="toast" role="status"></div>
 
 
 
 
 
 <style>
-.gal{background:#fff;padding-top:22px}
+.gal{background:#fff;padding:10px 0 40px}.gal .w{max-width:1600px;padding:0 10px}
 .gal p{color:#444}
 </style>
 <section class="gal" id="album">
   <div class="w">
-    <h2>Фото вечера</h2>
-    <p id="gsub">Сначала — самые любимые. Нажмите на фото, чтобы открыть.</p>
     <div id="albumRoot"></div>
   </div>
 </section>
@@ -110,13 +139,7 @@ section{padding:56px 0}
 .sh a,.sh button{min-height:50px;padding:12px 20px;border-radius:26px;border:0;font:700 15px Montserrat,sans-serif;color:#fff;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
 .sh .tg{background:#229ed9}.sh .wa{background:#25a244}.sh .vk{background:#0077ff}.sh .cp{background:#111}
 </style>
-<section class="share">
-  <div class="w">
-    <h2>Поделитесь вечером</h2>
-    <p>Отправьте ссылку тем, кто был с нами, и тем, кто не смог прийти, — пусть посмотрят фото и проголосуют за лучшее.</p>
-    <div class="sh" id="sh"></div>
-  </div>
-</section>
+
 
 <style>
 footer{background:var(--bg);color:var(--soft);text-align:center;padding:30px 20px calc(30px + env(safe-area-inset-bottom));font-size:14px}
@@ -171,18 +194,24 @@ const fullName=v=>v.trim().replace(/\s+/g,' ').split(' ').filter(w=>w.length>1).
 const setName=v=>{myName=v.trim().replace(/\s+/g,' ');try{localStorage.setItem('ledger-name',myName)}catch(e){}};
 const post=async b=>(await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(b)})).json();
 const voting=()=>Date.now()<VOTE_END.getTime();
-LedgerAlbum($('albumRoot'),{api:API,demo,dev,voteEnd:VOTE_END,name:()=>myName,onLoad:winner,onInfo:t=>{$('gsub').textContent=t},
- vote:voting()?{line:b=>'<div style="margin-top:12px;padding:14px;border-radius:14px;background:#f1ece2;font-size:14px">'+(fullName(myName)?`Вы голосуете как <b>${esc(myName)}</b>${b.left!==null?` · осталось голосов: <b>${b.left} из ${b.max}</b>`:''} <button data-rename style="border:0;background:none;color:#e8392f;font:600 14px Montserrat;text-decoration:underline;cursor:pointer">изменить</button>`:'<b>Чтобы голосовать за лучшее фото, напишите имя и фамилию.</b><span style="display:flex;gap:8px;margin-top:10px"><input id="vname" placeholder="Например, Sergei Shuvaloff" autocomplete="name" style="flex:1;min-height:46px;border-radius:12px;border:1.5px solid #cfc5b3;padding:0 12px;font:500 16px Montserrat"><button id="vgo" style="min-height:46px;padding:8px 16px;border-radius:23px;border:0;background:#e8392f;color:#fff;font:700 14px Montserrat;cursor:pointer">Готово</button></span>')+'</div>',
-  check:(a,b)=>{if(!fullName(myName)){const v=$('vname');if(v)v.focus();return 'Сначала напишите имя и фамилию.'}if(!a.mine&&b.left===0)return 'Голоса закончились. Снимите голос с другого фото.';return ''},
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+// меню «О вечере»
+const sheet=$('msheet'),openS=()=>sheet.classList.add('on'),closeS=()=>sheet.classList.remove('on');
+$('menu').onclick=openS;$('mx').onclick=closeS;sheet.onclick=e=>{if(e.target===sheet)closeS()};$('gowin').onclick=closeS;
+addEventListener('keydown',e=>{if(e.key==='Escape'){closeS();$('nameq').classList.remove('on')}});
+$('play').onclick=()=>{const b=document.querySelector('#albumRoot [data-play]');if(b)b.click()};
+// имя для голосования — спрашиваем при первом сердечке
+const askName=()=>{const q=$('nameq');q.classList.add('on');const v=$('vname');v.value=myName;setTimeout(()=>v.focus(),50)};
+let A=null;
+$('vno').onclick=()=>$('nameq').classList.remove('on');
+$('vgo').onclick=()=>{const v=$('vname');if(!fullName(v.value)){v.style.borderColor='#e8392f';return}setName(v.value);$('nameq').classList.remove('on');toast('Готово! Теперь нажмите ♥ под фото');A&&A.render()};
+$('vname').addEventListener('keydown',e=>{if(e.key==='Enter')$('vgo').click()});
+A=LedgerAlbum($('albumRoot'),{api:API,fast:'photos/',demo,dev,voteEnd:VOTE_END,name:()=>myName,onLoad:winner,onInfo:toast,
+ vote:voting()?{line:b=>fullName(myName)?`<div class="vl">♥ Вы голосуете как <b>${esc(myName)}</b>${b.left!==null?` · осталось голосов: <b>${b.left} из ${b.max}</b>`:''} · <button data-rename>изменить</button></div>`:'<div class="vl">♥ Голосуйте за лучшие фото — нажмите на сердечко</div>',
+  check:(a,b)=>{if(!fullName(myName)){askName();return 'Сначала напишите имя и фамилию'}if(!a.mine&&b.left===0)return 'Голоса закончились. Снимите голос с другого фото.';return ''},
   send:id=>post({a:'vote',dev,name:myName,id}),
   err:j=>j.error==='own'?'За своё фото голосовать нельзя.':j.error==='budget'?'Голоса закончились. Снимите голос с другого фото.':'Не получилось, попробуйте ещё раз.',
-  click:(e,render)=>{if(e.target.closest('[data-rename]')){setName('');render();return}if(e.target.id==='vgo'){const v=$('vname');if(!fullName(v.value)){v.style.borderColor='#e8392f';return}setName(v.value);render()}}}:null});
-
-// снег в шапке
-const sc=$('snow'),sx=sc.getContext('2d'),fl=[];let SH=400;const size=()=>{SH=document.querySelector('.hero').offsetHeight;sc.width=innerWidth;sc.height=SH;sc.style.height=SH+'px'};size();addEventListener('resize',size);
-for(let i=0;i<70;i++)fl.push({x:Math.random()*innerWidth,y:Math.random()*SH,r:Math.random()*2.2+.6,s:Math.random()*.5+.25,w:Math.random()*6.28});
-const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
-const snow=()=>{sx.clearRect(0,0,sc.width,SH);sx.fillStyle='rgba(255,255,255,.75)';for(const f of fl){f.y+=f.s;f.w+=.01;f.x+=Math.sin(f.w)*.35;if(f.y>SH){f.y=-4;f.x=Math.random()*sc.width}sx.beginPath();sx.arc(f.x,f.y,f.r,0,6.28);sx.fill()}if(!reduce)requestAnimationFrame(snow)};if(document.documentElement.classList.contains('ios'))sc.style.display='none';else snow();
+  click:(e,render)=>{if(e.target.closest('[data-rename]'))askName()}}:null});
 }
 </script>
 </body>
