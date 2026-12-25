@@ -42,8 +42,10 @@ button:focus-visible,a:focus-visible,input:focus-visible+label{outline:3px solid
 html.after .hero{min-height:0!important;padding:calc(18px + env(safe-area-inset-top)) 0 6px!important}
 html.after .hero .w>:not(.top):not(#h1){display:none!important}
 html.after #more,html.after #wear,html.after #quiz,html.after #contacts,html.after footer,html.after #cue,html.after #sheet{display:none!important}
+html.after .nav{display:flex!important;justify-content:center;gap:56px}html.after .nav a{min-width:72px}
 html.after .nav a[href="#top"],html.after .nav a[href="#wear"],html.after .nav a[href="#quiz"]{display:none!important}
 </style>
+<style>.send2{margin:12px 0 4px}.send2 .s2{min-height:20px;margin-top:8px;font-size:15px;font-weight:600}</style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
@@ -266,6 +268,7 @@ html.after .nav a[href="#top"],html.after .nav a[href="#wear"],html.after .nav a
     <div class="prz">★ Автор лучшего фото получит приз!</div>
     <p class="lim">До <b>10 фото</b> с билета — только самые красивые</p>
     <div class="who"><label for="uname">Имя и фамилия</label><input id="uname" maxlength="40" placeholder="Например, Sergei Shuvaloff" autocomplete="name"></div>
+      <div class="send2" id="send2box" hidden><button class="btn" id="send2" type="button" style="width:100%">Отправить в альбом</button><div class="s2" id="st2" aria-live="polite"></div></div>
     <div class="left" data-left hidden></div>
     <div class="closed">Загрузка откроется 24&nbsp;декабря в&nbsp;17:00</div>
     <div class="over">Приём фото закрыт 27&nbsp;декабря. Спасибо всем, кто поделился! <a href="gallery.html">Смотреть галерею праздника →</a></div>
@@ -639,15 +642,15 @@ const un=$('uname');un.value=myName;
 un.oninput=()=>{un.classList.remove('err');setName(un.value)};
 // Отправка: по 3 фото одновременно — так в несколько раз быстрее, чем по одному
 $('send').onclick=async()=>{const who=un.value.trim();if(!fullName(who)){un.classList.add('err');un.focus();$('pstat').textContent='Напишите имя и фамилию';return}
- const todo=photos.filter(p=>!p.done);$('send').disabled=true;let doneN=0,idx=0,fail=null;
+ const todo=photos.filter(p=>!p.done);$('send').disabled=true;let doneN=0,idx=0,fail=null,dupN=0;
  const st=()=>{$('pstat').textContent=`Отправляю… ${doneN} из ${todo.length}`};st();
  const work=async()=>{while(idx<todo.length&&!fail){const p=todo[idx++];
-  try{if(UPLOAD_URL&&!demo){const shot=await shotDate(p.file);const data=await shrink(p.file);const j=await post({t:n,k:key,name:who,dev,shot,data});if(!j.ok)throw new Error(j.error||'error');sent=Math.max(sent,j.count||0)}else{await new Promise(r=>setTimeout(r,500));sent++}
+  try{if(UPLOAD_URL&&!demo){const shot=await shotDate(p.file);const data=await shrink(p.file);const j=await post({t:n,k:key,name:who,dev,shot,data});if(!j.ok)throw new Error(j.error||'error');if(j.dup)dupN++;sent=Math.max(sent,j.count||0)}else{await new Promise(r=>setTimeout(r,500));sent++}
    p.done=true;doneN++;try{localStorage.setItem('ledger-sent-'+n,sent)}catch(e){}draw();st()}
   catch(err){fail=err}}};
  await Promise.all([work(),work(),work()]);
  if(fail){const m=String(fail.message);$('pstat').textContent=(doneN?`Отправлено ${doneN}. `:'')+(m.includes('limit')?'Лимит 10 фото на билет':m.includes('closed')?'Загрузка сейчас закрыта':m.includes('blocked')?'Загрузка с этого билета отключена':m.includes('bad ticket')?'Билет не найден — откройте страницу по QR-коду с билета':m.includes('size')?'Фото слишком большое':m.includes('not a photo')?'Это не фото':/fetch|network|load/i.test(m)?'Нет связи с сервером. Проверьте интернет и нажмите ещё раз':'Не получилось ('+m.slice(0,60)+'). Нажмите ещё раз');draw();return}
- $('pstat').textContent=UPLOAD_URL&&!demo?'Отправлено ✦ спасибо!':'Демо: фото никуда не отправлены';const r=$('send').getBoundingClientRect();burst(r.left+r.width/2,r.top);music.fx('yay')};
+ $('pstat').textContent=UPLOAD_URL&&!demo?'Отправлено ✦ спасибо!'+(dupN?` Повторов пропущено: ${dupN} — эти фото уже были отправлены.`:''):'Демо: фото никуда не отправлены';const r=$('send').getBoundingClientRect();burst(r.left+r.width/2,r.top);music.fx('yay')};
 if(!UPLOAD_URL||demo)$('pnote').textContent='Демо: фото пока никуда не отправляются.';
 draw();applyMode();
 
@@ -655,5 +658,6 @@ draw();applyMode();
 
 }
 </script>
+<script>/* вторая кнопка «Отправить» прямо под именем — чтобы не листать вниз */(function(){var s=document.getElementById('send'),b=document.getElementById('send2'),box=document.getElementById('send2box'),st=document.getElementById('pstat'),t=document.getElementById('st2');if(!s||!b||!st)return;var used=false;function sync(){var on=!s.disabled;box.hidden=!(on||(used&&st.textContent));b.hidden=!on;t.textContent=(on||used)?st.textContent:''}b.onclick=function(){used=true;s.click();sync()};try{new MutationObserver(sync).observe(s,{attributes:true});new MutationObserver(sync).observe(st,{childList:true,characterData:true,subtree:true})}catch(e){setInterval(sync,500)}sync()})()</script>
 </body>
 </html>

@@ -150,6 +150,7 @@ h1{background:linear-gradient(100deg,#f6f3ec 30%,#f6d36b 45%,#fff 50%,#f6f3ec 65
 <style>/* после праздника — только загрузка фото и альбом */
 html.after .top .stage,html.after #hint,html.after .garland,html.after #wear,html.after .more .w>:not(.d){display:none!important}
 </style>
+<style>.send2{margin:12px 0 4px}.send2 .send{min-height:50px}.send2 .s2{min-height:20px;margin-top:8px;font-size:15px;font-weight:600;color:#111}</style>
 </head>
 <body>
 <div class="w top">
@@ -190,6 +191,7 @@ html.after .top .stage,html.after #hint,html.after .garland,html.after #wear,htm
       <div class="left" id="left" hidden></div>
       <label class="f" for="uname">Имя и фамилия</label>
       <input class="nm" id="uname" autocomplete="name" placeholder="Например, Sergei Shuvaloff">
+      <div class="send2" id="send2box" hidden><button class="send" id="send2" type="button">Отправить в альбом</button><div class="s2" id="st2" aria-live="polite"></div></div>
       <div class="pk">
         <span><input type="file" id="cam" accept="image/*" capture="environment" aria-label="Снять фото"><label class="c" for="cam">📷 Снять</label></span>
         <span><input type="file" id="gal" accept="image/*" multiple aria-label="Выбрать из галереи"><label class="g" for="gal">🖼 Из галереи</label></span>
@@ -327,14 +329,14 @@ window.addEventListener('pageshow',function(e){dlog('pageshow'+(e.persisted?' (�
 // Отправка: по 3 фото одновременно — так в несколько раз быстрее
 $('send').onclick=function(){var who=un.value.trim();
   if(!fullName(who)){un.classList.add('err');un.focus();$('st').textContent='Напишите имя и фамилию';return}
-  var todo=photos.filter(function(p){return !p.done});$('send').disabled=true;var idx=0,doneN=0,fail=null,live=0;
+  var todo=photos.filter(function(p){return !p.done});$('send').disabled=true;var idx=0,doneN=0,fail=null,live=0,dupN=0;
   function st(){$('st').textContent='Отправляю… '+doneN+' из '+todo.length}st();
   function finish(){if(fail){var m=String(fail.message);
       $('st').textContent=(doneN?'Отправлено '+doneN+'. ':'')+(m==='limit'?'Лимит 10 фото уже набран':m==='closed'?'Приём фото закрыт':m==='bad ticket'?'Билет не найден — сканируйте QR ещё раз':m==='blocked'?'Загрузка с этого билета закрыта':m==='busy'?'Сервер занят, нажмите ещё раз через минуту':m==='size'?'Фото слишком большое':'Не отправилось. Проверьте интернет и нажмите ещё раз');draw();$('send').disabled=false;return}
-    var st=$('st');st.textContent='Спасибо! Фото отправлены ✓';st.classList.remove('ok');void st.offsetWidth;st.classList.add('ok');var r=$('send').getBoundingClientRect();confetti(r.left+r.width/2,r.top,50);draw()}
+    var st=$('st');st.textContent='Спасибо! Фото отправлены ✓'+(dupN?' Повторов пропущено: '+dupN+' — эти фото уже были отправлены.':'');st.classList.remove('ok');void st.offsetWidth;st.classList.add('ok');var r=$('send').getBoundingClientRect();confetti(r.left+r.width/2,r.top,50);draw()}
   function work(){if(fail||idx>=todo.length){if(--live===0)finish();return}var p=todo[idx++];
     fetch(UPLOAD_URL,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({t:n,k:key,name:who,dev:dev,shot:p.shot,data:p.data})})
-     .then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'error');sent=Math.max(sent,j.count||0);p.done=true;p.data=null;doneN++;try{localStorage.setItem('ledger-sent-'+n,sent)}catch(e){}draw();st();work()})
+     .then(function(r){return r.json()}).then(function(j){if(!j.ok)throw new Error(j.error||'error');if(j.dup)dupN++;sent=Math.max(sent,j.count||0);p.done=true;p.data=null;doneN++;try{localStorage.setItem('ledger-sent-'+n,sent)}catch(e){}draw();st();work()})
      .catch(function(err){fail=err;work()})}
   live=Math.min(3,todo.length);for(var w=0;w<live;w++)work()};
 draw();
@@ -346,5 +348,6 @@ function wear(k){$('wl').innerHTML=LOOKS[k].map(function(l){return '<div><em>'+l
   [].forEach.call($('wt').children,function(b){b.classList.toggle('on',+b.dataset.k===k)})}
 $('wt').onclick=function(e){var b=e.target.closest('button');if(b)wear(+b.dataset.k)};wear(0);
 </script>
+<script>/* вторая кнопка «Отправить» прямо под именем — чтобы не листать вниз */(function(){var s=document.getElementById('send'),b=document.getElementById('send2'),box=document.getElementById('send2box'),st=document.getElementById('st'),t=document.getElementById('st2');if(!s||!b||!st)return;var used=false;function sync(){var on=!s.disabled;box.hidden=!(on||(used&&st.textContent));b.hidden=!on;t.textContent=(on||used)?st.textContent:''}b.onclick=function(){used=true;s.click();sync()};try{new MutationObserver(sync).observe(s,{attributes:true});new MutationObserver(sync).observe(st,{childList:true,characterData:true,subtree:true})}catch(e){setInterval(sync,500)}sync()})()</script>
 </body>
 </html>
