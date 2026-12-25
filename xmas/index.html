@@ -37,6 +37,13 @@ button:focus-visible,a:focus-visible,input:focus-visible+label{outline:3px solid
 .rv{transition:opacity .7s,transform .7s}.anim .rv:not(.in){opacity:0;transform:translateY(24px)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 </style>
+<script>try{if(Date.now()>=Date.parse('2026-12-24T18:00:00Z'))document.documentElement.classList.add('after')}catch(e){}</script>
+<style>/* после праздника — только загрузка фото и альбом */
+html.after .hero{min-height:0!important;padding:calc(18px + env(safe-area-inset-top)) 0 6px!important}
+html.after .hero .w>:not(.top):not(#h1){display:none!important}
+html.after #more,html.after #wear,html.after #quiz,html.after #contacts,html.after footer,html.after #cue,html.after #sheet{display:none!important}
+html.after .nav a[href="#top"],html.after .nav a[href="#wear"],html.after .nav a[href="#quiz"]{display:none!important}
+</style>
 </head>
 <body>
 <canvas id="snow" aria-hidden="true" style="position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:1"></canvas>
