@@ -78,12 +78,12 @@
     if (!document.getElementById('la-css')) { const st = document.createElement('style'); st.id = 'la-css'; st.textContent = STYLE; document.head.append(st); }
     const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
     const voting = () => !!o.voteEnd && Date.now() < o.voteEnd.getTime();
-    let items = [], sort = 'mix', rnd = {}, picked = new Set(), budget = { left: null, max: null }, q = '';
+    let items = [], sort = 'top', rnd = {}, picked = new Set(), budget = { left: null, max: null }, q = '';
     let view = ls('ledger-view2') || 'grid';   // при первом просмотре — сеткой
     root.classList.add('la');
     root.innerHTML = `${o.vote ? '<div class="la-vote" data-vote></div>' : ''}
 <div class="la-tools">
- <div class="la-seg" role="group" aria-label="Порядок"><button data-sort="mix">Вперемешку</button><button data-sort="top">Лучшие</button><button data-sort="new">По порядку</button></div>
+ <div class="la-seg" role="group" aria-label="Порядок"><button data-sort="top">Лучшие</button><button data-sort="mix">Вперемешку</button><button data-sort="new">По порядку</button></div>
  <div class="la-seg" role="group" aria-label="Вид"><button data-view="grid" aria-label="Сеткой">${ICO.grid}</button><button data-view="feed" aria-label="Лентой">${ICO.feed}</button></div>
  <button class="la-btn" data-authors aria-expanded="false">Авторы <b data-count></b> ▾</button>
  <button class="la-btn red" data-play>▶ Слайд-шоу</button>
@@ -101,7 +101,10 @@
     let gh = {};
     const src = (a, w) => a.demo ? a.demoSrc : gh[a.id] ? `${o.fast}${w <= 600 ? 't/' : ''}${a.id}.jpg?v=${gh[a.id]}` : `https://drive.google.com/thumbnail?id=${encodeURIComponent(a.id)}&sz=w${w}`;
     const rank = (a, b) => (b.hearts - a.hearts) || (a.ts - b.ts);
-    const shown = () => { let l = picked.size ? items.filter(a => picked.has(a.name)) : items.slice(); if (sort === 'mix') { l.forEach(a => { if (rnd[a.id] === undefined) rnd[a.id] = Math.random(); }); return l.sort((a, b) => rnd[a.id] - rnd[b.id]); } return sort === 'top' ? l.sort(rank) : l.sort((a, b) => a.ts - b.ts); };
+    const shown = () => { let l = picked.size ? items.filter(a => picked.has(a.name)) : items.slice(); l.forEach(a => { if (rnd[a.id] === undefined) rnd[a.id] = Math.random(); });
+      if (sort === 'mix') return l.sort((a, b) => rnd[a.id] - rnd[b.id]);
+      // «Лучшие»: больше сердечек — выше; при равном числе (и у всех без голосов) — вперемешку, у каждого свой порядок
+      return sort === 'top' ? l.sort((a, b) => (b.hearts - a.hearts) || (rnd[a.id] - rnd[b.id])) : l.sort((a, b) => a.ts - b.ts); };
     const top3 = () => items.filter(a => a.hearts > 0).sort(rank).slice(0, 3).map(a => a.id);
     const heart = (a, pop) => `<button class="la-hrt${a.mine ? ' on' : ''}${pop ? ' pop' : ''}" data-like="${esc(a.id)}" aria-label="Голос, ${a.hearts}" ${o.vote && voting() ? '' : 'disabled style="cursor:default"'}>${HEART}${a.hearts}</button>`;
     const img = (a, w) => a.demo ? `<span class="la-demo" style="background:${a.c}">${esc(a.name)}</span>` : `<img src="${src(a, w)}" alt="Фото: ${esc(a.name)}" loading="lazy" draggable="false" onload="this.classList.add('ld')">`;
