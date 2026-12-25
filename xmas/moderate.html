@@ -21,7 +21,7 @@
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Montserrat,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
 button,input{font:inherit}
-.w{max-width:1100px;margin:0 auto;padding:0 14px}
+.w{max-width:none;margin:0 auto;padding:0 16px}
 .btn{min-height:46px;padding:10px 14px;border-radius:12px;border:0;font-weight:700;cursor:pointer;transition:transform .15s,opacity .2s}
 .btn:active{transform:scale(.96)}.btn:disabled{opacity:.5}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -79,7 +79,7 @@ button,input{font:inherit}
 <style>
 .bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 12px;flex-wrap:wrap}
 .bar p{margin:0;color:var(--soft);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px}
 .cd{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;animation:in .35s ease both;transition:opacity .3s,transform .3s}
 @keyframes in{from{opacity:0;transform:translateY(10px)}}
 .cd.gone{opacity:0;transform:scale(.9)}
@@ -162,12 +162,12 @@ const upload=async mode=>{try{const j=await call(mode?{a:'modupload',mode}:{a:'m
 document.querySelectorAll('#upsw [data-mode]').forEach(b=>b.onclick=()=>upload(b.dataset.mode));
 const counts=async()=>{try{const j=await call({a:'modcounts'});if(j.ok)for(const k of ['review','album','deleted'])document.querySelector(`[data-n="${k}"]`).textContent=j[k]?'· '+j[k]:''}catch(e){}};
 // список грузится порциями по 8, до 4 порций одновременно — 50+ фото открываются за несколько секунд
-const PAGE=8;let gen=0;
+const PAGE=12;let gen=0;
 const put=(p,list)=>{const box=$('grid').querySelector(`.pg[data-p="${p}"]`);if(!box)return;list.forEach(it=>{if(it.thumb)thumbs[it.id]=it.thumb});items=items.concat(list);box.innerHTML=list.map((it,i)=>card(it,i)).join('')};
 const page=async(p,g,tries=0)=>{try{const j=await call({a:'modlist',where,from:p*PAGE,size:PAGE});if(g!==gen)return;if(!j.ok)throw j;put(p,j.items)}
  catch(e){if(g!==gen)return;if(e&&e.error==='password')return fail(e);if(tries<1)return page(p,g,tries+1);const box=$('grid').querySelector(`.pg[data-p="${p}"]`);
   if(box)box.innerHTML=`<div class="empty" style="grid-column:1/-1">Часть фото не загрузилась. <button class="btn back" data-retry="${p}">Повторить</button></div>`}};
-const load=async()=>{const g=++gen;items=[];total=0;$('grid').innerHTML=skel(8);$('purgeall').hidden=true;
+const load=async()=>{const g=++gen;items=[];total=0;$("grid").innerHTML=skel(12);$("purgeall").hidden=true;$("hint").textContent="Загружаю…";
  let j;try{j=await call({a:'modlist',where,from:0,size:PAGE})}catch(e){if(g===gen)$('grid').innerHTML='<div class="empty">Нет связи с сервером. Нажмите «Обновить».</div>';return}
  if(g!==gen)return;if(!j.ok)return fail(j);
  total=j.total;$('hint').textContent=HINT[where](total);$('purgeall').hidden=!(where==='deleted'&&total);
