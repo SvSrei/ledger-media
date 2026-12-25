@@ -20,12 +20,16 @@ const get = async (url, tries = 3) => {
   }
 };
 
+const MARKV = 2;   // поменять — и подписи на всех фото пересоздадутся
 const mark = (w, h) => {
-  const fs_ = Math.max(11, Math.round(w * 0.026)), pad = Math.round(fs_ * 0.9);
+  let fs_ = Math.max(11, Math.round(w * 0.026));
+  // узкое фото: подпись в две строки, чтобы не обрезалась
+  const lines = fs_ * 20 > w * 0.9 ? ['LEDGER school', 'Christmas Eve 2026'] : [MARK];
+  if (lines.length > 1) fs_ = Math.max(9, Math.min(fs_, Math.floor(w * 0.9 / 11)));
+  const pad = Math.round(fs_ * 0.8), lh = Math.round(fs_ * 1.25);
+  const t = (dx, fill, op) => lines.map((l, i) => `<text x="${w - pad + dx}" y="${h - pad + dx - (lines.length - 1 - i) * lh}" text-anchor="end" fill="${fill}" fill-opacity="${op}">${l}</text>`).join('');
   const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}">
-  <style>text{font:700 ${fs_}px 'DejaVu Sans',Arial,sans-serif;letter-spacing:.5px}</style>
-  <text x="${w - pad + 1}" y="${h - pad + 1}" text-anchor="end" fill="#000" fill-opacity=".45">${MARK}</text>
-  <text x="${w - pad}" y="${h - pad}" text-anchor="end" fill="#fff" fill-opacity=".85">${MARK}</text></svg>`;
+  <style>text{font:700 ${fs_}px 'DejaVu Sans',Arial,sans-serif;letter-spacing:.5px}</style>${t(1, '#000', '.45')}${t(0, '#fff', '.85')}</svg>`;
   return Buffer.from(svg);
 };
 
@@ -41,7 +45,7 @@ const main = async () => {
   fs.mkdirSync(path.join(OUT, 't'), { recursive: true });
   const listFile = path.join(OUT, 'photos.json');
   const old = fs.existsSync(listFile) ? JSON.parse(fs.readFileSync(listFile, 'utf8')) : { items: [] };
-  const had = new Map(old.items.map(x => [x.id, x]));
+  const had = old.mark === MARKV ? new Map(old.items.map(x => [x.id, x])) : new Map();
   const items = []; let added = 0, failed = 0;
   for (const it of j.items) {
     if (!/^[\w-]{10,80}$/.test(it.id)) continue;
@@ -56,14 +60,14 @@ const main = async () => {
         added++;
       } catch (e) { failed++; console.log('не скопировалось', it.id, e.message); continue; }
     }
-    items.push({ id: it.id, name: it.name, t: it.t, ts: it.ts, v: (had.get(it.id) || {}).v || 1 });
+    items.push({ id: it.id, name: it.name, t: it.t, ts: it.ts, v: had.has(it.id) ? had.get(it.id).v || 1 : (old.items.find(x => x.id === it.id) ? MARKV : 1) });
   }
   // фото, которые убрали из альбома, убираем и с GitHub
   const keep = new Set(items.map(x => x.id)); let removed = 0;
   for (const dir of [OUT, path.join(OUT, 't')]) for (const f of fs.readdirSync(dir)) {
     const m = f.match(/^(.+)\.jpg$/); if (m && !keep.has(m[1])) { fs.unlinkSync(path.join(dir, f)); if (dir === OUT) removed++; }
   }
-  fs.writeFileSync(listFile, JSON.stringify({ updated: new Date().toISOString(), items }));
+  fs.writeFileSync(listFile, JSON.stringify({ updated: new Date().toISOString(), mark: MARKV, items }));
   console.log(`в альбоме ${items.length}, новых ${added}, убрано ${removed}, не вышло ${failed}`);
 };
 
