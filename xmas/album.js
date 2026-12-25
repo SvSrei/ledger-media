@@ -79,7 +79,7 @@
     const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
     const voting = () => !!o.voteEnd && Date.now() < o.voteEnd.getTime();
     let items = [], sort = 'mix', rnd = {}, picked = new Set(), budget = { left: null, max: null }, q = '';
-    let view = ls('ledger-view') || (matchMedia('(min-width:768px)').matches ? 'feed' : 'grid');
+    let view = ls('ledger-view2') || 'grid';   // при первом просмотре — сеткой
     root.classList.add('la');
     root.innerHTML = `${o.vote ? '<div class="la-vote" data-vote></div>' : ''}
 <div class="la-tools">
@@ -118,7 +118,7 @@
       if (!items.length) { body.innerHTML = ''; return; }
       if (view === 'grid') {
         const before = {}; body.querySelectorAll('.la-cell').forEach(e => before[e.dataset.id] = e.getBoundingClientRect());
-        body.innerHTML = `<div class="la-grid">${list.map((a, i) => `<div class="la-cell" data-id="${esc(a.id)}"><button class="la-ph" data-open="${i}" aria-label="Открыть фото ${i + 1}">${img(a, 400)}</button>${sort === 'top' && t3.includes(a.id) ? `<b class="la-medal">${t3.indexOf(a.id) + 1}</b>` : ''}${heart(a, a.id === popId)}</div>`).join('')}</div>`;
+        body.innerHTML = `<div class="la-grid">${list.map((a, i) => `<div class="la-cell" data-id="${esc(a.id)}"><button class="la-ph" data-open="${i}" aria-label="Открыть фото ${i + 1}">${img(a, 320)}</button>${sort === 'top' && t3.includes(a.id) ? `<b class="la-medal">${t3.indexOf(a.id) + 1}</b>` : ''}${heart(a, a.id === popId)}</div>`).join('')}</div>`;
         body.querySelectorAll('.la-cell').forEach(e => { const r0 = before[e.dataset.id]; if (!r0 || !e.animate) return; const r1 = e.getBoundingClientRect(); const dx = r0.left - r1.left, dy = r0.top - r1.top;
           if (dx || dy) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
       } else {
@@ -186,7 +186,7 @@
     root.addEventListener('click', e => {
       const t = e.target;
       const s = t.closest('[data-sort]'); if (s) { sort = s.dataset.sort; render(); return; }
-      const v = t.closest('[data-view]'); if (v) { view = v.dataset.view; ls('ledger-view', view); render(); return; }
+      const v = t.closest('[data-view]'); if (v) { view = v.dataset.view; ls('ledger-view2', view); render(); return; }
       if (t.closest('[data-authors]')) { const p = $('[data-panel]'); p.hidden = !p.hidden; t.closest('[data-authors]').setAttribute('aria-expanded', !p.hidden); if (!p.hidden) { drawList(); } return; }
       if (t.closest('[data-done]')) { $('[data-panel]').hidden = true; return; }
       if (t.closest('[data-clear]')) { picked.clear(); drawList(); render(); return; }
@@ -209,12 +209,15 @@
     };
     const load = async () => {
       if (o.demo || !o.api) return demo();
+      // повторный заход: сразу показываем то, что видели в прошлый раз
+      if (!items.length) try { const c = JSON.parse(localStorage.getItem('ledger-album-v1') || 'null'); if (c && c.length) { items = c.map(x => ({ id: x[0], name: x[1], t: x[2], ts: x[3], hearts: x[4] || 0, mine: false })); render(); } } catch (e) {}
       // сначала — мгновенный список с GitHub, потом сердечки и свежие фото с сервера
       if (o.fast) try { const g = await (await fetch(o.fast + 'photos.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })).json();
         gh = {}; (g.items || []).forEach(x => { gh[x.id] = x.v || 1; });
-        if (!items.length && g.items && g.items.length) { items = g.items.map(x => ({ id: x.id, name: x.name, t: x.t, ts: x.ts, hearts: 0, mine: false })); render(); } } catch (e) {}
+        if (g.items && g.items.length && (!items.length || items.length < g.items.length)) { items = g.items.map(x => ({ id: x.id, name: x.name, t: x.t, ts: x.ts, hearts: 0, mine: false })); render(); } } catch (e) {}
       try { const j = await (await fetch(o.api + '?a=album&dev=' + encodeURIComponent(o.dev || '') + '&name=' + encodeURIComponent(o.name ? o.name() : ''))).json();
-        if (j.ok) { items = j.items; budget = { left: j.left, max: j.max }; render(); o.onLoad && o.onLoad(items); } } catch (e) {}
+        if (j.ok) { try { localStorage.setItem('ledger-album-v1', JSON.stringify(j.items.map(a => [a.id, a.name, a.t, a.ts, a.hearts]))); } catch (e) {}
+          items = j.items; budget = { left: j.left, max: j.max }; render(); o.onLoad && o.onLoad(items); } } catch (e) {}
     };
     load();
     return { reload: load, render, items: () => items, top: () => items.slice().sort(rank) };

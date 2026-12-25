@@ -1,5 +1,5 @@
 // Копирует фото из альбома праздника (Google Диск) на GitHub Pages: быстрее грузится и работает из России.
-// Каждое фото уменьшается до 1600 px, миниатюра — 480 px, на обе ставится подпись «LEDGER school · Christmas Eve 2026».
+// Каждое фото уменьшается до 1600 px, миниатюра — 360 px, на обе ставится подпись «LEDGER school · Christmas Eve 2026».
 // Запускается из .github/workflows/xmas-album-sync.yml каждые 10 минут. Ключей не нужно: альбом и фото открыты по ссылке.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -52,7 +52,7 @@ const main = async () => {
         if (!/^image\//.test(r.headers.get('content-type') || '')) throw new Error('не картинка');
         const buf = Buffer.from(await r.arrayBuffer());
         fs.writeFileSync(big, await make(buf, 1600, 80));
-        fs.writeFileSync(small, await make(buf, 480, 72));
+        fs.writeFileSync(small, await make(buf, 360, 60));
         added++;
       } catch (e) { failed++; console.log('не скопировалось', it.id, e.message); continue; }
     }
