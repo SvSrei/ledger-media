@@ -231,7 +231,7 @@ var WISHES=[["k", "Santa says: you are on the nice list!"], ["k", "Next year you
 var VER='m16.12-20:00';
 function $(id){return document.getElementById(id)}
 var n=null,key='';
-try{var q=new URLSearchParams(location.search),t=q.get('t');if(t&&/^\d{1,3}$/.test(t)&&+t>=0&&+t<=WISHES.length)n=('00'+t).slice(-3);key=(q.get('k')||'').replace(/[^0-9a-z]/gi,'')}catch(e){}
+try{var q=new URLSearchParams(location.search),t=q.get('t');if(t&&/^\d{1,3}$/.test(t)&&+t>=0&&+t<=999)n=('00'+t).slice(-3);key=(q.get('k')||'').replace(/[^0-9a-z]/gi,'')}catch(e){}
 var TEST=n==='000';
 if(n){$('h1').textContent='Билет № '+n;$('no1').textContent='№ '+n;$('no2').textContent='№ '+n;var w=WISHES[+n-1];$('wish').textContent=TEST?'Test ticket: scan me and try everything!':(w?w[1]:'Merry Christmas!')}
 else $('wish').textContent='Merry Christmas and see you on the 24th!';
