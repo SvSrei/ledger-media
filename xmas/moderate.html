@@ -16,279 +16,354 @@
 @font-face{font-family:'Playfair Display';font-style:italic;font-display:swap;font-weight:100 900;src:url(fonts/playfair-display-latin-wght-italic.woff2) format('woff2-variations'),url(fonts/playfair-display-latin-wght-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 </style>
 <style>
-:root{--bg:#f4f1ea;--card:#fff;--ink:#141414;--soft:#6b665d;--ok:#1d7a4f;--bad:#c8261e;--line:#e2dccf;--acc:#E87722}
+:root{--bg:#f2f2ef;--panel:#fff;--ink:#17191d;--soft:#6c6f76;--line:#e1e1dc;--acc:#e87722;--ok:#1d7a4f;--okb:#e5f3ec;--bad:#c8261e;--badb:#fbe9e7;--warn:#9a5b00;--warnb:#fff3d6;--sel:#1f5fd6;--g:#2f8f3a}
 *{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:500 14px/1.45 Montserrat,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Montserrat,system-ui,sans-serif;padding-bottom:env(safe-area-inset-bottom)}
-button,input{font:inherit}
-.w{max-width:none;margin:0 auto;padding:0 16px}
-.btn{min-height:46px;padding:10px 14px;border-radius:12px;border:0;font-weight:700;cursor:pointer;transition:transform .15s,opacity .2s}
-.btn:active{transform:scale(.96)}.btn:disabled{opacity:.5}
-@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style>
-<style>
-.dup{display:inline-block;margin-top:4px;padding:3px 8px;border-radius:8px;background:#fff1c2;color:#7a4b00;font-weight:700;font-size:12px;cursor:pointer;border:0;text-align:left}
-.cd.dupcd{outline:3px solid #f0b400;outline-offset:-3px}.cd.flash{animation:fl 1.2s ease 2}@keyframes fl{50%{outline-color:#e8392f}}
-</style>
-<style>
-.ppl.tries{border-color:#e8392f}.ppl.tries summary{color:#b3261e}
-.ppl{margin:12px 0;background:#fff;border:1.5px solid #e2dccf;border-radius:14px;padding:8px 12px}.ppl summary{font-weight:800;cursor:pointer;padding:6px 0}
-.pp{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 0;border-top:1px solid #eee}.pp.sus{background:#fff6e0;margin:0 -12px;padding:9px 12px}
-.pp .tag{color:#9a5b00;font-weight:700;font-size:12px}.pp .pf{color:#777;font-size:12px;margin-top:2px}.pp .pb{display:flex;gap:6px;flex-wrap:wrap}.pp .btn{min-height:36px;padding:4px 12px;font-size:13px}
-.vc{display:inline-flex;align-items:center;gap:2px;background:#f3f0e8;border-radius:12px;padding:2px 4px 2px 9px;margin:2px}
-.vc button{border:0;background:none;color:#c0392b;font-weight:800;font-size:15px;cursor:pointer;padding:0 5px;min-width:22px}
-.va{display:flex;gap:6px;align-items:center;margin-top:6px;flex-wrap:wrap}.va .vn{width:64px;min-height:36px;border:1.5px solid #cfc5b3;border-radius:10px;padding:0 8px;font:inherit;font-weight:700}.va .btn{min-height:36px;padding:4px 12px;font-size:13px}
-.mvn{color:#6b5a2e;font-size:12px;font-weight:700}.vc.man{background:#e8f1ff}
-.bn{display:inline-flex;align-items:center;gap:4px;background:#fdeaea;border-radius:12px;padding:3px 6px 3px 10px;margin:3px}.bn button{border:0;background:none;font-weight:800;cursor:pointer;color:#555}
+a{color:inherit}
+/* шапка */
+.top{position:sticky;top:0;z-index:30;background:var(--ink);color:#fff;padding:0 14px}
+.top .row{display:flex;align-items:center;gap:10px;min-height:54px;flex-wrap:wrap}
+.brand{font-weight:900;letter-spacing:2px;font-size:15px;white-space:nowrap}.brand i{font-style:normal;color:var(--acc)}
+.nav{display:flex;gap:2px;flex-wrap:wrap;margin-right:auto}
+.nav button{border:0;background:none;color:#c9cbd0;padding:8px 12px;border-radius:9px;font-weight:700;white-space:nowrap}
+.nav button[aria-current=true]{background:#fff;color:var(--ink)}
+.nav .n{display:inline-block;margin-left:6px;padding:0 7px;border-radius:9px;background:rgba(255,255,255,.14);font-size:12px}
+.nav button[aria-current=true] .n{background:var(--acc);color:#fff}
+.set{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12px;color:#c9cbd0}
+.seg{display:inline-flex;border:1px solid #3a3d44;border-radius:9px;overflow:hidden}
+.seg button{border:0;background:none;color:#c9cbd0;padding:5px 9px;font-weight:700;font-size:12px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink)}
+.seg button[aria-pressed=true].g{background:var(--ok);color:#fff}.seg button[aria-pressed=true].r{background:var(--bad);color:#fff}
+.out{border:0;background:none;color:#9a9da4;text-decoration:underline;font-size:12px}
+/* рабочая область */
+main{padding:14px;max-width:1800px;margin:0 auto}
+.bar{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.bar .grow{margin-right:auto}
+.bar h1{font-size:18px;margin:0;font-weight:800}
+.bar .sub{color:var(--soft);font-size:13px}
+.inp{min-height:38px;border:1.5px solid var(--line);border-radius:10px;padding:0 11px;background:#fff}
+.inp:focus{outline:2px solid var(--sel);outline-offset:-1px}
+.b{min-height:38px;padding:0 13px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:700;white-space:nowrap}
+.b:disabled{opacity:.45;cursor:default}
+.b.ok{background:var(--ok);border-color:var(--ok);color:#fff}.b.bad{background:#fff;border-color:var(--bad);color:var(--bad)}.b.badf{background:var(--bad);border-color:var(--bad);color:#fff}
+.b.dark{background:var(--ink);border-color:var(--ink);color:#fff}
+.b:focus-visible,.nav button:focus-visible,.seg button:focus-visible{outline:2px solid var(--sel);outline-offset:2px}
+.selbar{position:sticky;top:calc(var(--hh,54px) + 6px);z-index:20;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--sel);color:#fff;border-radius:12px;padding:8px 10px;margin-bottom:12px}
+.selbar .b{border-color:#fff}
+/* сетка фото */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px}
+.t{position:relative;background:var(--panel);border-radius:12px;overflow:hidden;border:2px solid transparent}
+.t.on{border-color:var(--sel)}.t.dup{border-color:#f0b400}
+.t .ph{display:block;width:100%;aspect-ratio:1;background:#1c1d20;border:0;padding:0;cursor:zoom-in}
+.t .ph img{width:100%;height:100%;object-fit:contain;display:block}
+.t .ck{position:absolute;left:6px;top:6px;width:28px;height:28px;border-radius:8px;border:2px solid #fff;background:rgba(0,0,0,.35);color:#fff;font-weight:900;line-height:1;display:grid;place-items:center}
+.t.on .ck{background:var(--sel)}
+.t .meta{padding:7px 8px 4px;font-size:12px;line-height:1.35}
+.t .meta b{display:block;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t .meta span{color:var(--soft)}
+.flag{display:inline-block;color:var(--warn);background:var(--warnb);border-radius:6px;padding:0 5px;font-size:11px;font-weight:700;margin:2px 2px 0 0}
+.t .acts{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:4px 8px 8px}
+.t .acts button{min-height:36px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-weight:800;font-size:13px}
+.t .acts .a1{background:var(--ok);border-color:var(--ok);color:#fff}.t .acts .a2{color:var(--bad);border-color:#efc6c2}
+.sk .ph{animation:pulse 1.2s ease-in-out infinite;background:#e7e7e2}
+@keyframes pulse{50%{opacity:.55}}
+.empty{padding:40px 10px;text-align:center;color:var(--soft)}
+/* просмотр */
+.vw{position:fixed;inset:0;z-index:50;background:#0d0e10;color:#fff;display:grid;grid-template-rows:auto 1fr auto}
+.vw .vh,.vw .vf{display:flex;align-items:center;gap:8px;padding:10px 14px;flex-wrap:wrap}
+.vw .vh .grow{margin-right:auto}
+.vw .st{position:relative;display:grid;place-items:center;min-height:0}
+.vw .st img{max-width:100%;max-height:100%;object-fit:contain}
+.vw .nv{position:absolute;top:50%;transform:translateY(-50%);width:52px;height:72px;border:0;border-radius:12px;background:rgba(255,255,255,.1);color:#fff;font-size:30px}
+.vw .nv.l{left:10px}.vw .nv.r{right:10px}
+.vw .b{border-color:#3a3d44;background:#1b1c20;color:#fff}.vw .b.ok{background:var(--ok);border-color:var(--ok)}.vw .b.badf{background:var(--bad);border-color:var(--bad)}
+.vw .keys{color:#8e9198;font-size:12px}
+.vw .inp{background:#1b1c20;border-color:#3a3d44;color:#fff;width:220px}
+/* голоса */
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:var(--panel);border-radius:12px;padding:12px 14px;border:1px solid var(--line)}
+.kpi b{display:block;font-size:24px;font-weight:800}.kpi span{color:var(--soft);font-size:12px}
+.kpi.al{border-color:#efb3ad;background:var(--badb)}
+.subnav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.subnav button{border:1.5px solid var(--line);background:#fff;border-radius:20px;padding:6px 13px;font-weight:700}
+.subnav button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+.tbl{width:100%;border-collapse:separate;border-spacing:0;background:var(--panel);border-radius:12px;overflow:hidden;border:1px solid var(--line)}
+.tbl th{text-align:left;font-size:12px;color:var(--soft);font-weight:700;padding:9px 10px;background:#fafaf8;border-bottom:1px solid var(--line);}
+.tbl td{padding:8px 10px;border-bottom:1px solid #efefea;vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl tr.ch td{background:#eef4ff}
+.tbl .th{width:52px;height:52px;border-radius:8px;object-fit:cover;background:#ddd;display:block}
+.tbl .num{font-weight:800;font-size:16px}
+.tbl .man{color:#3157a8;font-size:12px;font-weight:700}
+.step{display:inline-flex;align-items:center;border:1.5px solid var(--line);border-radius:10px;overflow:hidden;background:#fff}
+.step button{border:0;background:#f5f5f2;width:34px;height:36px;font-size:18px;font-weight:800}
+.step input{width:56px;height:36px;border:0;text-align:center;font-weight:800}
+.chips{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.chip{display:inline-flex;align-items:center;gap:2px;background:#f1f1ec;border-radius:10px;padding:1px 3px 1px 8px;font-size:12px}
+.chip.m{background:#e8f0ff}.chip.w{background:var(--warnb)}
+.chip button{border:0;background:none;color:var(--bad);font-weight:900;padding:0 5px}
+.save{position:sticky;bottom:12px;z-index:25;display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px;margin-top:12px;box-shadow:0 10px 30px -12px rgba(0,0,0,.5)}
+.save .grow{margin-right:auto}
+.pp{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.pp.sus{border-color:#f0c670;background:#fffaf0}
+.pp .tag{color:var(--warn);font-weight:700;font-size:12px}.pp .pf{color:var(--soft);font-size:12px}
+/* Гринч */
+.gw{display:grid;grid-template-columns:300px 1fr;gap:12px;align-items:start}
+@media (max-width:900px){.gw{grid-template-columns:1fr}}
+.box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px}
+.box h2{font-size:14px;margin:0 0 8px}
+.pod{display:flex;gap:8px;align-items:center;padding:6px 0;border-top:1px solid #f0f0ec;cursor:pointer}.pod:first-of-type{border-top:0}
+.pod .pl{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-weight:900;background:#eee}
+.pod .pl.p1{background:#f6c343}.pod .pl.p2{background:#d9dbe0}.pod .pl.p3{background:#e3a873}
+.ev{font-weight:700}.ev.ok{color:var(--ok)}.ev.bad{color:var(--bad)}.ev.dup{color:var(--warn)}.ev.win{color:var(--g)}
+.md{font-size:11px;font-weight:800;border-radius:6px;padding:1px 6px}.md.t{background:#eceef2;color:#555}.md.l{background:#e4f4e6;color:var(--g)}
+.lnk{border:0;background:none;padding:0;font-weight:700;text-decoration:underline;text-decoration-color:#bbb}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:60;background:var(--ink);color:#fff;padding:11px 18px;border-radius:22px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:92vw}
+.toast.on{opacity:1}
+.login{max-width:360px;margin:12vh auto;background:#fff;border-radius:16px;padding:24px;border:1px solid var(--line)}
+.login h1{margin:0 0 4px;font-size:20px}.login p{color:var(--soft);margin:0 0 14px}
+.login .inp{width:100%;margin-bottom:10px}.login .b{width:100%}
+@media (max-width:640px){.top{position:static}.selbar{top:6px}.set>span:not(.seg){display:none}.top .row{gap:6px}.nav button{padding:7px 9px}.grid{grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}.tbl .hm{display:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
-
-<style>
-.top{position:sticky;top:0;z-index:5;background:var(--ink);color:#fff;padding:calc(10px + env(safe-area-inset-top)) 0 10px}
-.top .w{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
-.top h1{margin:0;font-size:18px;font-weight:800}.top h1 i{font-style:normal;color:var(--acc)}
-.tabs{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;max-width:100%}
-.tabs button{flex:none;min-height:40px;padding:6px 14px;border-radius:20px;border:1px solid #555;background:none;color:#fff;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
-.tabs button[aria-pressed=true]{background:#fff;color:var(--ink)}
-.upsw{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:8px;font-size:14px}
-.upsw button{min-height:36px;padding:4px 12px;border-radius:18px;border:1px solid #555;background:none;color:#fff;font:inherit;font-weight:700;cursor:pointer}
-.upsw button[aria-pressed=true][data-mode=auto]{background:#fff;color:var(--ink)}
-.upsw button[aria-pressed=true][data-mode=open]{background:var(--ok);border-color:var(--ok)}
-.upsw button[aria-pressed=true][data-mode=closed]{background:var(--bad);border-color:var(--bad)}
-.upsw small{flex-basis:100%;color:#bbb;order:9}
-.upsw button[aria-pressed=true][data-rank='0']{background:#fff;color:var(--ink)}.upsw button[aria-pressed=true][data-rank='1']{background:var(--ok);border-color:var(--ok)}
-.out{background:none;border:0;color:#bbb;text-decoration:underline;cursor:pointer;font-size:14px}
-</style>
-<header class="top"><div class="w">
-  <h1><i>LEDGER</i> проверка фото</h1>
-  <div class="tabs" id="tabs" hidden>
-    <button data-w="review" aria-pressed="true">На проверке <span data-n="review"></span></button>
-    <button data-w="album" aria-pressed="false">В альбоме <span data-n="album"></span></button>
-    <button data-w="deleted" aria-pressed="false">Удалённые <span data-n="deleted"></span></button>
-    <button data-w="votes" aria-pressed="false">Голоса</button>
-    <button data-w="grinch" aria-pressed="false">Гринч</button>
+<header class="top"><div class="row">
+  <div class="brand">LEDGER <i>·</i> проверка</div>
+  <nav class="nav" id="nav" hidden>
+    <button data-tab="review">Проверка<span class="n" id="n-review">·</span></button>
+    <button data-tab="album">Альбом<span class="n" id="n-album">·</span></button>
+    <button data-tab="deleted">Удалённые<span class="n" id="n-deleted">·</span></button>
+    <button data-tab="votes">Голоса</button>
+    <button data-tab="grinch">Гринч</button>
+  </nav>
+  <div class="set" id="set" hidden>
+    <span>Загрузка</span><span class="seg"><button data-mode="auto">Авто</button><button data-mode="open" class="g">Открыта</button><button data-mode="closed" class="r">Закрыта</button></span>
+    <span>Рейтинг</span><span class="seg"><button data-rank="0">Скрыт</button><button data-rank="1" class="g">Показан</button></span>
+    <button class="out" id="out">выйти</button>
   </div>
-  <div class="upsw" id="upsw" hidden>
-    <span>Загрузка фото:</span>
-    <button data-mode="auto" aria-pressed="false">Авто</button><button data-mode="open" aria-pressed="false">Открыта</button><button data-mode="closed" aria-pressed="false">Закрыта</button>
-    <small id="upst"></small>
-    <span style="margin-left:4px">Рейтинг в альбоме:</span>
-    <button data-rank="0" aria-pressed="false">Скрыт</button><button data-rank="1" aria-pressed="false">Показан</button>
-  </div>
-  <button class="out" id="out" hidden>выйти</button>
 </div></header>
 
-<style>
-.login{max-width:380px;margin:12vh auto;padding:26px;background:var(--card);border-radius:18px;display:grid;gap:12px;box-shadow:0 10px 30px -15px rgba(0,0,0,.3)}
-.login h2{margin:0;font-size:22px}.login p{margin:0;color:var(--soft);font-size:14px}
-.login input{min-height:50px;border-radius:12px;border:1.5px solid var(--line);padding:0 14px;font-size:16px}
-.login .btn{background:var(--ink);color:#fff}
-.err{color:var(--bad);font-weight:600;font-size:14px;min-height:20px}
-</style>
-<form class="login" id="login">
-  <h2>Вход для преподавателей</h2>
-  <p>Пароль выдаёт администратор школы.</p>
-  <input id="pass" type="password" placeholder="Пароль" autocomplete="current-password" aria-label="Пароль">
-  <button class="btn" type="submit">Войти</button>
-  <div class="err" id="lerr"></div>
-</form>
+<form class="login" id="login" hidden><h1>Проверка фото</h1><p>LEDGER Christmas Eve 2026 · только для учителей</p>
+  <input class="inp" id="pw" type="password" placeholder="Пароль" autocomplete="current-password"><button class="b dark" type="submit">Войти</button><p id="lerr" style="color:var(--bad);margin:10px 0 0"></p></form>
 
-<style>
-.bar{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:16px 0 12px;flex-wrap:wrap}
-.bar p{margin:0;color:var(--soft);font-size:14px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:10px}
-.cd{background:var(--card);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;animation:in .35s ease both;transition:opacity .3s,transform .3s}
-@keyframes in{from{opacity:0;transform:translateY(10px)}}
-.cd.gone{opacity:0;transform:scale(.9)}
-.ph{aspect-ratio:1/1;background:linear-gradient(100deg,#ebe5d8 40%,#f5f1e8 50%,#ebe5d8 60%) 0 0/200% 100%;animation:sh 1.2s linear infinite;display:grid;place-items:center;cursor:zoom-in;border:0;padding:0;width:100%;overflow:hidden}
-@keyframes sh{to{background-position:-200% 0}}
-.ph img{width:100%;height:100%;object-fit:contain;display:block;opacity:0;transition:opacity .4s}
-.ph img.ld{opacity:1}
-.ph:has(img.ld){animation:none;background:#1d1d1d}
-.ph{grid-template:100%/100%}.ph img{min-height:0;min-width:0}
-.ph.noimg{animation:none;background:#ebe5d8}.ph span{font-size:13px;color:var(--soft);font-weight:600}
-.meta{padding:10px 12px 0;display:grid;gap:4px}
-.who{display:flex;align-items:center;gap:6px;font-size:14px;flex-wrap:wrap}.who small{color:var(--soft)}
-.who b{font-weight:700}
-.pen{width:32px;height:32px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
-.pen svg{width:15px;height:15px;stroke:var(--ink);fill:none;stroke-width:2}
-.ed{display:flex;gap:6px}.ed input{flex:1;min-height:38px;border-radius:8px;border:1.5px solid var(--acc);padding:0 8px;font-weight:600}.ed button{min-height:38px;padding:0 12px;border-radius:8px;border:0;background:var(--ink);color:#fff;font-weight:700;cursor:pointer}
-.info{color:var(--soft);font-size:12px}
-.flag{color:var(--bad);font-weight:700}
-.act{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px 12px 12px}
-.yes{background:var(--ok);color:#fff}.no{background:#fff;color:var(--bad);border:1.5px solid var(--bad)!important}.back{background:#fff;border:1.5px solid var(--ink)!important;color:var(--ink)}
-.sk .meta div{height:14px;border-radius:6px;background:#ece6da;margin:4px 0}
-.empty{text-align:center;padding:60px 20px;color:var(--soft);grid-column:1/-1}
-.sent{height:1px}
-.zoom{position:fixed;inset:0;z-index:20;background:rgba(0,0,0,.92);display:flex;align-items:center;justify-content:center;padding:20px;opacity:0;pointer-events:none;transition:opacity .25s}
-.zoom.on{opacity:1;pointer-events:auto}.zoom img{max-width:100%;max-height:100%;object-fit:contain;transition:filter .3s}.zoom img.blur{filter:blur(8px)}
-.zoom button{position:absolute;top:calc(12px + env(safe-area-inset-top));right:12px;width:48px;height:48px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:24px;cursor:pointer}
-.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));translate:-50% 20px;background:var(--ink);color:#fff;padding:12px 18px;border-radius:24px;font-weight:600;font-size:14px;opacity:0;transition:opacity .3s,translate .3s;pointer-events:none;z-index:30}
-.toast.on{opacity:1;translate:-50% 0}
-</style>
-<main class="w" id="app" hidden>
-  <div class="bar"><p id="hint"></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn no" id="purgeall" hidden>🗑 Очистить «Удалённые»</button><button class="btn back" id="reload">Обновить</button></div></div>
-  <div class="grid" id="grid"></div>
-  <div class="sent" id="sent"></div>
+<main id="main" hidden>
+  <section id="photos">
+    <div class="bar">
+      <h1 id="ttl">Проверка</h1><span class="sub grow" id="sub"></span>
+      <input class="inp" id="q" placeholder="Поиск: имя или билет" style="width:200px">
+      <button class="b" id="selall">Выбрать все</button>
+      <button class="b" id="reload">Обновить</button>
+    </div>
+    <div class="selbar" id="selbar" hidden><b id="seln"></b><span class="grow"></span><span id="selacts"></span><button class="b" id="selclr" style="background:none;color:#fff">Снять выбор</button></div>
+    <div class="grid" id="grid"></div>
+  </section>
+  <section id="votes" hidden></section>
+  <section id="grinch" hidden></section>
 </main>
 
-<style>
-.vote{display:grid;gap:14px;margin-bottom:40px}
-.warn{background:#fff3e8;border:1.5px solid var(--acc);border-radius:14px;padding:14px 16px;font-size:14px}
-.warn h3{margin:0 0 6px;font-size:16px}.warn ul{margin:0;padding-left:18px}
-.vr{background:var(--card);border-radius:14px;padding:12px;display:grid;grid-template-columns:34px 64px 1fr;gap:12px;align-items:center;animation:in .3s ease both}
-.vr .pl{font-weight:800;font-size:20px;text-align:center}.vr .pl.m{color:var(--acc)}
-.vr .tb{width:64px;height:64px;border-radius:10px;background:#ebe5d8;overflow:hidden}.vr .tb img{width:100%;height:100%;object-fit:cover}
-.vr b{font-size:15px}.vr .h{font-weight:800;color:var(--bad)}
-.vr details{font-size:13px;color:var(--soft);margin-top:4px}.vr summary{cursor:pointer;min-height:28px}
-.mark{color:var(--bad);font-weight:700}
-</style>
-<section class="w vote" id="votes" hidden></section>
-
-<div class="zoom" id="zoom"><img id="zimg" alt=""><button id="zx" aria-label="Закрыть">×</button></div>
+<div class="vw" id="vw" hidden role="dialog" aria-label="Просмотр фото">
+  <div class="vh"><b id="vwname" class="grow"></b><span id="vwpos" class="keys"></span><button class="b" id="vwx">Закрыть ✕</button></div>
+  <div class="st"><button class="nv l" id="vwl" aria-label="Предыдущее">‹</button><img id="vwimg" alt=""><button class="nv r" id="vwr" aria-label="Следующее">›</button></div>
+  <div class="vf"><span id="vwacts"></span><input class="inp" id="vwsig" placeholder="Подпись (имя автора)"><button class="b" id="vwsave">Сохранить подпись</button><span class="keys grow">Клавиши: ← → листать · A — в альбом · D — удалить · Esc — закрыть</span></div>
+</div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
-{
 const API='https://script.google.com/macros/s/AKfycbxq4ReBkBIT-HiHtFAMV8deBXlJUnwOmrBg62mI5CGapeUGNYWSMuaIL6bheSq-Cu_m/exec';
 const $=id=>document.getElementById(id);
-const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// высота шапки (она переносится на узком экране) — для липких панелей
+try{const hd=document.querySelector('.top'),sz=()=>document.documentElement.style.setProperty('--hh',hd.offsetHeight+'px');new ResizeObserver(sz).observe(hd);sz()}catch(e){}
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let pass='';try{pass=sessionStorage.getItem('ledger-mod')||''}catch(e){}
-let where='review',items=[],total=0,loading=false,thumbs={};
-const TESTOK=Date.now()<new Date('2026-12-24T17:00:00+03:00').getTime(); // тестовые кнопки — только до праздника
-const call=async body=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),45000);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({pass},body)),signal:c.signal});return await r.json()}finally{clearTimeout(t)}};
-const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2000)};
-const flags=f=>{const m=String(f).match(/⚠[^⚠]*?(?=\s⚠|\.jpg$|$)/g);return m?m.map(x=>`<span class="flag">${esc(x.trim())}</span>`).join(' '):''};
-const when=ts=>new Date(ts).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
-const pen='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M14 6l4 4"/></svg>';
-const ACT={review:[['yes','modapprove','✓ В альбом'],['no','modreject','✕ Удалить']],album:[['back','modback','↩ На проверку'],['no','modreject','✕ Удалить']],deleted:[['back','modrestore','↩ Восстановить'],['no','modpurge','🗑 Навсегда']]};
-const card=(it,i)=>`<article class="cd" data-id="${esc(it.id)}" style="animation-delay:${Math.min(i,8)*40}ms">
- <button class="ph${it.thumb?'':' noimg'}" data-zoom aria-label="Открыть фото крупно">${it.thumb?`<img src="data:image/jpeg;base64,${it.thumb}" alt="" onload="this.classList.add('ld')">`:'<span>Нажмите, чтобы открыть</span>'}</button>
- <div class="meta"><div class="who" data-who><small>Отправил(а):</small> <b>${esc(it.name)}</b> <button class="pen" data-pen aria-label="Изменить подпись">${pen}</button></div>
- <div class="info">Билет ${esc(it.t)} · ${when(it.ts)} ${flags(it.file)}</div></div>
- <div class="act" style="${ACT[where].length===1?'grid-template-columns:1fr':''}">${ACT[where].map(([c,a,l])=>`<button class="btn ${c}" data-do="${a}">${l}</button>`).join('')}</div>
-</article>`;
-const skel=n=>Array.from({length:n},()=>'<article class="cd sk"><div class="ph"></div><div class="meta"><div style="width:70%"></div><div style="width:45%"></div></div><div class="act"><div class="btn" style="background:#ece6da"></div><div class="btn" style="background:#ece6da"></div></div></article>').join('');
-const HINT={review:n=>n?`Ждут проверки: ${n}. Подпись — это имя того, кто отправил фото, а не того, кто на нём.`:'',album:n=>n?`В альбоме: ${n}. Эти фото видны всем на сайте.`:'',deleted:n=>n?`Удалённых: ${n}. Их никто не видит; можно вернуть на проверку или удалить навсегда.`:''};
-const EMPTY={review:'Новых фото нет ✦',album:'В альбоме пока пусто',deleted:'Удалённых фото нет'};
-// переключатель загрузки фото: Авто (по расписанию 24.12 17:00 — 25.12 23:59) / Открыта / Закрыта
-const UPTXT={auto:'по расписанию: 24.12, 17:00 — 25.12, 23:59',open:'открыта для всех билетов прямо сейчас',closed:'закрыта для всех билетов (билет 000 работает всегда)'};
-const showUp=j=>{if(!j||!j.ok)return;$('upsw').hidden=false;document.querySelectorAll('#upsw [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===j.mode)));
-  $('upst').textContent=(j.open?'Сейчас открыта':'Сейчас закрыта')+' · '+UPTXT[j.mode]};
-const upload=async mode=>{if(!mode)rankSw();try{const j=await call(mode?{a:'modupload',mode}:{a:'modupload'});if(j.ok){showUp(j);if(mode)toast(j.open?'Загрузка фото открыта':'Загрузка фото закрыта')}else if(mode)fail(j)}catch(e){if(mode)toast('Нет связи')}};
-document.querySelectorAll('#upsw [data-mode]').forEach(b=>b.onclick=()=>upload(b.dataset.mode));
-// рейтинг в альбоме: «Скрыт» — всегда вперемешку, «Показан» — кнопка «Лучшие» и тройка лидеров
-const rankSw=async on=>{try{const j=await call(on===undefined?{a:'modrank'}:{a:'modrank',on});if(j.ok){document.querySelectorAll('#upsw [data-rank]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rank===(j.on?'1':'0'))));if(on!==undefined)toast(j.on?'Рейтинг в альбоме показан':'Рейтинг скрыт — альбом вперемешку')}else if(on!==undefined)fail(j)}catch(e){if(on!==undefined)toast('Нет связи')}};
-document.querySelectorAll('#upsw [data-rank]').forEach(b=>b.onclick=()=>rankSw(b.dataset.rank==='1'));
-const counts=async()=>{try{const j=await call({a:'modcounts'});if(j.ok)for(const k of ['review','album','deleted'])document.querySelector(`[data-n="${k}"]`).textContent=j[k]?'· '+j[k]:''}catch(e){}};
-// поиск похожих фото: отпечаток миниатюры 9×8 (dHash); похожие карточки подсвечиваются
-let seen=[];
-const dhash=src=>new Promise(r=>{const im=new Image();im.onload=()=>{try{const c=document.createElement('canvas');c.width=9;c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,9,8);const d=x.getImageData(0,0,9,8).data,h=[];
+const call=async(body,ms=60000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({pass},body)),signal:c.signal});return await r.json()}finally{clearTimeout(t)}};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2400)};
+const fail=j=>{if(j&&(j.error==='password'||j.error==='busy')){pass='';try{sessionStorage.removeItem('ledger-mod')}catch(e){}show(false);$('lerr').textContent=j.error==='busy'?'Слишком много попыток. Подождите 5 минут.':'Неверный пароль'}else toast('Ошибка: '+((j&&j.error)||'нет связи'))};
+const when=ts=>{if(!ts)return'';const d=new Date(ts);return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})};
+const whenS=ts=>{if(!ts)return'';const d=new Date(ts);return d.toLocaleDateString('ru-RU',{day:'2-digit',month:'2-digit'})+' '+d.toLocaleTimeString('ru-RU')};
+// двойное нажатие для опасных кнопок
+const arm=(b,txt='Точно? Ещё раз')=>{if(b.dataset.armed)return true;b.dataset.armed='1';b.dataset.l=b.innerHTML;b.textContent=txt;setTimeout(()=>{if(b.isConnected&&b.dataset.armed){delete b.dataset.armed;b.innerHTML=b.dataset.l}},4000);return false};
+const disarm=b=>{if(b.dataset.armed){delete b.dataset.armed;b.innerHTML=b.dataset.l}};
+
+// ---------- вход ----------
+const show=on=>{$('login').hidden=on;$('main').hidden=!on;$('nav').hidden=!on;$('set').hidden=!on;if(!on)setTimeout(()=>$('pw').focus(),50)};
+$('login').onsubmit=async e=>{e.preventDefault();pass=$('pw').value.trim();if(!pass)return;$('lerr').textContent='';
+  try{const j=await call({a:'modlogin'});if(j.ok){try{sessionStorage.setItem('ledger-mod',pass)}catch(e){}show(true);start()}else fail(j)}catch(e){$('lerr').textContent='Нет связи с сервером'}};
+$('out').onclick=()=>{pass='';try{sessionStorage.removeItem('ledger-mod')}catch(e){}show(false)};
+
+// ---------- настройки ----------
+const setSeg=(sel,val)=>document.querySelectorAll(sel).forEach(b=>b.setAttribute('aria-pressed',String(b.dataset[sel.includes('mode')?'mode':'rank']===val)));
+const upload=async mode=>{try{const j=await call(mode?{a:'modupload',mode}:{a:'modupload'});if(j.ok){setSeg('[data-mode]',j.mode);$('set').title='Загрузка сейчас '+(j.open?'открыта':'закрыта');if(mode)toast(j.open?'Загрузка фото открыта':'Загрузка фото закрыта')}else if(mode)fail(j)}catch(e){}};
+const rank=async on=>{try{const j=await call(on===undefined?{a:'modrank'}:{a:'modrank',on});if(j.ok){setSeg('[data-rank]',j.on?'1':'0');if(on!==undefined)toast(j.on?'Рейтинг в альбоме показан':'Рейтинг скрыт — альбом вперемешку')}else if(on!==undefined)fail(j)}catch(e){}};
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>upload(b.dataset.mode));
+document.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>rank(b.dataset.rank==='1'));
+
+// ---------- вкладки ----------
+let tab='review';
+const counts=async()=>{try{const j=await call({a:'modcounts'});if(j.ok)['review','album','deleted'].forEach(k=>$('n-'+k).textContent=j[k])}catch(e){}};
+const go=t=>{tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===t)));
+  $('photos').hidden=!['review','album','deleted'].includes(t);$('votes').hidden=t!=='votes';$('grinch').hidden=t!=='grinch';
+  try{history.replaceState(null,'','#'+t)}catch(e){}
+  if(t==='votes')votes();else if(t==='grinch')grinch();else photos()};
+document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
+const start=()=>{counts();upload();rank();go(['review','album','deleted','votes','grinch'].includes(location.hash.slice(1))?location.hash.slice(1):'review')};
+
+// ================= ФОТО =================
+const T={review:{ttl:'Проверка',sub:n=>`Ждут проверки: ${n}. Подпись — кто отправил фото.`,acts:[['a1','approve','✓ В альбом'],['a2','reject','✕ Удалить']]},
+  album:{ttl:'Альбом',sub:n=>`В альбоме: ${n}. Их видят все.`,acts:[['','back','↩ На проверку'],['a2','reject','✕ Удалить']]},
+  deleted:{ttl:'Удалённые',sub:n=>`Удалено: ${n}. Никто их не видит; можно вернуть или удалить навсегда.`,acts:[['','restore','↩ Вернуть'],['a2','purge','🗑 Навсегда']]}};
+const MSG={approve:'В альбоме',reject:'В «Удалённых»',back:'Возвращено на проверку',restore:'Возвращено на проверку',purge:'Удалено навсегда'};
+let items=[],sel=new Set(),thumbs={},gh={},gen=0,seen=[];
+const flags=f=>{const m=String(f||'').match(/⚠[^⚠]*?(?=\s⚠|\.jpg$|$)/g);return m?m.map(x=>`<span class="flag">${esc(x.trim())}</span>`).join(''):''};
+const thumbSrc=it=>thumbs[it.id]?'data:image/jpeg;base64,'+thumbs[it.id]:gh[it.id]?`photos/t/${it.id}.jpg?v=${gh[it.id]}`:`https://drive.google.com/thumbnail?id=${encodeURIComponent(it.id)}&sz=w320`;
+const tile=it=>`<article class="t${sel.has(it.id)?' on':''}" data-id="${esc(it.id)}"><button class="ph" data-open="1" aria-label="Открыть"><img src="${thumbSrc(it)}" alt="" loading="lazy"></button>
+  <button class="ck" data-ck="1" aria-label="Выбрать">${sel.has(it.id)?'✓':''}</button>
+  <div class="meta"><b>${esc(it.name)}</b><span>Билет ${esc(it.t)} · ${when(it.ts)}</span>${flags(it.file)}<span class="dupl"></span></div>
+  <div class="acts">${T[tab].acts.map(a=>`<button class="${a[0]}" data-op="${a[1]}">${a[2]}</button>`).join('')}</div></article>`;
+const skel=n=>Array.from({length:n},()=>'<article class="t sk"><div class="ph"></div><div class="meta"><b>&nbsp;</b><span>&nbsp;</span></div></article>').join('');
+const visible=()=>{const q=$('q').value.trim().toLowerCase();return q?items.filter(it=>(it.name+' '+it.t).toLowerCase().includes(q)):items};
+const draw=()=>{const l=visible();$('grid').innerHTML=l.length?l.map(tile).join(''):`<div class="empty">${items.length?'Ничего не найдено':'Здесь пусто'}</div>`;$('sub').textContent=T[tab].sub(items.length);selUI();redup()};
+$('q').oninput=()=>draw();
+const photos=async()=>{const g=++gen,where=tab;items=[];sel.clear();seen=[];$('ttl').textContent=T[where].ttl;$('sub').textContent='Загружаю…';$('grid').innerHTML=skel(12);selUI();
+  try{
+    if(where==='album'){ // альбом: список одним запросом, миниатюры — с GitHub
+      const [j,g2]=await Promise.all([call({a:'modlist',where,from:0,size:1000,nothumb:true}),fetch('photos/photos.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null)]);
+      if(g!==gen)return;if(!j.ok)return fail(j);if(g2)(g2.items||[]).forEach(x=>gh[x.id]=x.v||1);items=j.items;draw();items.forEach(it=>dupAdd(it,g));return}
+    const PAGE=12;const j=await call({a:'modlist',where,from:0,size:PAGE});if(g!==gen)return;if(!j.ok)return fail(j);
+    const add=l=>{l.forEach(it=>{if(it.thumb)thumbs[it.id]=it.thumb});items=items.concat(l);draw();l.forEach(it=>dupAdd(it,g))};
+    add(j.items);if(j.total>PAGE)$('grid').insertAdjacentHTML('beforeend',skel(Math.min(12,j.total-PAGE)));
+    let next=PAGE;const worker=async()=>{while(next<j.total&&g===gen){const from=next;next+=PAGE;for(let k=0;k<2;k++){try{const r=await call({a:'modlist',where,from,size:PAGE});if(g!==gen)return;if(r.ok){add(r.items);break}}catch(e){}}}};
+    await Promise.all([worker(),worker(),worker(),worker()]);if(g===gen)draw();
+  }catch(e){if(g===gen)$('grid').innerHTML='<div class="empty">Нет связи с сервером. Нажмите «Обновить».</div>'}};
+$('reload').onclick=()=>{counts();photos()};
+// выбор
+const selUI=()=>{const n=sel.size;$('selbar').hidden=!n;$('seln').textContent=`Выбрано: ${n}`;$('selacts').innerHTML=T[tab].acts.map(a=>`<button class="b ${a[1]==='approve'?'ok':a[1]==='purge'||a[1]==='reject'?'badf':''}" data-bulk="${a[1]}">${a[2]}</button>`).join(' ');$('selall').textContent=n&&n===visible().length?'Снять все':'Выбрать все'};
+$('selall').onclick=()=>{const l=visible();if(sel.size===l.length)sel.clear();else l.forEach(it=>sel.add(it.id));draw()};
+$('selclr').onclick=()=>{sel.clear();draw()};
+// действие над фото: сразу убираем с экрана, запрос — в фоне
+const act=async(ids,op)=>{const set=new Set(ids),gone=items.filter(it=>set.has(it.id));items=items.filter(it=>!set.has(it.id));ids.forEach(i=>sel.delete(i));draw();
+  const n=$('n-'+tab);if(n&&!isNaN(+n.textContent))n.textContent=Math.max(0,+n.textContent-ids.length);
+  try{const j=ids.length===1&&op!=='purge'?await call({a:'mod'+op,id:ids[0]}).then(r=>r.ok?{ok:true,done:ids,failed:[]}:r):await call({a:'modbulk',op,ids});
+    if(!j.ok)throw j;if(j.failed&&j.failed.length){items=items.concat(gone.filter(it=>j.failed.includes(it.id)));draw();toast(`Не получилось: ${j.failed.length}`)}else toast(`${MSG[op]}${ids.length>1?': '+ids.length:''}`);counts()}
+  catch(e){items=items.concat(gone).sort((a,b)=>a.ts-b.ts);draw();e&&e.error?fail(e):toast('Нет связи — фото вернул на место')}};
+$('selacts').onclick=e=>{const b=e.target.closest('[data-bulk]');if(!b)return;const op=b.dataset.bulk;if((op==='purge'||op==='reject')&&!arm(b))return;act([...sel],op)};
+$('grid').onclick=e=>{const t=e.target.closest('.t:not(.sk)');if(!t)return;const id=t.dataset.id;
+  if(e.target.closest('[data-ck]')){sel.has(id)?sel.delete(id):sel.add(id);t.classList.toggle('on');t.querySelector('.ck').textContent=sel.has(id)?'✓':'';selUI();return}
+  const g=e.target.closest('[data-goto]');if(g){const o=$('grid').querySelector(`.t[data-id="${CSS.escape(g.dataset.goto)}"]`);if(o)o.scrollIntoView({behavior:'smooth',block:'center'});else toast('Похожее фото — в альбоме');return}
+  const b=e.target.closest('[data-op]');if(b){if(b.dataset.op==='purge'&&!arm(b,'Точно?'))return;act([id],b.dataset.op);return}
+  if(e.target.closest('[data-open]'))view(visible().findIndex(it=>it.id===id))};
+// похожие фото (отпечаток миниатюры)
+const dhash=src=>new Promise(r=>{const im=new Image();im.crossOrigin='anonymous';im.onload=()=>{try{const c=document.createElement('canvas');c.width=9;c.height=8;const x=c.getContext('2d');x.drawImage(im,0,0,9,8);const d=x.getImageData(0,0,9,8).data,h=[];
   for(let y=0;y<8;y++)for(let i=0;i<8;i++){const p=(y*9+i)*4,q=p+4;h.push(d[p]*.3+d[p+1]*.59+d[p+2]*.11>d[q]*.3+d[q+1]*.59+d[q+2]*.11?1:0)}r({h,ar:im.naturalWidth/Math.max(1,im.naturalHeight)})}catch(e){r(null)}};im.onerror=()=>r(null);im.src=src});
 const near=(a,b)=>{if(Math.abs(a.ar-b.ar)>.08)return false;let n=0;for(let i=0;i<64;i++)if(a.h[i]!==b.h[i]&&++n>6)return false;return true};
-const dupMark=(e,o)=>{const cd=$('grid').querySelector(`.cd[data-id="${e.id}"]`);if(!cd)return;cd.classList.add('dupcd');const inf=cd.querySelector('.info');if(!inf||inf.querySelector(`[data-goto="${o.id}"]`))return;
-  inf.insertAdjacentHTML('beforeend',`<br><button class="dup" data-goto="${esc(o.id)}">⚠ Похоже на фото: ${esc(o.name)}, билет ${esc(o.t)}${o.w==='album'?' (уже в альбоме)':''}</button>`)};
-const dupAdd=async(it,w,g)=>{const f=await dhash('data:image/jpeg;base64,'+it.thumb);if(!f||g!==gen)return;const e={id:it.id,name:it.name,t:it.t,w,h:f.h,ar:f.ar};
-  seen.forEach(o=>{if(o.id!==e.id&&near(e,o)){if(e.w===where)dupMark(e,o);if(o.w===where)dupMark(o,e)}});seen.push(e)};
-// фото из альбома — для сравнения с теми, что на проверке (грузятся тихо, в фоне)
-const dupRefs=async g=>{try{let from=0,tot=1;while(from<tot&&g===gen){const j=await call({a:'modlist',where:'album',from,size:24});if(!j.ok||g!==gen)return;tot=j.total;
-  for(const it of j.items)if(it.thumb)await dupAdd(it,'album',g);from+=24}}catch(e){}};
-// список грузится порциями по 8, до 4 порций одновременно — 50+ фото открываются за несколько секунд
-const PAGE=12;let gen=0;
-const put=(p,list)=>{const box=$('grid').querySelector(`.pg[data-p="${p}"]`);if(!box)return;list.forEach(it=>{if(it.thumb)thumbs[it.id]=it.thumb});items=items.concat(list);box.innerHTML=list.map((it,i)=>card(it,i)).join('');list.forEach(it=>{if(it.thumb)dupAdd(it,where,gen)})};
-const page=async(p,g,tries=0)=>{try{const j=await call({a:'modlist',where,from:p*PAGE,size:PAGE});if(g!==gen)return;if(!j.ok)throw j;put(p,j.items)}
- catch(e){if(g!==gen)return;if(e&&e.error==='password')return fail(e);if(tries<1)return page(p,g,tries+1);const box=$('grid').querySelector(`.pg[data-p="${p}"]`);
-  if(box)box.innerHTML=`<div class="empty" style="grid-column:1/-1">Часть фото не загрузилась. <button class="btn back" data-retry="${p}">Повторить</button></div>`}};
-const load=async()=>{const g=++gen;items=[];total=0;seen=[];if(where==='review')dupRefs(g);$("grid").innerHTML=skel(12);$("purgeall").hidden=true;$("hint").textContent="Загружаю…";
- let j;try{j=await call({a:'modlist',where,from:0,size:PAGE})}catch(e){if(g===gen)$('grid').innerHTML='<div class="empty">Нет связи с сервером. Нажмите «Обновить».</div>';return}
- if(g!==gen)return;if(!j.ok)return fail(j);
- total=j.total;$('hint').textContent=HINT[where](total);$('purgeall').hidden=!(where==='deleted'&&total);
- if(!total){$('grid').innerHTML=`<div class="empty">${EMPTY[where]}</div>`;return}
- const pages=Math.ceil(total/PAGE);let h='';for(let p=0;p<pages;p++)h+=`<div class="pg" data-p="${p}" style="display:contents">${p?skel(Math.min(PAGE,total-p*PAGE)):''}</div>`;
- $('grid').innerHTML=h;put(0,j.items);
- let next=1;const worker=async()=>{while(next<pages&&g===gen){const p=next++;await page(p,g)}};
- await Promise.all([worker(),worker(),worker(),worker()])};
-const fail=j=>{if(j.error==='password'||j.error==='busy'){pass='';try{sessionStorage.removeItem('ledger-mod')}catch(e){}show(false);$('lerr').textContent=j.error==='busy'?'Слишком много попыток. Подождите 5 минут.':'Неверный пароль'}else toast('Ошибка: '+j.error)};
-const show=on=>{$('login').hidden=on;$('app').hidden=!on||where==='votes'||where==='grinch';$('votes').hidden=!on||(where!=='votes'&&where!=='grinch');$('tabs').hidden=!on;$('out').hidden=!on;if(!on)$('upsw').hidden=true};
-$('login').onsubmit=async e=>{e.preventDefault();pass=$('pass').value.trim();if(!pass)return;$('lerr').textContent='Проверяю…';
- try{const j=await call({a:'modlogin'});if(j.ok){try{sessionStorage.setItem('ledger-mod',pass)}catch(e){}$('lerr').textContent='';show(true);load();counts();upload()}else fail(j)}catch(e){$('lerr').textContent='Нет связи с сервером'}};
-$('out').onclick=()=>{pass='';try{sessionStorage.removeItem('ledger-mod')}catch(e){}show(false)};
-$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;where=b.dataset.w;document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x===b));show(true);where==='votes'?votes():where==='grinch'?grinch():load()};
-$('reload').onclick=()=>{load();counts()};
-$('purgeall').onclick=async()=>{const b=$('purgeall');if(!b.dataset.armed){b.dataset.armed='1';b.textContent=`Удалить навсегда все ${total}? Нажмите ещё раз`;setTimeout(()=>{if(b.dataset.armed){delete b.dataset.armed;b.textContent='🗑 Очистить «Удалённые»'}},5000);return}
- delete b.dataset.armed;b.disabled=true;b.textContent='Удаляю…';try{const j=await call({a:'modpurgeall'});if(!j.ok)throw j;toast('Удалено навсегда: '+j.n)}catch(e){e&&e.error?fail(e):toast('Нет связи, попробуйте ещё раз')}b.disabled=false;b.textContent='🗑 Очистить «Удалённые»';load();counts()};
+const dupAdd=async(it,g)=>{if(!thumbs[it.id]&&!gh[it.id])return;const f=await dhash(thumbSrc(it));if(!f||g!==gen)return;const e={id:it.id,name:it.name,t:it.t,h:f.h,ar:f.ar,m:[]};
+  seen.forEach(o=>{if(near(e,o)){e.m.push(o);o.m.push(e)}});seen.push(e);if(e.m.length)redup()};
+const redup=()=>seen.forEach(e=>{if(!e.m.length)return;const t=$('grid').querySelector(`.t[data-id="${CSS.escape(e.id)}"]`);if(!t)return;t.classList.add('dup');const o=e.m[0];
+  t.querySelector('.dupl').innerHTML=`<button class="flag" data-goto="${esc(o.id)}" style="border:0;cursor:pointer">⚠ похоже на: ${esc(o.name)}, ${esc(o.t)}</button>`});
+// просмотр: листать и решать с клавиатуры
+let vi=-1,vreq=0;
+const vlist=()=>visible();
+const view=i=>{const l=vlist();if(!l.length){closeV();return}vi=(i+l.length)%l.length;const it=l[vi],my=++vreq;$('vw').hidden=false;document.body.style.overflow='hidden';
+  $('vwname').textContent=`${it.name} · билет ${it.t}`;$('vwpos').textContent=`${vi+1} из ${l.length}`;$('vwsig').value=it.name;
+  $('vwacts').innerHTML=T[tab].acts.map(a=>`<button class="b ${a[1]==='approve'?'ok':a[1]==='reject'||a[1]==='purge'?'badf':''}" data-vop="${a[1]}">${a[2]}</button>`).join(' ');
+  const img=$('vwimg');img.src=thumbSrc(it);
+  if(tab==='album'&&gh[it.id]){img.src=`photos/${it.id}.jpg?v=${gh[it.id]}`;return}
+  call({a:'modphoto',id:it.id}).then(j=>{if(j.ok&&my===vreq)img.src='data:image/jpeg;base64,'+j.data}).catch(()=>{})};
+const closeV=()=>{$('vw').hidden=true;document.body.style.overflow='';vreq++};
+const vop=op=>{const l=vlist(),it=l[vi];if(!it)return;act([it.id],op);setTimeout(()=>view(vi),0)};
+$('vwx').onclick=closeV;$('vwl').onclick=()=>view(vi-1);$('vwr').onclick=()=>view(vi+1);
+$('vwacts').onclick=e=>{const b=e.target.closest('[data-vop]');if(!b)return;if(b.dataset.vop==='purge'&&!arm(b,'Точно?'))return;vop(b.dataset.vop)};
+$('vwsave').onclick=async()=>{const it=vlist()[vi],v=$('vwsig').value.trim();if(!it||!v)return;try{const j=await call({a:'modname',id:it.id,name:v});if(j.ok){it.name=v;draw();view(vi);toast('Подпись сохранена')}else fail(j)}catch(e){toast('Нет связи')}};
+addEventListener('keydown',e=>{if($('vw').hidden||e.target.tagName==='INPUT')return;
+  if(e.key==='Escape')closeV();else if(e.key==='ArrowRight')view(vi+1);else if(e.key==='ArrowLeft')view(vi-1);
+  else if(/^[aAфФ]$/.test(e.key)&&tab==='review')vop('approve');else if((/^[dDвВ]$/.test(e.key)||e.key==='Delete')&&tab!=='deleted')vop('reject')});
 
-// карточка: просмотр, подпись, действия
-const zoomOpen=async id=>{const z=$('zimg');z.src=thumbs[id]?'data:image/jpeg;base64,'+thumbs[id]:'';z.classList.add('blur');$('zoom').classList.add('on');
- try{const j=await call({a:'modphoto',id});if(j.ok){const im=new Image();im.onload=()=>{z.src=im.src;z.classList.remove('blur')};im.src='data:image/jpeg;base64,'+j.data}}catch(e){}};
-$('grid').onclick=async e=>{const gt=e.target.closest('[data-goto]');if(gt){const o=$('grid').querySelector(`.cd[data-id="${gt.dataset.goto}"]`);if(o){o.scrollIntoView({behavior:'smooth',block:'center'});o.classList.remove('flash');void o.offsetWidth;o.classList.add('flash')}else toast('Это фото в альбоме — откройте вкладку «В альбоме»');return}
- const rt=e.target.closest('[data-retry]');if(rt){const p=+rt.dataset.retry,box=rt.closest('.pg');if(box)box.innerHTML=skel(Math.min(PAGE,total-p*PAGE));page(p,gen);return}
- const cd=e.target.closest('.cd:not(.sk)');if(!cd)return;const id=cd.dataset.id;
- if(e.target.closest('[data-zoom]'))return zoomOpen(id);
- if(e.target.closest('[data-pen]')){const w=cd.querySelector('[data-who]'),cur=w.querySelector('b').textContent;
-  w.outerHTML=`<form class="ed" data-ed><input value="${esc(cur)}" maxlength="40" aria-label="Подпись"><button>OK</button></form>`;const inp=cd.querySelector('.ed input');inp.focus();inp.select();return}
- const b=e.target.closest('[data-do]');if(!b)return;
- if(b.dataset.do==='modpurge'&&!b.dataset.armed){b.dataset.armed='1';const l=b.textContent;b.textContent='Точно? Ещё раз';setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=l}},4000);return}
- cd.querySelectorAll('button').forEach(x=>x.disabled=true);cd.classList.add('gone');
- const msg={modapprove:'✓ В альбоме',modback:'Вернули на проверку',modrestore:'Вернули на проверку',modreject:'Перенесено в «Удалённые»',modpurge:'Удалено навсегда'}[b.dataset.do];
- setTimeout(()=>{if(cd.classList.contains('gone'))cd.style.display='none'},300);
- try{const j=await call({a:b.dataset.do,id});if(!j.ok)throw j;toast(msg);cd.remove();items=items.filter(x=>x.id!==id);total--;$('hint').textContent=HINT[where](total);counts();
-  if(!total){$('grid').innerHTML=`<div class="empty">${EMPTY[where]}</div>`;$('purgeall').hidden=true}}
- catch(err){cd.style.display='';cd.classList.remove('gone');cd.querySelectorAll('button').forEach(x=>x.disabled=false);err&&err.error?fail(err):toast('Нет связи, попробуйте ещё раз')}};
-$('grid').addEventListener('submit',async e=>{const f=e.target.closest('[data-ed]');if(!f)return;e.preventDefault();const cd=f.closest('.cd'),id=cd.dataset.id,name=f.querySelector('input').value.trim();if(!name)return;
- f.outerHTML=`<div class="who" data-who><small>Отправил(а):</small> <b>${esc(name)}</b> <button class="pen" data-pen aria-label="Изменить подпись">${pen}</button></div>`;
- try{const j=await call({a:'modname',id,name});toast(j.ok?'Подпись сохранена':'Не сохранилось')}catch(err){toast('Нет связи')}});
-$('zx').onclick=()=>$('zoom').classList.remove('on');$('zoom').onclick=e=>{if(e.target.id==='zoom')$('zoom').classList.remove('on')};
-addEventListener('keydown',e=>{if(e.key==='Escape')$('zoom').classList.remove('on')});
+// ================= ГОЛОСА =================
+let R=null,vsub='photos',pend={},vq='',vsel=new Set();
+const vthumb=p=>gh[p.id]?`photos/t/${p.id}.jpg?v=${gh[p.id]}`:`https://drive.google.com/thumbnail?id=${encodeURIComponent(p.id)}&sz=w120`;
+const votes=async(keep)=>{const box=$('votes');if(!keep||!R)box.innerHTML='<div class="empty">Считаю голоса…</div>';
+  try{const [j,g2]=await Promise.all([call({a:'modvotes'}),fetch('photos/photos.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).catch(()=>null)]);
+    if(!j.ok)return fail(j);if(g2)(g2.items||[]).forEach(x=>gh[x.id]=x.v||1);R=j.report;vdraw()}catch(e){box.innerHTML='<div class="empty">Нет связи с сервером</div>'}};
+const vdraw=()=>{if(!R)return;const r=R,tries=r.tries||[],ppl=r.people||[],ban=r.ban||[];
+  const total=r.photos.reduce((s,p)=>s+p.hearts,0),man=r.photos.reduce((s,p)=>s+(p.manual||0),0),sus=ppl.filter(x=>x.fake||x.multi||x.fpdup).length;
+  const head=`<div class="bar"><h1>Голоса</h1><span class="sub grow">Итог — по голосам учеников, после сверки со списком.</span><button class="b" id="vrel">Обновить</button></div>
+  <div class="cards"><div class="kpi"><b>${r.voters}</b><span>человек голосовали</span></div><div class="kpi"><b>${total}</b><span>сердечек всего</span></div><div class="kpi"><b>${man}</b><span>из них добавлено вручную</span></div>
+   <div class="kpi${tries.length?' al':''}"><b>${tries.length}</b><span>попыток накрутки</span></div><div class="kpi${sus?' al':''}"><b>${sus}</b><span>подозрительных голосующих</span></div></div>
+  <div class="subnav">${[['photos','Фото и голоса'],['people',`Люди (${ppl.length})`],['tries',`🚩 Накрутка (${tries.length})`],['ban',`Запреты (${ban.length})`]].map(s=>`<button data-vsub="${s[0]}" aria-pressed="${vsub===s[0]}">${s[1]}</button>`).join('')}</div>`;
+  let body='';
+  if(vsub==='photos'){const q=vq.toLowerCase();const l=r.photos.filter(p=>!q||(p.name+' '+p.t).toLowerCase().includes(q));
+    const nch=Object.keys(pend).filter(k=>pend[k]).length,sum=Object.values(pend).reduce((s,v)=>s+v,0);
+    body=`<div class="bar"><input class="inp" id="vq" placeholder="Поиск: автор или билет" value="${esc(vq)}" style="width:220px"><span class="grow"></span>
+      <span class="sub">Выбранным фото:</span><span class="step"><button data-bstep="-1">−</button><input id="bn" type="number" value="1" min="1" max="200"><button data-bstep="1">+</button></span>
+      <button class="b ok" id="badd" ${vsel.size?'':'disabled'}>+ добавить каждому (${vsel.size})</button><button class="b" id="bsub" ${vsel.size?'':'disabled'}>− убрать ручные</button></div>
+     <table class="tbl"><thead><tr><th style="width:34px"><input type="checkbox" id="vall" ${vsel.size&&vsel.size===l.length?'checked':''} aria-label="Выбрать все"></th><th>Фото</th><th>Автор</th><th>♥</th><th class="hm">вручную</th><th>Изменить</th><th class="hm">Кто голосовал</th></tr></thead><tbody>
+     ${l.map(p=>{const d=pend[p.id]||0;return `<tr class="${d?'ch':''}" data-pid="${esc(p.id)}"><td><input type="checkbox" data-vck="1" ${vsel.has(p.id)?'checked':''} aria-label="Выбрать"></td>
+      <td><img class="th" src="${vthumb(p)}" alt="" loading="lazy"></td><td><b>${esc(p.name)}</b><br><span class="sub">билет ${esc(p.t)}</span></td>
+      <td class="num">${p.hearts}${d?` <span style="color:var(--sel)">→ ${Math.max(p.hearts-(p.manual||0),p.hearts+d)}</span>`:''}</td><td class="hm man">${p.manual||''}</td>
+      <td><span class="step"><button data-step="-1">−</button><input data-d="1" type="number" value="${d}"><button data-step="1">+</button></span></td>
+      <td class="hm"><div class="chips">${p.voters.slice(0,40).map(x=>`<span class="chip${x.manual?' m':''}">${x.manual?'вручную':esc(x.name)}<button data-vx="1" data-dev="${esc(x.dev)}" data-name="${esc(x.name)}" title="Убрать голос">×</button></span>`).join('')}${p.voters.length>40?` +${p.voters.length-40}`:''}</div></td></tr>`}).join('')}
+     </tbody></table>${l.length?'':'<div class="empty">Нет фото</div>'}
+     <div class="save" id="vsave" ${nch?'':'hidden'}><b class="grow">Изменений: ${nch} фото, ${sum>0?'+':''}${sum} голосов</b><button class="b" id="vcancel" style="background:none;color:#fff;border-color:#555">Отменить</button><button class="b ok" id="vapply">Сохранить</button></div>`}
+  else if(vsub==='people')body=ppl.length?ppl.map(x=>`<div class="pp${x.fake||x.multi||x.fpdup?' sus':''}"><div><b>${esc(x.name)}</b> · ♥ ${x.n} ${x.fake?'<span class="tag">⚠ странное имя</span>':''} ${x.multi?'<span class="tag">⚠ с телефона и другие имена</span>':''} ${x.fpdup?'<span class="tag">⚠ то же устройство, что у другого имени</span>':''}<div class="pf">${x.photos.map(esc).join(', ')}</div></div>
+     <div><button class="b" data-pdel="0" data-dev="${esc(x.dev)}" data-name="${esc(x.name)}">Убрать голоса</button> <button class="b bad" data-pdel="1" data-dev="${esc(x.dev)}" data-name="${esc(x.name)}">Убрать и запретить</button></div></div>`).join(''):'<div class="empty">Пока никто не голосовал</div>';
+  else if(vsub==='tries')body=(tries.length?`<p class="sub" style="margin:0 0 10px">Эти голоса видят только сами голосующие. В итог они не идут, пока вы их не засчитаете.</p>`+tries.map(x=>`<div class="pp sus"><div><b>${esc(x.name)}</b> · ♥ ${x.n} <span class="tag">⚠ ${esc(x.why)}</span><div class="pf">${x.photos.map(esc).join(', ')}</div></div>
+     <div><button class="b ok" data-sh="1" data-dev="${esc(x.dev)}" data-name="${esc(x.name)}">Засчитать</button> <button class="b bad" data-sh="0" data-dev="${esc(x.dev)}" data-name="${esc(x.name)}">Удалить</button></div></div>`).join(''):'<div class="empty">Попыток накрутки нет</div>');
+  else body=ban.length?ban.map(b=>`<div class="pp"><div><b>${b.startsWith('d:')?'Телефон '+esc(b.slice(2,10))+'…':esc(b.slice(2))}</b> <span class="pf">${b.startsWith('d:')?'устройство':'имя'}</span></div><button class="b" data-unban="${esc(b)}">Разрешить снова</button></div>`).join(''):'<div class="empty">Запретов нет</div>';
+  $('votes').innerHTML=head+body;
+  const vqI=$('vq');if(vqI){vqI.oninput=()=>{vq=vqI.value;const pos=vqI.selectionStart;vdraw();const n=$('vq');n.focus();n.setSelectionRange(pos,pos)}}};
+$('votes').addEventListener('input',e=>{const i=e.target.closest('[data-d]');if(!i)return;const id=i.closest('tr').dataset.pid;pend[id]=parseInt(i.value,10)||0;const save=$('vsave'),nch=Object.keys(pend).filter(k=>pend[k]).length,sum=Object.values(pend).reduce((s,v)=>s+v,0);
+  i.closest('tr').classList.toggle('ch',!!pend[id]);if(save){save.hidden=!nch;save.querySelector('b').textContent=`Изменений: ${nch} фото, ${sum>0?'+':''}${sum} голосов`}});
+$('votes').addEventListener('change',e=>{if(e.target.id==='vall'){const q=vq.toLowerCase();R.photos.filter(p=>!q||(p.name+' '+p.t).toLowerCase().includes(q)).forEach(p=>e.target.checked?vsel.add(p.id):vsel.delete(p.id));vdraw()}
+  else if(e.target.dataset.vck){const id=e.target.closest('tr').dataset.pid;e.target.checked?vsel.add(id):vsel.delete(id);vdraw()}});
+const applyRes=res=>{Object.keys(res||{}).forEach(id=>{const p=R.photos.find(x=>x.id===id);if(p){const add=res[id].manual-(p.manual||0);p.hearts=res[id].hearts;p.manual=res[id].manual;
+  if(add>0)for(let i=0;i<add;i++)p.voters.push({dev:'man',name:'Добавлено вручную',manual:true});else if(add<0){let k=-add;p.voters=p.voters.filter(v=>!(v.manual&&k-->0))}}})};
+$('votes').addEventListener('click',async e=>{const t=e.target;
+  const s=t.closest('[data-vsub]');if(s){vsub=s.dataset.vsub;vdraw();return}
+  if(t.id==='vrel'){votes(true);return}
+  const st=t.closest('[data-step]');if(st){const i=st.parentNode.querySelector('input');i.value=(parseInt(i.value,10)||0)+Number(st.dataset.step);i.dispatchEvent(new Event('input',{bubbles:true}));return}
+  const bs=t.closest('[data-bstep]');if(bs){const i=$('bn');i.value=Math.max(1,(parseInt(i.value,10)||1)+Number(bs.dataset.bstep));return}
+  if(t.id==='vcancel'){pend={};vdraw();return}
+  if(t.id==='vapply'||t.id==='badd'||t.id==='bsub'){let changes;
+    if(t.id==='vapply')changes=Object.keys(pend).filter(k=>pend[k]).map(id=>({id,n:pend[id]}));
+    else{const n=Math.max(1,Math.min(200,parseInt($('bn').value,10)||1))*(t.id==='badd'?1:-1);changes=[...vsel].map(id=>({id,n}))}
+    if(!changes.length)return;t.disabled=true;
+    try{const j=await call({a:'modvotebulk',changes});if(!j.ok)throw j;applyRes(j.items);if(t.id==='vapply')pend={};const sum=changes.reduce((s,c)=>s+c.n,0);toast(`Готово: ${changes.length} фото, ${sum>0?'+':''}${sum} голосов`);vdraw()}
+    catch(err){t.disabled=false;err&&err.error?fail(err):toast('Нет связи — ничего не изменилось')}return}
+  const vx=t.closest('[data-vx]');if(vx){if(!arm(vx,'✓?'))return;const id=vx.closest('tr').dataset.pid;try{const j=await call({a:'modvotedel',id,dev:vx.dataset.dev,name:vx.dataset.name});if(!j.ok)throw j;
+    const p=R.photos.find(x=>x.id===id);const k=p.voters.findIndex(v=>v.dev===vx.dataset.dev&&v.name===vx.dataset.name);if(k>=0){if(p.voters[k].manual)p.manual--;p.voters.splice(k,1);p.hearts--}toast('Голос убран');vdraw()}catch(err){err&&err.error?fail(err):toast('Нет связи')}return}
+  const pd=t.closest('[data-pdel]');if(pd){if(!arm(pd))return;pd.disabled=true;try{const j=await call({a:'modvotedel',dev:pd.dataset.dev,name:pd.dataset.name,ban:pd.dataset.pdel==='1'});if(!j.ok)throw j;toast((pd.dataset.pdel==='1'?'Запрещено, убрано голосов: ':'Убрано голосов: ')+j.n);votes(true)}catch(err){pd.disabled=false;err&&err.error?fail(err):toast('Нет связи')}return}
+  const sh=t.closest('[data-sh]');if(sh){if(!arm(sh))return;sh.disabled=true;try{const j=await call({a:'modshadow',dev:sh.dataset.dev,name:sh.dataset.name,ok:sh.dataset.sh==='1'});if(!j.ok)throw j;toast((sh.dataset.sh==='1'?'Засчитано: ':'Удалено: ')+j.n);votes(true)}catch(err){sh.disabled=false;err&&err.error?fail(err):toast('Нет связи')}return}
+  const ub=t.closest('[data-unban]');if(ub){try{const j=await call({a:'modunban',v:ub.dataset.unban});if(!j.ok)throw j;toast('Снова может голосовать');votes(true)}catch(err){err&&err.error?fail(err):toast('Нет связи')}}});
 
-// вкладка «Голоса»
-// Grinch Mission: кто первым ввёл фразу и сколько попыток потратил
-const KIND={right:'✅ верно',wrong:'❌ мимо',missing:'❌ не все слова',order:'🔀 слова верные, порядок нет',shuffle:'🔀 просто переставляет',locked:'⏳ пауза',принято:'✅',отклонено:'❌',повтор:'↩︎ повтор'};
-const tm=ts=>new Date(ts).toLocaleString('ru-RU',{timeZone:'Europe/Moscow',day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',second:'2-digit'});
-const grinch=async()=>{const v=$('votes');v.innerHTML='<div class="empty">Загружаю…</div>';
- try{const j=await call({a:'modgrinch'});if(!j.ok)return fail(j);
-  v.innerHTML=`<div class="bar"><p>Grinch Mission: разгадали <b>${j.solved.length}</b>. Время — московское. Тестовые проходы сами уберутся из рейтинга 24.12 в 17:00.</p><button class="btn back" id="grel">Обновить</button></div>`
-   +(j.solved.length?j.solved.map((x,i)=>`<div class="vr"><div class="pl${i<3?' m':''}">${i+1}</div><div><b>${esc(x.name)}</b><br><span style="color:var(--soft)">${tm(x.ts)} · попыток: ${x.tries}</span></div></div>`).join(''):'<div class="empty">Пока никто не разгадал</div>')
-   +`<p style="margin:16px 0 6px"><a class="btn back" href="${esc(j.sheet||'#')}" target="_blank" rel="noopener" style="text-decoration:none">Вся история в Google Таблице</a></p>`
-   +(j.log.length?`<details style="margin-top:8px"><summary>Последние действия (${j.log.length})</summary>${j.log.map(x=>`<div style="padding:6px 0;border-bottom:1px solid var(--line);font-size:14px">${tm(x.ts)} · <b>${esc(x.name)}</b> · ${esc(x.ev)} ${KIND[x.res]||esc(x.res||'')}${x.tries?' · №'+x.tries:''}${x.mode==='ТЕСТ'?' · <i>тест</i>':''}<br><span style="color:var(--soft)">${esc(x.words||'')}</span></div>`).join('')}</details>`:'')
-   +`<p style="margin-top:16px"><button class="btn no" id="greset">Сбросить результаты (история сохранится)</button></p>`;
-  $('grel').onclick=grinch;
-  let armed=0;$('greset').onclick=async()=>{if(Date.now()-armed>4000){armed=Date.now();$('greset').textContent='Нажмите ещё раз — рейтинг обнулится';return}const r=await call({a:'modgrinchreset'});r.ok?(toast('Результаты сброшены, история осталась'),grinch()):fail(r)}
- }catch(e){v.innerHTML='<div class="empty">Нет связи с сервером</div>'}};
-const votes=async()=>{const v=$('votes');v.innerHTML='<div class="empty">Считаю голоса…</div>';
- try{const j=await call({a:'modvotes'});if(!j.ok)return fail(j);const r=j.report;
-  const warn=(r.multi.length?`<div class="warn"><h3>⚠ С одного телефона голосовали под разными именами</h3><ul>${r.multi.map(m=>`<li>${m.names.map(esc).join(', ')}</li>`).join('')}</ul></div>`:'')
-   +(r.shared.length?`<div class="warn" style="border-color:#bbb;background:#fff"><h3>Одно имя — с нескольких телефонов</h3><ul>${r.shared.map(s=>`<li>${esc(s.name)}: ${s.devices} устр.</li>`).join('')}</ul><p style="margin:6px 0 0;color:var(--soft)">Может быть нормой (телефон и планшет), а может — однофамильцы.</p></div>`:'');
-  const multiNames=new Set(r.multi.flatMap(m=>m.names.map(n=>n.toLowerCase())));
-  const ppl=(r.people||[]).map(x=>`<div class="pp${x.fake||x.multi?' sus':''}"><div><b>${esc(x.name)}</b> · ♥ ${x.n}${x.fake?' <span class="tag">⚠ странное имя</span>':''}${x.multi?' <span class="tag">⚠ с этого телефона и другие имена</span>':''}${x.fpdup?' <span class="tag">⚠ то же устройство, что у другого имени</span>':''}<div class="pf">${x.photos.map(esc).join(', ')}</div></div>
-    <div class="pb"><button class="btn back" data-vdel="1" data-dev="${esc(x.dev)}" data-name="${esc(x.name)}">Убрать голоса</button><button class="btn no" data-vdel="1" data-ban="1" data-dev="${esc(x.dev)}" data-name="${esc(x.name)}">Убрать и запретить</button></div></div>`).join('');
-  const bans=(r.ban||[]).map(b=>`<span class="bn">${b.startsWith('d:')?'телефон '+esc(b.slice(2,8))+'…':esc(b.slice(2))} <button data-unban="${esc(b)}" title="Разрешить снова">×</button></span>`).join(' ');
-  const tries=(r.tries||[]).map(x=>`<div class="pp sus"><div><b>${esc(x.name)}</b> · ♥ ${x.n} <span class="tag">⚠ ${esc(x.why)}</span><div class="pf">${x.photos.map(esc).join(', ')}</div></div>
-    <div class="pb"><button class="btn yes" data-sh="1" data-dev="${esc(x.dev)}" data-name="${esc(x.name)}">Засчитать</button><button class="btn no" data-sh="0" data-dev="${esc(x.dev)}" data-name="${esc(x.name)}">Удалить</button></div></div>`).join('');
-  const triesBox=tries?`<details class="ppl tries" open><summary>🚩 Попытки накрутки — ${r.tries.length} (эти голоса видят только сами голосующие, в итог они не идут)</summary>${tries}</details>`:'';
-  const peopleBox=triesBox+(r.people&&r.people.length?`<details class="ppl" open><summary>Кто голосовал — ${r.people.length} чел. (подозрительные сверху)</summary>${ppl}</details>`:'')+(bans?`<div class="warn" style="background:#fff;border-color:#bbb"><h3>Запрещено голосовать</h3>${bans}</div>`:'');
-  v.innerHTML=`<div class="bar"><p>Голосовали <b>${r.voters}</b> чел. Итог — только по голосам учеников, после сверки со списком.</p><button class="btn back" id="vrel">Обновить</button></div>`+peopleBox+(TESTOK?`<div class="warn" style="background:#fff;border-color:#bbb"><h3>Тест (только до 24 декабря)</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn yes" id="vtest">Расставить случайные голоса</button><button class="btn no" id="vclear">Стереть все голоса</button></div></div>`:'')+warn+
-   (r.photos.length?r.photos.map((p,i)=>`<div class="vr" style="animation-delay:${Math.min(i,10)*40}ms"><div class="pl${i<3?' m':''}">${i+1}</div><div class="tb"><img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(p.id)}&sz=w200" alt="" loading="lazy"></div><div><b>${esc(p.name)}</b> · билет ${esc(p.t)} · <span class="h">♥ ${p.hearts}</span>${p.manual?` <span class="mvn">в т.ч. вручную: ${p.manual}</span>`:''}
-    <div class="va"><input type="number" class="vn" min="1" max="200" value="1" aria-label="Сколько голосов"><button class="btn yes" data-vadd="1" data-id="${esc(p.id)}">+ добавить</button><button class="btn back" data-vadd="-1" data-id="${esc(p.id)}"${p.manual?'':' disabled'}>− убрать ручные</button></div>
-    ${p.voters.length?`<details><summary>Кто голосовал</summary>${p.voters.map(x=>`<span class="vc ${x.manual?'man':multiNames.has(x.name.toLowerCase())?'mark':''}">${esc(x.name)}<button data-vdel="1" data-id="${esc(p.id)}" data-dev="${esc(x.dev)}" data-name="${esc(x.name)}" title="Убрать этот голос">×</button></span>`).join(' ')}</details>`:''}</div></div>`).join(''):'<div class="empty">В альбоме пока нет фото</div>');
-  $('vrel').onclick=votes;
-  // убрать голос / все голоса человека / запретить — второе нажатие подтверждает
-  v.onclick=async e=>{const sb=e.target.closest('[data-sh]');if(sb){if(!sb.dataset.armed){sb.dataset.armed='1';sb.dataset.l=sb.textContent;sb.textContent='Точно? Ещё раз';setTimeout(()=>{if(sb.isConnected&&sb.dataset.armed){delete sb.dataset.armed;sb.textContent=sb.dataset.l}},4000);return}
-    sb.disabled=true;const j=await call({a:'modshadow',dev:sb.dataset.dev,name:sb.dataset.name,ok:sb.dataset.sh==='1'});j.ok?(toast((sb.dataset.sh==='1'?'Засчитано голосов: ':'Удалено голосов: ')+j.n),votes()):(sb.disabled=false,fail(j));return}
-   const a=e.target.closest('[data-vadd]');if(a){const n=Math.max(1,Math.min(200,parseInt(a.parentNode.querySelector('.vn').value,10)||1))*Number(a.dataset.vadd);
-    a.disabled=true;try{const j=await call({a:'modvoteadd',id:a.dataset.id,n});if(j.ok){toast(n>0?`Добавлено голосов: ${n}. Теперь ♥ ${j.hearts}`:`Убрано ручных голосов. Теперь ♥ ${j.hearts}`);votes()}else{a.disabled=false;fail(j)}}catch(err){a.disabled=false;toast('Нет связи')}return}
-   const u=e.target.closest('[data-unban]');if(u){const j=await call({a:'modunban',v:u.dataset.unban});j.ok?(toast('Снова может голосовать'),votes()):fail(j);return}
-   const b=e.target.closest('[data-vdel]');if(!b)return;
-   if(!b.dataset.armed){b.dataset.armed='1';b.dataset.l=b.textContent;b.textContent=b.dataset.id?'✓?':'Точно? Ещё раз';setTimeout(()=>{if(b.isConnected&&b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.l}},4000);return}
-   b.disabled=true;const j=await call({a:'modvotedel',id:b.dataset.id||'',dev:b.dataset.dev,name:b.dataset.name,ban:!!b.dataset.ban});
-   if(j.ok){toast((b.dataset.ban?'Запрещено, убрано голосов: ':'Убрано голосов: ')+j.n);votes()}else{b.disabled=false;fail(j)}};
-  if(TESTOK){$('vtest').onclick=async()=>{$('vtest').disabled=true;toast('Расставляю голоса…');const j=await call({a:'modtest'});j.ok?(toast('Готово: случайные голоса расставлены'),votes()):fail(j)};
-   let armed=0;$('vclear').onclick=async()=>{if(Date.now()-armed>4000){armed=Date.now();$('vclear').textContent='Нажмите ещё раз — сотрёт ВСЕ голоса';return}
-    $('vclear').disabled=true;const j=await call({a:'modclear'});j.ok?(toast('Все голоса стёрты'),votes()):fail(j)}}}catch(e){v.innerHTML='<div class="empty">Нет связи с сервером</div>'}};
+// ================= ГРИНЧ =================
+let G=null,gf={q:'',mode:'live',ev:'all'};
+const EVK=e=>/неверное/.test(e)?'bad':/верное/.test(e)?'ok':/повторно/.test(e)?'dup':/фраза/.test(e)?'phrase':/имя/.test(e)?'name':/все слова/.test(e)?'all':/сброс/.test(e)?'reset':'other';
+const RES={right:'✓ сейф открыт',wrong:'неверно',order:'слова верные, порядок нет',shuffle:'перебирает порядок',missing:'не все слова',lock:'пауза'};
+const EVN={all:'Все события',name:'Ввёл имя',ok:'Верные слова',bad:'Неверные слова',dup:'Повторы',phrase:'Попытки фразы',reset:'Сбросы'};
+const grinch=async keep=>{const box=$('grinch');if(!keep||!G)box.innerHTML='<div class="empty">Загружаю историю…</div>';try{const j=await call({a:'modgrinch'});if(!j.ok)return fail(j);G=j;gdraw()}catch(e){box.innerHTML='<div class="empty">Нет связи с сервером</div>'}};
+const gdraw=()=>{const j=G,log=j.log||[],q=gf.q.toLowerCase();
+  const l=log.filter(r=>(gf.mode==='all'||(gf.mode==='live'?r.mode==='ПРАЗДНИК':r.mode==='ТЕСТ'))&&(gf.ev==='all'||EVK(r.ev)===gf.ev||(gf.ev==='all'))&&(!q||String(r.name).toLowerCase().includes(q)));
+  const live=log.filter(r=>r.mode==='ПРАЗДНИК'),players=new Set(live.map(r=>String(r.name).toLowerCase())).size,phr=live.filter(r=>EVK(r.ev)==='phrase');
+  const person=q&&l.length?(()=>{const p=l.slice().reverse();const w=j.solved.findIndex(s=>String(s.name).toLowerCase().includes(q));return `<div class="box" style="margin-bottom:10px"><b>${esc(p[0].name)}</b> · первое действие ${whenS(p[0].ts)} · последнее ${whenS(p[p.length-1].ts)} · действий: ${p.length} · попыток фразы: ${p.filter(r=>EVK(r.ev)==='phrase').length}${w>=0?` · <b style="color:var(--g)">открыл сейф #${w+1}</b>`:''}</div>`})():'';
+  $('grinch').innerHTML=`<div class="bar"><h1>Гринч</h1><span class="sub grow">Кто и когда что делал. История хранится в Google Таблице.</span><a class="b" href="${esc(j.sheet)}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;text-decoration:none">Google Таблица ↗</a><button class="b" id="grel">Обновить</button><button class="b bad" id="greset">Сбросить результаты</button></div>
+  <div class="cards"><div class="kpi"><b>${j.solved.length}</b><span>открыли сейф</span></div><div class="kpi"><b>${players}</b><span>играли на празднике</span></div><div class="kpi"><b>${phr.length}</b><span>попыток фразы</span></div><div class="kpi"><b>${log.length}</b><span>событий всего (с тестами)</span></div></div>
+  <div class="gw"><div class="box"><h2>Открыли сейф</h2>${j.solved.length?j.solved.map((s,i)=>`<div class="pod" data-who="${esc(s.name)}"><span class="pl ${i<3?'p'+(i+1):''}">${i+1}</span><div><b>${esc(s.name)}</b><br><span class="sub">${whenS(s.ts)} · ошибок до этого: ${(s.tries||1)-1}</span></div></div>`).join(''):'<p class="sub">Пока никто</p>'}</div>
+   <div><div class="bar"><input class="inp" id="gq" placeholder="Поиск по имени" value="${esc(gf.q)}" style="width:200px"><span class="seg" style="border-color:var(--line)">${[['live','Праздник'],['test','Тест'],['all','Всё']].map(m=>`<button data-gm="${m[0]}" aria-pressed="${gf.mode===m[0]}" style="color:var(--ink)">${m[1]}</button>`).join('')}</span>
+     <select class="inp" id="gev">${Object.keys(EVN).map(k=>`<option value="${k}"${gf.ev===k?' selected':''}>${EVN[k]}</option>`).join('')}</select><span class="sub">${l.length} строк</span>${gf.q?'<button class="b" id="gclr">✕ все люди</button>':''}</div>${person}
+    <table class="tbl"><thead><tr><th>Когда</th><th class="hm">Режим</th><th>Кто</th><th>Что</th><th>Слова</th><th class="hm">Результат</th></tr></thead><tbody>
+    ${l.slice(0,800).map(r=>{const k=EVK(r.ev);return `<tr><td style="white-space:nowrap">${whenS(r.ts)}</td><td class="hm"><span class="md ${r.mode==='ТЕСТ'?'t':'l'}">${esc(r.mode)}</span></td><td><button class="lnk" data-who="${esc(r.name)}">${esc(r.name)}</button></td>
+      <td class="ev ${k==='ok'?'ok':k==='bad'?'bad':k==='dup'?'dup':''}">${esc(r.ev)}${r.tries?` <span class="sub">#${esc(r.tries)}</span>`:''}</td><td>${esc(r.words)}</td><td class="hm ev ${r.res==='right'?'win':r.res==='отклонено'||r.res==='wrong'?'bad':''}">${esc(RES[r.res]||r.res)}</td></tr>`}).join('')}</tbody></table>${l.length?'':'<div class="empty">Ничего не найдено</div>'}${l.length>800?'<p class="sub">Показаны последние 800 — остальное в Google Таблице.</p>':''}</div></div>`;
+  const gq=$('gq');gq.oninput=()=>{gf.q=gq.value;const pos=gq.selectionStart;gdraw();const n=$('gq');n.focus();n.setSelectionRange(pos,pos)}};
+$('grinch').addEventListener('change',e=>{if(e.target.id==='gev'){gf.ev=e.target.value;gdraw()}});
+$('grinch').addEventListener('click',async e=>{const t=e.target;const m=t.closest('[data-gm]');if(m){gf.mode=m.dataset.gm;gdraw();return}
+  const w=t.closest('[data-who]');if(w){gf.q=w.dataset.who;gdraw();return}
+  if(t.id==='gclr'){gf.q='';gdraw();return}if(t.id==='grel'){grinch(true);return}
+  if(t.id==='greset'){if(!arm(t,'Сбросить? История останется'))return;t.disabled=true;try{const j=await call({a:'modgrinchreset'});if(!j.ok)throw j;toast('Результаты сброшены, история сохранена');grinch(true)}catch(err){t.disabled=false;err&&err.error?fail(err):toast('Нет связи')}}});
 
-if(pass){show(true);load();counts();upload()}else show(false);
-}
+if(pass){show(true);start()}else show(false);
 </script>
 </body>
 </html>
