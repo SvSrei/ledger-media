@@ -78,7 +78,7 @@
     if (!document.getElementById('la-css')) { const st = document.createElement('style'); st.id = 'la-css'; st.textContent = STYLE; document.head.append(st); }
     const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
     const voting = () => !!o.voteEnd && Date.now() < o.voteEnd.getTime();
-    let items = [], sort = 'top', rnd = {}, picked = new Set(), budget = { left: null, max: null }, q = '';
+    let items = [], sort = 'mix', rankOn = false, rnd = {}, picked = new Set(), budget = { left: null, max: null }, q = '';
     let view = ls('ledger-view2') || 'grid';   // при первом просмотре — сеткой
     root.classList.add('la');
     root.innerHTML = `${o.vote ? '<div class="la-vote" data-vote></div>' : ''}
@@ -102,7 +102,15 @@
     const src = (a, w) => a.demo ? a.demoSrc : gh[a.id] ? `${o.fast}${w <= 600 ? 't/' : ''}${a.id}.jpg?v=${gh[a.id]}` : `https://drive.google.com/thumbnail?id=${encodeURIComponent(a.id)}&sz=w${w}`;
     const rank = (a, b) => (b.hearts - a.hearts) || (a.ts - b.ts);
     const shown = () => { let l = picked.size ? items.filter(a => picked.has(a.name)) : items.slice(); l.forEach(a => { if (rnd[a.id] === undefined) rnd[a.id] = Math.random(); });
-      if (sort === 'mix') return l.sort((a, b) => rnd[a.id] - rnd[b.id]);
+      if (sort === 'mix') {
+        // вперемешку, но самые любимые фото (верхние ~20% по сердечкам) — не в начале, а с 40% списка и ниже, чтобы смотрели всё
+        const k = Math.ceil(l.length * 0.2);
+        const hot = new Set(l.filter(a => a.hearts > 0).sort((a, b) => (b.hearts - a.hearts) || (rnd[a.id] - rnd[b.id])).slice(0, k).map(a => a.id));
+        const out = l.filter(a => !hot.has(a.id)).sort((a, b) => rnd[a.id] - rnd[b.id]);
+        const n = l.length, from = Math.ceil(n * 0.4);
+        l.filter(a => hot.has(a.id)).map(a => ({ a, at: from + Math.floor(((rnd[a.id] * 7919) % 1) * (n - from)) }))
+          .sort((x, y) => x.at - y.at).forEach(x => out.splice(Math.min(x.at, out.length), 0, x.a));
+        return out; }
       // «Лучшие»: больше сердечек — выше; при равном числе (и у всех без голосов) — вперемешку, у каждого свой порядок
       return sort === 'top' ? l.sort((a, b) => (b.hearts - a.hearts) || (rnd[a.id] - rnd[b.id])) : l.sort((a, b) => a.ts - b.ts); };
     const top3 = () => items.filter(a => a.hearts > 0).sort(rank).slice(0, 3).map(a => a.id);
@@ -113,6 +121,7 @@
     let popId = null;
     const render = () => {
       root.querySelectorAll('[data-sort]').forEach(b => b.setAttribute('aria-pressed', b.dataset.sort === sort));
+      const seg = root.querySelector('[data-sort]'); if (seg) seg.parentNode.style.display = rankOn ? '' : 'none';   // кнопки порядка — только когда рейтинг включён
       root.querySelectorAll('[data-view]').forEach(b => b.setAttribute('aria-pressed', b.dataset.view === view));
       $('[data-count]').textContent = picked.size ? picked.size : 'все';
       $('[data-sel]').innerHTML = [...picked].map(n => `<button data-un="${esc(n)}" aria-label="Убрать ${esc(n)}">${esc(n)} ×</button>`).join('');
@@ -220,7 +229,8 @@
         if (g.items && g.items.length && (!items.length || items.length < g.items.length)) { items = g.items.map(x => ({ id: x.id, name: x.name, t: x.t, ts: x.ts, hearts: 0, mine: false })); render(); } } catch (e) {}
       try { const j = await (await fetch(o.api + '?a=album&dev=' + encodeURIComponent(o.dev || '') + '&name=' + encodeURIComponent(o.name ? o.name() : ''))).json();
         if (j.ok) { try { localStorage.setItem('ledger-album-v1', JSON.stringify(j.items.map(a => [a.id, a.name, a.t, a.ts, a.hearts]))); } catch (e) {}
-          items = j.items; budget = { left: j.left, max: j.max }; render(); o.onLoad && o.onLoad(items); } } catch (e) {}
+          const was = rankOn; rankOn = !!j.rank; if (!rankOn) sort = 'mix'; else if (!was) sort = 'top';
+          items = j.items; budget = { left: j.left, max: j.max }; render(); o.onLoad && o.onLoad(items, rankOn); } } catch (e) {}
     };
     load();
     return { reload: load, render, items: () => items, top: () => items.slice().sort(rank) };

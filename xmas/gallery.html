@@ -92,7 +92,7 @@ section{padding:56px 0}
   <ul class="did" id="did"></ul>
   <div class="money" id="money" hidden></div>
   <div class="state" id="state"></div>
-  <a class="go" href="#win" id="gowin">★ Фото-конкурс и лучшие фото</a>
+  <a class="go" href="#win" id="gowin" style="display:none">★ Фото-конкурс и лучшие фото</a>
   <h3>Поделиться альбомом</h3>
   <div class="sh" id="sh"></div>
   <div class="ct">LEDGER school · <a href="https://ledger-school.com">ledger-school.com</a><br>Telegram <a href="https://t.me/LEDGERschool">@LEDGERschool</a> · <a href="tel:+79183990738">+7 918 399-07-38</a></div>
@@ -128,7 +128,7 @@ section{padding:56px 0}
 .top3 img{width:100%;height:100%;object-fit:cover}
 .top3 span{position:absolute;left:8px;bottom:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:10px;padding:4px 8px;font-size:13px;font-weight:700}
 </style>
-<section class="win" id="win" style="background:#f4efe4">
+<section class="win" id="win" style="background:#f4efe4;display:none">
   <div class="w" id="winbox"></div>
 </section>
 
@@ -175,7 +175,7 @@ const now=Date.now();
 $('state').innerHTML=now<UPLOAD_END.getTime()?'Фото можно добавить <b>до 25 декабря</b> по QR с билета, голосование — до 27 декабря':now<VOTE_END.getTime()?'Голосуйте за лучшее фото — <b>до 27 декабря</b>':'Голосование завершено. Спасибо!';
 $('did').innerHTML=EVENT.did.map(t=>`<li>${esc(t)}</li>`).join('');
 if(EVENT.charity){$('money').hidden=false;$('money').innerHTML=`Деньги переданы: <b>${esc(EVENT.charity)}</b>`}
-const winner=items=>{const box=$('winbox');
+const winner=(items,on)=>{$('win').style.display=on?'':'none';$('gowin').style.display=on?'':'none';if(!on)return;const box=$('winbox');
   if(EVENT.winner){const w=EVENT.winner;box.innerHTML=`<h2>Лучшее фото вечера</h2><div class="row"><div class="pic"><img src="${thumb(w.id,1600)}" alt="Фото-победитель"><b>★ Победитель</b></div><div><p>Автор фото</p><h3>${esc(w.name)}</h3><p>По голосам учеников LEDGER.</p><span class="prize">Приз: сувенир из Британии + стикер «Лучший фотограф»</span></div></div>`;return}
   const top=items.filter(a=>a.hearts>0).sort((a,b)=>b.hearts-a.hearts).slice(0,3);
   box.innerHTML=`<h2>Фото-конкурс</h2><p style="color:#444;margin-top:10px">${now<VOTE_END.getTime()?'Голосование идёт до 27 декабря. Победителя по голосам объявим 28 декабря.':'Голосование завершено — подводим итоги, победителя объявим совсем скоро.'}</p>`+

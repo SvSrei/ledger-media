@@ -45,7 +45,8 @@ button,input{font:inherit}
 .upsw button[aria-pressed=true][data-mode=auto]{background:#fff;color:var(--ink)}
 .upsw button[aria-pressed=true][data-mode=open]{background:var(--ok);border-color:var(--ok)}
 .upsw button[aria-pressed=true][data-mode=closed]{background:var(--bad);border-color:var(--bad)}
-.upsw small{flex-basis:100%;color:#bbb}
+.upsw small{flex-basis:100%;color:#bbb;order:9}
+.upsw button[aria-pressed=true][data-rank='0']{background:#fff;color:var(--ink)}.upsw button[aria-pressed=true][data-rank='1']{background:var(--ok);border-color:var(--ok)}
 .out{background:none;border:0;color:#bbb;text-decoration:underline;cursor:pointer;font-size:14px}
 </style>
 <header class="top"><div class="w">
@@ -61,6 +62,8 @@ button,input{font:inherit}
     <span>Загрузка фото:</span>
     <button data-mode="auto" aria-pressed="false">Авто</button><button data-mode="open" aria-pressed="false">Открыта</button><button data-mode="closed" aria-pressed="false">Закрыта</button>
     <small id="upst"></small>
+    <span style="margin-left:4px">Рейтинг в альбоме:</span>
+    <button data-rank="0" aria-pressed="false">Скрыт</button><button data-rank="1" aria-pressed="false">Показан</button>
   </div>
   <button class="out" id="out" hidden>выйти</button>
 </div></header>
@@ -162,8 +165,11 @@ const EMPTY={review:'Новых фото нет ✦',album:'В альбоме п
 const UPTXT={auto:'по расписанию: 24.12, 17:00 — 25.12, 23:59',open:'открыта для всех билетов прямо сейчас',closed:'закрыта для всех билетов (билет 000 работает всегда)'};
 const showUp=j=>{if(!j||!j.ok)return;$('upsw').hidden=false;document.querySelectorAll('#upsw [data-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.mode===j.mode)));
   $('upst').textContent=(j.open?'Сейчас открыта':'Сейчас закрыта')+' · '+UPTXT[j.mode]};
-const upload=async mode=>{try{const j=await call(mode?{a:'modupload',mode}:{a:'modupload'});if(j.ok){showUp(j);if(mode)toast(j.open?'Загрузка фото открыта':'Загрузка фото закрыта')}else if(mode)fail(j)}catch(e){if(mode)toast('Нет связи')}};
+const upload=async mode=>{if(!mode)rankSw();try{const j=await call(mode?{a:'modupload',mode}:{a:'modupload'});if(j.ok){showUp(j);if(mode)toast(j.open?'Загрузка фото открыта':'Загрузка фото закрыта')}else if(mode)fail(j)}catch(e){if(mode)toast('Нет связи')}};
 document.querySelectorAll('#upsw [data-mode]').forEach(b=>b.onclick=()=>upload(b.dataset.mode));
+// рейтинг в альбоме: «Скрыт» — всегда вперемешку, «Показан» — кнопка «Лучшие» и тройка лидеров
+const rankSw=async on=>{try{const j=await call(on===undefined?{a:'modrank'}:{a:'modrank',on});if(j.ok){document.querySelectorAll('#upsw [data-rank]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.rank===(j.on?'1':'0'))));if(on!==undefined)toast(j.on?'Рейтинг в альбоме показан':'Рейтинг скрыт — альбом вперемешку')}else if(on!==undefined)fail(j)}catch(e){if(on!==undefined)toast('Нет связи')}};
+document.querySelectorAll('#upsw [data-rank]').forEach(b=>b.onclick=()=>rankSw(b.dataset.rank==='1'));
 const counts=async()=>{try{const j=await call({a:'modcounts'});if(j.ok)for(const k of ['review','album','deleted'])document.querySelector(`[data-n="${k}"]`).textContent=j[k]?'· '+j[k]:''}catch(e){}};
 // поиск похожих фото: отпечаток миниатюры 9×8 (dHash); похожие карточки подсвечиваются
 let seen=[];
