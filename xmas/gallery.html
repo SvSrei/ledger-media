@@ -210,7 +210,7 @@ A=LedgerAlbum($('albumRoot'),{api:API,fast:'photos/',demo,dev,voteEnd:VOTE_END,n
  vote:voting()?{line:b=>fullName(myName)?`<div class="vl">♥ Вы голосуете как <b>${esc(myName)}</b>${b.left!==null?` · осталось голосов: <b>${b.left} из ${b.max}</b>`:''} · <button data-rename>изменить</button></div>`:'<div class="vl">♥ Голосуйте за лучшие фото — нажмите на сердечко</div>',
   check:(a,b)=>{if(!fullName(myName)){askName();return 'Сначала напишите имя и фамилию'}if(!a.mine&&b.left===0)return 'Голоса закончились. Снимите голос с другого фото.';return ''},
   send:id=>post({a:'vote',dev,name:myName,id}),
-  err:j=>j.error==='own'?'За своё фото голосовать нельзя.':j.error==='budget'?'Голоса закончились. Снимите голос с другого фото.':'Не получилось, попробуйте ещё раз.',
+  err:j=>j.error==='own'?'За своё фото голосовать нельзя.':j.error==='budget'?'Голоса закончились. Снимите голос с другого фото.':j.error==='name'?(askName(),'Напишите настоящие имя и фамилию'):j.error==='banned'?'Голосование для вас закрыто.':j.error==='closed'?'Голосование закончилось.':'Не получилось, попробуйте ещё раз.',
   click:(e,render)=>{if(e.target.closest('[data-rename]'))askName()}}:null});
 }
 </script>

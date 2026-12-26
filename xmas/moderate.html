@@ -30,6 +30,14 @@ button,input{font:inherit}
 .dup{display:inline-block;margin-top:4px;padding:3px 8px;border-radius:8px;background:#fff1c2;color:#7a4b00;font-weight:700;font-size:12px;cursor:pointer;border:0;text-align:left}
 .cd.dupcd{outline:3px solid #f0b400;outline-offset:-3px}.cd.flash{animation:fl 1.2s ease 2}@keyframes fl{50%{outline-color:#e8392f}}
 </style>
+<style>
+.ppl{margin:12px 0;background:#fff;border:1.5px solid #e2dccf;border-radius:14px;padding:8px 12px}.ppl summary{font-weight:800;cursor:pointer;padding:6px 0}
+.pp{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:9px 0;border-top:1px solid #eee}.pp.sus{background:#fff6e0;margin:0 -12px;padding:9px 12px}
+.pp .tag{color:#9a5b00;font-weight:700;font-size:12px}.pp .pf{color:#777;font-size:12px;margin-top:2px}.pp .pb{display:flex;gap:6px;flex-wrap:wrap}.pp .btn{min-height:36px;padding:4px 12px;font-size:13px}
+.vc{display:inline-flex;align-items:center;gap:2px;background:#f3f0e8;border-radius:12px;padding:2px 4px 2px 9px;margin:2px}
+.vc button{border:0;background:none;color:#c0392b;font-weight:800;font-size:15px;cursor:pointer;padding:0 5px;min-width:22px}
+.bn{display:inline-flex;align-items:center;gap:4px;background:#fdeaea;border-radius:12px;padding:3px 6px 3px 10px;margin:3px}.bn button{border:0;background:none;font-weight:800;cursor:pointer;color:#555}
+</style>
 </head>
 <body>
 
@@ -250,10 +258,20 @@ const votes=async()=>{const v=$('votes');v.innerHTML='<div class="empty">Счи�
   const warn=(r.multi.length?`<div class="warn"><h3>⚠ С одного телефона голосовали под разными именами</h3><ul>${r.multi.map(m=>`<li>${m.names.map(esc).join(', ')}</li>`).join('')}</ul></div>`:'')
    +(r.shared.length?`<div class="warn" style="border-color:#bbb;background:#fff"><h3>Одно имя — с нескольких телефонов</h3><ul>${r.shared.map(s=>`<li>${esc(s.name)}: ${s.devices} устр.</li>`).join('')}</ul><p style="margin:6px 0 0;color:var(--soft)">Может быть нормой (телефон и планшет), а может — однофамильцы.</p></div>`:'');
   const multiNames=new Set(r.multi.flatMap(m=>m.names.map(n=>n.toLowerCase())));
-  v.innerHTML=`<div class="bar"><p>Голосовали <b>${r.voters}</b> чел. Итог — только по голосам учеников, после сверки со списком.</p><button class="btn back" id="vrel">Обновить</button></div>`+(TESTOK?`<div class="warn" style="background:#fff;border-color:#bbb"><h3>Тест (только до 24 декабря)</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn yes" id="vtest">Расставить случайные голоса</button><button class="btn no" id="vclear">Стереть все голоса</button></div></div>`:'')+warn+
+  const ppl=(r.people||[]).map(x=>`<div class="pp${x.fake||x.multi?' sus':''}"><div><b>${esc(x.name)}</b> · ♥ ${x.n}${x.fake?' <span class="tag">⚠ странное имя</span>':''}${x.multi?' <span class="tag">⚠ с этого телефона и другие имена</span>':''}<div class="pf">${x.photos.map(esc).join(', ')}</div></div>
+    <div class="pb"><button class="btn back" data-vdel="1" data-dev="${esc(x.dev)}" data-name="${esc(x.name)}">Убрать голоса</button><button class="btn no" data-vdel="1" data-ban="1" data-dev="${esc(x.dev)}" data-name="${esc(x.name)}">Убрать и запретить</button></div></div>`).join('');
+  const bans=(r.ban||[]).map(b=>`<span class="bn">${b.startsWith('d:')?'телефон '+esc(b.slice(2,8))+'…':esc(b.slice(2))} <button data-unban="${esc(b)}" title="Разрешить снова">×</button></span>`).join(' ');
+  const peopleBox=(r.people&&r.people.length?`<details class="ppl" open><summary>Кто голосовал — ${r.people.length} чел. (подозрительные сверху)</summary>${ppl}</details>`:'')+(bans?`<div class="warn" style="background:#fff;border-color:#bbb"><h3>Запрещено голосовать</h3>${bans}</div>`:'');
+  v.innerHTML=`<div class="bar"><p>Голосовали <b>${r.voters}</b> чел. Итог — только по голосам учеников, после сверки со списком.</p><button class="btn back" id="vrel">Обновить</button></div>`+peopleBox+(TESTOK?`<div class="warn" style="background:#fff;border-color:#bbb"><h3>Тест (только до 24 декабря)</h3><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn yes" id="vtest">Расставить случайные голоса</button><button class="btn no" id="vclear">Стереть все голоса</button></div></div>`:'')+warn+
    (r.photos.length?r.photos.map((p,i)=>`<div class="vr" style="animation-delay:${Math.min(i,10)*40}ms"><div class="pl${i<3?' m':''}">${i+1}</div><div class="tb"><img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(p.id)}&sz=w200" alt="" loading="lazy"></div><div><b>${esc(p.name)}</b> · билет ${esc(p.t)} · <span class="h">♥ ${p.hearts}</span>
-    ${p.voters.length?`<details><summary>Кто голосовал</summary>${p.voters.map(x=>`<span class="${multiNames.has(x.name.toLowerCase())?'mark':''}">${esc(x.name)}</span>`).join(', ')}</details>`:''}</div></div>`).join(''):'<div class="empty">В альбоме пока нет фото</div>');
+    ${p.voters.length?`<details><summary>Кто голосовал</summary>${p.voters.map(x=>`<span class="vc ${multiNames.has(x.name.toLowerCase())?'mark':''}">${esc(x.name)}<button data-vdel="1" data-id="${esc(p.id)}" data-dev="${esc(x.dev)}" data-name="${esc(x.name)}" title="Убрать этот голос">×</button></span>`).join(' ')}</details>`:''}</div></div>`).join(''):'<div class="empty">В альбоме пока нет фото</div>');
   $('vrel').onclick=votes;
+  // убрать голос / все голоса человека / запретить — второе нажатие подтверждает
+  v.onclick=async e=>{const u=e.target.closest('[data-unban]');if(u){const j=await call({a:'modunban',v:u.dataset.unban});j.ok?(toast('Снова может голосовать'),votes()):fail(j);return}
+   const b=e.target.closest('[data-vdel]');if(!b)return;
+   if(!b.dataset.armed){b.dataset.armed='1';b.dataset.l=b.textContent;b.textContent=b.dataset.id?'✓?':'Точно? Ещё раз';setTimeout(()=>{if(b.isConnected&&b.dataset.armed){delete b.dataset.armed;b.textContent=b.dataset.l}},4000);return}
+   b.disabled=true;const j=await call({a:'modvotedel',id:b.dataset.id||'',dev:b.dataset.dev,name:b.dataset.name,ban:!!b.dataset.ban});
+   if(j.ok){toast((b.dataset.ban?'Запрещено, убрано голосов: ':'Убрано голосов: ')+j.n);votes()}else{b.disabled=false;fail(j)}};
   if(TESTOK){$('vtest').onclick=async()=>{$('vtest').disabled=true;toast('Расставляю голоса…');const j=await call({a:'modtest'});j.ok?(toast('Готово: случайные голоса расставлены'),votes()):fail(j)};
    let armed=0;$('vclear').onclick=async()=>{if(Date.now()-armed>4000){armed=Date.now();$('vclear').textContent='Нажмите ещё раз — сотрёт ВСЕ голоса';return}
     $('vclear').disabled=true;const j=await call({a:'modclear'});j.ok?(toast('Все голоса стёрты'),votes()):fail(j)}}}catch(e){v.innerHTML='<div class="empty">Нет связи с сервером</div>'}};
