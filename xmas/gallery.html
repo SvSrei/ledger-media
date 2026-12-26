@@ -188,6 +188,12 @@ $('sh').innerHTML=`<a class="tg" href="https://t.me/share/url?url=${encodeURICom
 $('cp').onclick=async()=>{try{if(navigator.share){await navigator.share({title:TXT,url:URL_});return}await navigator.clipboard.writeText(URL_);$('cp').textContent='Ссылка скопирована ✓'}catch(e){$('cp').textContent=URL_}};
 
 // голосование прямо из галереи — тот же лимит и правила, что на странице билета
+// отпечаток браузера: тот же телефон в режиме инкогнито даёт тот же отпечаток — так видно повторное голосование под другим именем
+const FP=(()=>{try{const c=document.createElement('canvas');c.width=240;c.height=40;const x=c.getContext('2d');x.textBaseline='top';x.font='16px Arial';x.fillStyle='#f60';x.fillRect(0,0,110,30);x.fillStyle='#069';x.fillText('LEDGER \u2713 Xmas 2026 \u{1F384}',2,2);
+ let gl='';try{const g=document.createElement('canvas').getContext('webgl'),d=g&&g.getExtension('WEBGL_debug_renderer_info');gl=d?g.getParameter(d.UNMASKED_RENDERER_WEBGL):''}catch(e){}
+ const s=[navigator.userAgent,navigator.language,(navigator.languages||[]).join(),screen.width+'x'+screen.height+'x'+screen.colorDepth,devicePixelRatio,new Date().getTimezoneOffset(),(Intl.DateTimeFormat().resolvedOptions().timeZone||''),navigator.hardwareConcurrency||'',navigator.platform||'',navigator.maxTouchPoints||0,gl,c.toDataURL()].join('|');
+ let h=2166136261,h2=5381;for(let i=0;i<s.length;i++){const k=s.charCodeAt(i);h^=k;h=Math.imul(h,16777619);h2=Math.imul(h2,33)^k}return (h>>>0).toString(36)+(h2>>>0).toString(36)}catch(e){return ''}})();
+let INC=0;try{navigator.storage&&navigator.storage.estimate&&navigator.storage.estimate().then(e=>{if(e&&e.quota&&e.quota<150*1024*1024)INC=1}).catch(()=>{})}catch(e){}
 let dev='';try{dev=localStorage.getItem('ledger-dev')||'';if(!dev){dev=Math.random().toString(36).slice(2,10);localStorage.setItem('ledger-dev',dev)}}catch(e){dev=Math.random().toString(36).slice(2,10)}
 let myName='';try{myName=localStorage.getItem('ledger-name')||''}catch(e){}
 const fullName=v=>v.trim().replace(/\s+/g,' ').split(' ').filter(w=>w.length>1).length>=2;
@@ -209,7 +215,7 @@ $('vname').addEventListener('keydown',e=>{if(e.key==='Enter')$('vgo').click()});
 A=LedgerAlbum($('albumRoot'),{api:API,fast:'photos/',demo,dev,voteEnd:VOTE_END,name:()=>myName,onLoad:winner,onInfo:toast,
  vote:voting()?{line:b=>fullName(myName)?`<div class="vl">♥ Вы голосуете как <b>${esc(myName)}</b>${b.left!==null?` · осталось голосов: <b>${b.left} из ${b.max}</b>`:''} · <button data-rename>изменить</button></div>`:'<div class="vl">♥ Голосуйте за лучшие фото — нажмите на сердечко</div>',
   check:(a,b)=>{if(!fullName(myName)){askName();return 'Сначала напишите имя и фамилию'}if(!a.mine&&b.left===0)return 'Голоса закончились. Снимите голос с другого фото.';return ''},
-  send:id=>post({a:'vote',dev,name:myName,id}),
+  send:id=>post({a:'vote',dev,name:myName,id,fp:FP,inc:INC,ua:navigator.userAgent.slice(0,160)}),
   err:j=>j.error==='own'?'За своё фото голосовать нельзя.':j.error==='budget'?'Голоса закончились. Снимите голос с другого фото.':j.error==='name'?(askName(),'Напишите настоящие имя и фамилию'):j.error==='banned'?'Голосование для вас закрыто.':j.error==='closed'?'Голосование закончилось.':'Не получилось, попробуйте ещё раз.',
   click:(e,render)=>{if(e.target.closest('[data-rename]'))askName()}}:null});
 }
