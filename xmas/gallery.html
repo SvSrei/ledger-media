@@ -76,6 +76,7 @@ section{padding:56px 0}
 .gal .la-tools::-webkit-scrollbar{display:none}.gal .la-tools>*{flex:none}
 .gal .la-seg button,.gal .la-btn{min-height:34px;padding:4px 11px;font-size:13px;white-space:nowrap}
 .gal [data-play]{display:none!important}
+@media(max-width:480px){.mini .pl{display:none}}
 .gal .vl{margin:0 0 8px;font-size:13px;color:#555}.gal .vl b{color:#111}
 .gal .vl button{border:0;background:none;color:#e8392f;font:600 13px Montserrat;text-decoration:underline;cursor:pointer;padding:0}
 .facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
@@ -89,7 +90,7 @@ section{padding:56px 0}
 </style>
 <header class="mini" id="top"><div class="mw">
   <a class="lg" href="#top"><b>LEDGER</b> <i>school</i> <span>Christmas Eve 2026</span></a>
-  <button class="mb r" id="play" type="button" aria-label="Слайд-шоу">▶</button>
+  <button class="mb r" id="play" type="button" aria-label="Показ фото">▶ <span class="pl">Показ</span></button>
   <button class="mb" id="menu" type="button" aria-label="О вечере и конкурсе">☰</button>
 </div></header>
 <div class="msheet" id="msheet" role="dialog" aria-label="О вечере"><div class="mbox">
@@ -156,7 +157,7 @@ footer a{color:var(--ink)}
 </style>
 <footer>LEDGER school · <a href="https://ledger-school.com">ledger-school.com</a> · Telegram @LEDGERschool · +7 918 399-07-38<br>See you next Christmas!</footer>
 
-<script src="album.js"></script>
+<script src="album.js?v=27a"></script>
 <script>
 {
 // ===== Итоги вечера: заполняем после праздника (пустое = «уточним») =====

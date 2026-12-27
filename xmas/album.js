@@ -21,8 +21,12 @@
 .la-pf{display:flex;justify-content:space-between;gap:8px;margin-top:8px}
 .la-sel{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
 .la-sel button{min-height:34px;padding:4px 10px 4px 12px;border-radius:17px;border:0;background:var(--la-ink);color:#fff;font:600 13px Montserrat,sans-serif;cursor:pointer}
-.la-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:4px}
-@media(min-width:700px){.la-grid{grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:6px}}
+.la-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:4px}
+@media(min-width:700px){.la-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px}}
+.la-grid .la-hrt{right:4px;bottom:4px;min-height:27px;padding:2px 7px;font-size:12px;gap:3px}.la-grid .la-hrt svg{width:14px;height:14px}
+.la-head{text-align:center;margin:18px 0 16px;color:var(--la-ink)}
+.la-head b{display:block;font:700 clamp(56px,11vw,104px)/1 'Playfair Display',Georgia,serif;color:var(--la-red);font-variant-numeric:lining-nums}
+.la-head span{display:block;margin-top:4px;font:italic 600 clamp(19px,3.4vw,30px)/1.25 'Playfair Display',Georgia,serif}
 .la-cell{position:relative;will-change:transform}
 .la-ph{padding:0;border:0;width:100%;aspect-ratio:1;border-radius:8px;overflow:hidden;background:#e9e2d4;cursor:pointer;display:block}
 .la-ph img{width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .5s,transform .4s}
@@ -81,7 +85,7 @@
     let items = [], sort = 'mix', rankOn = false, rnd = {}, picked = new Set(), budget = { left: null, max: null }, q = '';
     let view = ls('ledger-view2') || 'grid';   // при первом просмотре — сеткой
     root.classList.add('la');
-    root.innerHTML = `${o.vote ? '<div class="la-vote" data-vote></div>' : ''}
+    root.innerHTML = `<div class="la-head" data-head hidden><b></b><span></span></div>${o.vote ? '<div class="la-vote" data-vote></div>' : ''}
 <div class="la-tools">
  <div class="la-seg" role="group" aria-label="Порядок"><button data-sort="top">Лучшие</button><button data-sort="mix">Вперемешку</button><button data-sort="new">По порядку</button></div>
  <div class="la-seg" role="group" aria-label="Вид"><button data-view="grid" aria-label="Сеткой">${ICO.grid}</button><button data-view="feed" aria-label="Лентой">${ICO.feed}</button></div>
@@ -93,6 +97,13 @@
 <div class="la-sel" data-sel></div>
 <div data-body></div>`;
     const $ = s => root.querySelector(s);
+    // надпись наверху: сколько фото в альбоме
+    const plural = n => { const a = n % 100, b = n % 10; return a > 10 && a < 20 ? 'фотографий' : b === 1 ? 'фотография' : b > 1 && b < 5 ? 'фотографии' : 'фотографий'; };
+    const drawHead = n => { const h = $('[data-head]'); h.hidden = !items.length; h.firstChild.textContent = n; h.lastChild.textContent = picked.size ? `${plural(n)} выбранных авторов` : `${plural(n)} нашего рождественского вечера`; };
+    // миниатюра не открылась (Google не успел её сделать или отказал) — пробуем другие адреса той же фотографии
+    const fix = (im, a) => { const n = im._n = (im._n || 0) + 1, id = encodeURIComponent(a.id), u = [`https://lh3.googleusercontent.com/d/${id}=w400`, `https://drive.google.com/thumbnail?id=${id}&sz=w400`, `${o.fast}t/${a.id}.jpg`, `https://drive.google.com/thumbnail?id=${id}&sz=w401`][n - 1];
+      if (u && !a.demo) setTimeout(() => { im.src = u; }, n === 1 ? 0 : n * 1200 + Math.random() * 1500); };
+    root.addEventListener('error', e => { const im = e.target; if (im.tagName !== 'IMG') return; const c = im.closest('[data-id]'), a = c && items.find(x => x.id === c.dataset.id); if (a) fix(im, a); }, true);
     const lb = document.createElement('div'); lb.className = 'la-lb'; lb.setAttribute('role', 'dialog'); lb.setAttribute('aria-label', 'Просмотр фото');
     lb.innerHTML = '<div class="la-prog"></div><div class="la-stage"><img alt=""><img alt=""></div><div class="la-bar"><span data-cap></span><span data-lh></span></div><button class="x" aria-label="Закрыть">×</button><button class="p" aria-label="Предыдущее фото">‹</button><button class="n" aria-label="Следующее фото">›</button>';
     document.body.append(lb);
@@ -126,7 +137,7 @@
       $('[data-count]').textContent = picked.size ? picked.size : 'все';
       $('[data-sel]').innerHTML = [...picked].map(n => `<button data-un="${esc(n)}" aria-label="Убрать ${esc(n)}">${esc(n)} ×</button>`).join('');
       if (o.vote) $('[data-vote]').innerHTML = o.vote.line(budget);
-      const list = shown(), t3 = top3(), body = $('[data-body]');
+      const list = shown(), t3 = top3(), body = $('[data-body]'); drawHead(list.length);
       if (!items.length) { body.innerHTML = ''; return; }
       if (view === 'grid') {
         const before = {}; body.querySelectorAll('.la-cell').forEach(e => before[e.dataset.id] = e.getBoundingClientRect());
@@ -203,7 +214,10 @@
       if (t.closest('[data-done]')) { $('[data-panel]').hidden = true; return; }
       if (t.closest('[data-clear]')) { picked.clear(); drawList(); render(); return; }
       const u = t.closest('[data-un]'); if (u) { picked.delete(u.dataset.un); render(); return; }
-      if (t.closest('[data-play]')) { if (shown().length) play(); return; }
+      if (t.closest('[data-play]')) { if (!shown().length) return;
+        const go = () => window.LedgerShow({ list: shown(), src, fix });
+        if (window.LedgerShow) return go();
+        const sc = document.createElement('script'); sc.src = 'show.js?v=1'; sc.onload = go; sc.onerror = play; document.head.append(sc); return; }
       const fd = t.closest('[data-feed]'); if (fd) { const f = $('.la-feed'); f.scrollBy({ left: f.clientWidth * .8 * +fd.dataset.feed, behavior: 'smooth' }); return; }
       const h = t.closest('[data-like]'); if (h) { like(h.dataset.like); return; }
       const op = t.closest('[data-open]'); if (op) { const f = $('.la-feed'); if (f && f.dataset.moved) return; open(+op.dataset.open); return; }
