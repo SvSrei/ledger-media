@@ -230,7 +230,7 @@
       try { const j = await (await fetch(o.api + '?a=album&dev=' + encodeURIComponent(o.dev || '') + '&name=' + encodeURIComponent(o.name ? o.name() : ''))).json();
         if (j.ok) { try { localStorage.setItem('ledger-album-v1', JSON.stringify(j.items.map(a => [a.id, a.name, a.t, a.ts, a.hearts]))); } catch (e) {}
           const was = rankOn; rankOn = !!j.rank; if (!rankOn) sort = 'mix'; else if (!was) sort = 'top';
-          items = j.items; budget = { left: j.left, max: j.max }; render(); o.onLoad && o.onLoad(items, rankOn); } } catch (e) {}
+          items = j.items; budget = { left: j.left, max: j.max }; render(); o.onLoad && o.onLoad(items, rankOn, j); } } catch (e) {}
     };
     load();
     return { reload: load, render, items: () => items, top: () => items.slice().sort(rank) };

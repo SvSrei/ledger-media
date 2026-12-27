@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<script>/* Из России сайты на Cloudflare обрываются после первых 16 КБ — поэтому первым делом уводим на копию страницы на GitHub Pages (?stay=1 — остаться) */(function(){if(/(^|\.)ledger-school\.com$/.test(location.hostname)&&!/[?&]stay=1/.test(location.search))location.replace('https://svsrei.github.io/ledger-media/xmas/'+(location.pathname.split('/').pop()||'index.html')+location.search+location.hash)})()</script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>LEDGER · загрузка фото организатором</title>
+<style>
+:root{--bg:#f2f2ef;--ink:#17191d;--soft:#6c6f76;--line:#e1e1dc;--acc:#e87722;--ok:#1d7a4f;--bad:#c8261e;--sel:#1f5fd6}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 15px/1.45 Montserrat,system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}button{cursor:pointer}[hidden]{display:none!important}
+.top{background:var(--ink);color:#fff;padding:0 16px}.top .row{max-width:1100px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:54px}
+.brand{font-weight:900;letter-spacing:2px}.brand i{font-style:normal;color:var(--acc)}.top a{color:#c9cbd0;margin-left:auto;font-size:13px}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.card{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px;margin-bottom:14px}
+h1{font-size:20px;margin:0 0 4px}.sub{color:var(--soft);font-size:13px}
+.row2{display:flex;gap:12px;flex-wrap:wrap;align-items:flex-end;margin-top:12px}
+label b{display:block;font-size:13px;margin-bottom:4px}
+.inp{min-height:44px;border:1.5px solid var(--line);border-radius:11px;padding:0 12px;background:#fff;width:260px;max-width:100%}
+.inp:focus{outline:2px solid var(--sel);outline-offset:-1px}
+.seg{display:inline-flex;border:1.5px solid var(--line);border-radius:11px;overflow:hidden}
+.seg button{border:0;background:#fff;padding:0 14px;min-height:42px;font-weight:700}
+.seg button[aria-pressed=true]{background:var(--ink);color:#fff}.seg button[aria-pressed=true].ok{background:var(--ok)}
+.drop{display:grid;place-items:center;text-align:center;border:2px dashed #c9c5ba;border-radius:16px;padding:34px 16px;background:#fbfaf7;cursor:pointer}
+.drop.on{border-color:var(--sel);background:#eef4ff}.drop b{font-size:18px;display:block;margin-bottom:4px}
+.b{min-height:44px;padding:0 16px;border-radius:11px;border:1.5px solid var(--line);background:#fff;font-weight:800;white-space:nowrap}
+.b.go{background:var(--ok);border-color:var(--ok);color:#fff}.b:disabled{opacity:.45;cursor:default}
+.bar{height:10px;background:#e7e7e2;border-radius:5px;overflow:hidden;margin:10px 0 4px}.bar i{display:block;height:100%;width:0;background:var(--ok);transition:width .3s}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px;margin-top:12px}
+.q{position:relative;border-radius:10px;overflow:hidden;background:#1c1d20;aspect-ratio:1}
+.q img{width:100%;height:100%;object-fit:cover;display:block}
+.q span{position:absolute;left:0;right:0;bottom:0;padding:3px 6px;font-size:11px;font-weight:700;color:#fff;background:rgba(0,0,0,.6)}
+.q.ok span{background:rgba(29,122,79,.9)}.q.err span{background:rgba(200,38,30,.92)}.q.dup span{background:rgba(154,91,0,.9)}
+.q .x{position:absolute;right:4px;top:4px;width:26px;height:26px;border-radius:50%;border:0;background:rgba(0,0,0,.6);color:#fff;font-weight:900}
+.login{max-width:360px;margin:12vh auto}
+.login .inp{width:100%;margin:10px 0}.login .b{width:100%;background:var(--ink);border-color:var(--ink);color:#fff}
+.err{color:var(--bad);font-size:13px;margin-top:8px}
+</style>
+</head>
+<body>
+<header class="top"><div class="row"><div class="brand">LEDGER <i>·</i> загрузка фото</div><a href="moderate.html">страница проверки →</a></div></header>
+
+<form class="card login" id="login" hidden><h1>Загрузка фото организатором</h1><p class="sub">Пароль тот же, что у страницы проверки.</p>
+<input class="inp" id="pw" type="password" placeholder="Пароль" autocomplete="current-password"><button class="b" type="submit">Войти</button><p class="err" id="lerr"></p></form>
+
+<main id="app" hidden>
+  <section class="card">
+    <h1>Загрузить фото в альбом</h1>
+    <p class="sub">Сколько угодно фото за раз. JPG, PNG и HEIC/HEIF с iPhone — HEIC сам переводится в JPG. Повторы пропускаются автоматически.</p>
+    <div class="row2">
+      <label><b>Подпись (автор)</b><input class="inp" id="who" value="LEDGER school" maxlength="40"></label>
+      <div><b style="display:block;font-size:13px;margin-bottom:4px">Куда</b><span class="seg"><button data-dest="review" aria-pressed="true">На проверку</button><button data-dest="album" class="ok" aria-pressed="false">Сразу в альбом</button></span></div>
+    </div>
+  </section>
+  <section class="card">
+    <label class="drop" id="drop"><input type="file" id="files" multiple accept="image/*,.heic,.heif,.HEIC,.HEIF" hidden>
+      <div><b>Перетащите фото сюда или нажмите, чтобы выбрать</b><span class="sub">можно выбрать сразу всю папку фото</span></div></label>
+    <div class="row2" style="align-items:center"><button class="b go" id="go" disabled>Загрузить</button><button class="b" id="retry" hidden>Повторить неудачные</button><button class="b" id="clear">Очистить список</button><span class="sub" id="stat"></span></div>
+    <div class="bar"><i id="prog"></i></div>
+    <div class="grid" id="grid"></div>
+  </section>
+</main>
+
+<script>
+const API='https://script.google.com/macros/s/AKfycbxq4ReBkBIT-HiHtFAMV8deBXlJUnwOmrBg62mI5CGapeUGNYWSMuaIL6bheSq-Cu_m/exec';
+const $=id=>document.getElementById(id);
+let pass='';try{pass=sessionStorage.getItem('ledger-mod')||''}catch(e){}
+const call=async body=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),120000);try{const r=await fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(Object.assign({pass},body)),signal:c.signal});return await r.json()}finally{clearTimeout(t)}};
+const show=on=>{$('login').hidden=on;$('app').hidden=!on};
+$('login').onsubmit=async e=>{e.preventDefault();pass=$('pw').value.trim();$('lerr').textContent='';try{const j=await call({a:'modlogin'});if(j.ok){try{sessionStorage.setItem('ledger-mod',pass)}catch(e){}show(true)}else $('lerr').textContent=j.error==='busy'?'Слишком много попыток, подождите 5 минут':'Неверный пароль'}catch(e){$('lerr').textContent='Нет связи с сервером'}};
+show(!!pass);
+let dest='review';try{dest=localStorage.getItem('ledger-up-dest')||'review'}catch(e){}
+const setDest=d=>{dest=d;document.querySelectorAll('[data-dest]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.dest===d)));try{localStorage.setItem('ledger-up-dest',d)}catch(e){}};
+document.querySelectorAll('[data-dest]').forEach(b=>b.onclick=()=>setDest(b.dataset.dest));setDest(dest);
+
+// ---- очередь ----
+let Q=[],busy=false;
+const isHeic=f=>/hei[cf]$/i.test(f.name)||/hei[cf]/i.test(f.type);
+let heicLib=null;const loadHeic=()=>heicLib||(heicLib=new Promise((ok,no)=>{const s=document.createElement('script');s.src='lib/heic2any.min.js';s.onload=()=>ok(window.heic2any);s.onerror=no;document.head.appendChild(s)}));
+// любое фото → JPEG до 2560 px (качество 0.9)
+const toJpeg=async f=>{let blob=f;
+  let bmp=null;try{bmp=await createImageBitmap(blob,{imageOrientation:'from-image'})}catch(e){}
+  if(!bmp&&isHeic(f)){const h=await loadHeic();const out=await h({blob:f,toType:'image/jpeg',quality:0.92});blob=Array.isArray(out)?out[0]:out;bmp=await createImageBitmap(blob,{imageOrientation:'from-image'})}
+  if(!bmp)throw new Error('не открылось');
+  const k=Math.min(1,2560/Math.max(bmp.width,bmp.height)),c=document.createElement('canvas');c.width=Math.round(bmp.width*k);c.height=Math.round(bmp.height*k);
+  c.getContext('2d').drawImage(bmp,0,0,c.width,c.height);bmp.close&&bmp.close();
+  const jb=await new Promise(r=>c.toBlob(r,'image/jpeg',0.9));const th=c.width>c.height?[220,Math.round(220*c.height/c.width)]:[Math.round(220*c.width/c.height),220];
+  const t=document.createElement('canvas');t.width=th[0];t.height=th[1];t.getContext('2d').drawImage(c,0,0,th[0],th[1]);
+  const b64=await new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).split(',')[1]);fr.readAsDataURL(jb)});
+  return {b64,thumb:t.toDataURL('image/jpeg',0.7)}};
+const LBL={wait:'в очереди',prep:'готовлю…',up:'загружаю…',ok:'✓ загружено',dup:'уже было',err:'ошибка'};
+const draw=()=>{$('grid').innerHTML=Q.map((q,i)=>`<div class="q ${q.st}" data-i="${i}">${q.thumb?`<img src="${q.thumb}" alt="">`:''}<span>${q.st==='err'&&q.msg?q.msg:LBL[q.st]}</span>${q.st==='wait'||q.st==='err'?'<button class="x" data-x="1" aria-label="Убрать">×</button>':''}</div>`).join('');stat()};
+const stat=()=>{const n=Q.length,c=s=>Q.filter(q=>q.st===s).length,done=c('ok')+c('dup')+c('err');
+  $('stat').textContent=n?`Всего ${n} · загружено ${c('ok')} · повторов ${c('dup')} · ошибок ${c('err')}${busy?' · идёт загрузка…':''}`:'';
+  $('prog').style.width=n?(done/n*100)+'%':'0';$('go').disabled=busy||!Q.some(q=>q.st==='wait');$('retry').hidden=busy||!c('err')};
+const add=fs=>{[...fs].filter(f=>/^image\//.test(f.type)||isHeic(f)).forEach(f=>Q.push({f,st:'wait'}));draw();
+  // миниатюры заранее (по одной, чтобы не тормозить)
+  (async()=>{for(const q of Q)if(!q.thumb&&q.st==='wait'){try{const r=await toJpeg(q.f);q.b64=r.b64;q.thumb=r.thumb}catch(e){q.st='err';q.msg='не открылось'}draw()}})()};
+$('files').onchange=e=>{add(e.target.files);e.target.value=''};
+const dz=$('drop');['dragenter','dragover'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.add('on')}));['dragleave','drop'].forEach(t=>dz.addEventListener(t,e=>{e.preventDefault();dz.classList.remove('on')}));
+dz.addEventListener('drop',e=>add(e.dataTransfer.files));
+$('grid').onclick=e=>{const x=e.target.closest('[data-x]');if(!x)return;Q.splice(+x.parentNode.dataset.i,1);draw()};
+$('clear').onclick=()=>{if(busy)return;Q=Q.filter(q=>q.st==='wait'&&false);draw()};
+$('retry').onclick=()=>{Q.forEach(q=>{if(q.st==='err'&&q.msg!=='не открылось')q.st='wait'});draw();run()};
+$('go').onclick=()=>run();
+const run=async()=>{if(busy)return;busy=true;stat();const who=$('who').value.trim()||'LEDGER school',direct=dest==='album';
+  const one=async q=>{q.st='prep';draw();try{if(!q.b64){const r=await toJpeg(q.f);q.b64=r.b64;q.thumb=r.thumb}q.st='up';draw();
+      const j=await call({a:'modup',data:q.b64,name:who,direct});
+      if(j.ok){q.st=j.dup?'dup':'ok';q.b64=null}else if(j.error==='password'){q.st='err';q.msg='пароль';pass='';try{sessionStorage.removeItem('ledger-mod')}catch(e){}show(false)}else{q.st='err';q.msg=j.error==='save'?'Диск не сохранил':'ошибка'}}
+    catch(e){q.st='err';q.msg=e&&e.message==='не открылось'?'не открылось':'нет связи'}draw()};
+  let i=0;const worker=async()=>{while(true){const q=Q.find(x=>x.st==='wait');if(!q)return;q.st='prep';await one(q)}};
+  await Promise.all([worker(),worker(),worker()]);busy=false;draw();
+  const ok=Q.filter(q=>q.st==='ok').length;if(ok)$('stat').textContent+=direct?' — фото уже в альбоме (быстрые копии появятся в течение 10–20 минут)':' — фото ждут на странице проверки'};
+</script>
+</body>
+</html>

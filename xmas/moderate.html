@@ -138,7 +138,9 @@ main{padding:14px;max-width:1800px;margin:0 auto}
     <button data-tab="album">Альбом<span class="n" id="n-album">·</span></button>
     <button data-tab="deleted">Удалённые<span class="n" id="n-deleted">·</span></button>
     <button data-tab="votes">Голоса</button>
+    <button data-tab="video">Видео</button>
     <button data-tab="grinch">Гринч</button>
+    <a href="upload-admin.html" style="color:#c9cbd0;padding:8px 10px;font-weight:700;text-decoration:none">＋ Загрузить фото</a>
   </nav>
   <div class="set" id="set" hidden>
     <span>Загрузка</span><span class="seg"><button data-mode="auto">Авто</button><button data-mode="open" class="g">Открыта</button><button data-mode="closed" class="r">Закрыта</button></span>
@@ -162,6 +164,7 @@ main{padding:14px;max-width:1800px;margin:0 auto}
     <div class="grid" id="grid"></div>
   </section>
   <section id="votes" hidden></section>
+  <section id="video" hidden></section>
   <section id="grinch" hidden></section>
 </main>
 
@@ -205,11 +208,11 @@ document.querySelectorAll('[data-rank]').forEach(b=>b.onclick=()=>rank(b.dataset
 let tab='review';
 const counts=async()=>{try{const j=await call({a:'modcounts'});if(j.ok)['review','album','deleted'].forEach(k=>$('n-'+k).textContent=j[k])}catch(e){}};
 const go=t=>{tab=t;document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-current',String(b.dataset.tab===t)));
-  $('photos').hidden=!['review','album','deleted'].includes(t);$('votes').hidden=t!=='votes';$('grinch').hidden=t!=='grinch';
+  $('photos').hidden=!['review','album','deleted'].includes(t);$('votes').hidden=t!=='votes';$('grinch').hidden=t!=='grinch';$('video').hidden=t!=='video';
   try{history.replaceState(null,'','#'+t)}catch(e){}
-  if(t==='votes')votes();else if(t==='grinch')grinch();else photos()};
+  if(t==='votes')votes();else if(t==='grinch')grinch();else if(t==='video')video();else photos()};
 document.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab));
-const start=()=>{counts();upload();rank();go(['review','album','deleted','votes','grinch'].includes(location.hash.slice(1))?location.hash.slice(1):'review')};
+const start=()=>{counts();upload();rank();go(['review','album','deleted','votes','grinch','video'].includes(location.hash.slice(1))?location.hash.slice(1):'review')};
 
 // ================= ФОТО =================
 const T={review:{ttl:'Проверка',sub:n=>`Ждут проверки: ${n}. Подпись — кто отправил фото.`,acts:[['a1','approve','✓ В альбом'],['a2','reject','✕ Удалить']]},
@@ -362,6 +365,32 @@ $('grinch').addEventListener('click',async e=>{const t=e.target;const m=t.closes
   const w=t.closest('[data-who]');if(w){gf.q=w.dataset.who;gdraw();return}
   if(t.id==='gclr'){gf.q='';gdraw();return}if(t.id==='grel'){grinch(true);return}
   if(t.id==='greset'){if(!arm(t,'Сбросить? История останется'))return;t.disabled=true;try{const j=await call({a:'modgrinchreset'});if(!j.ok)throw j;toast('Результаты сброшены, история сохранена');grinch(true)}catch(err){t.disabled=false;err&&err.error?fail(err):toast('Нет связи')}}});
+
+// ================= ВИДЕО =================
+let VL=[];
+const KIND={youtube:'YouTube',gdrive:'Google Диск',yadisk:'Яндекс Диск'};
+const vposter=v=>v.kind==='youtube'?`https://i.ytimg.com/vi/${v.vid}/mqdefault.jpg`:v.kind==='gdrive'?`https://drive.google.com/thumbnail?id=${encodeURIComponent(v.vid)}&sz=w320`:'';
+const video=async()=>{const box=$('video');if(!VL.length)box.innerHTML='<div class="empty">Загружаю…</div>';try{const j=await call({a:'modvideo',op:'list'});if(!j.ok)return fail(j);VL=j.videos;vrender()}catch(e){box.innerHTML='<div class="empty">Нет связи с сервером</div>'}};
+const vrender=()=>{$('video').innerHTML=`<div class="bar"><h1>Видео в альбоме</h1><span class="sub grow">Видео показываются в альбоме над фото. Голосования за видео нет.</span></div>
+ <div class="box" style="margin-bottom:12px"><h2>Добавить видео</h2>
+  <div class="bar"><input class="inp" id="vurl" placeholder="Ссылка: YouTube, Google Диск или Яндекс Диск" style="flex:1;min-width:260px"><input class="inp" id="vtitle" placeholder="Название (по желанию)" style="width:240px"><button class="b ok" id="vadd">Добавить ссылку</button></div>
+  <div class="bar"><label class="b" style="display:inline-flex;align-items:center">🎬 Выбрать файл видео<input type="file" id="vfile" accept="video/*" hidden></label><span class="sub" id="vfst">Файл до 35 МБ попадёт на Google Диск в папку «Видео». Больше — загрузите на YouTube (можно «доступ по ссылке») или Google Диск и вставьте ссылку.</span></div>
+  <p class="sub" style="margin:0">YouTube в России может работать медленно — для гостей из России надёжнее Google Диск. Видео с Яндекс Диска открывается по ссылке в новой вкладке.</p></div>
+ ${VL.length?VL.map((v,i)=>`<div class="pp" data-vid="${esc(v.id)}"><div style="display:flex;gap:12px;align-items:center">${vposter(v)?`<img src="${vposter(v)}" alt="" style="width:120px;height:68px;object-fit:cover;border-radius:8px;background:#ddd">`:'<div style="width:120px;height:68px;border-radius:8px;background:#ffdb4d;display:grid;place-items:center;font-weight:900">Я.Диск</div>'}
+   <div><b>${esc(v.title||'Без названия')}</b><div class="pf">${KIND[v.kind]||''} · ${when(v.ts)} · <a href="${esc(v.url)}" target="_blank" rel="noopener">открыть</a></div>${v.on?'<span class="tag" style="color:var(--ok)">● в альбоме</span>':'<span class="tag" style="color:#888">○ скрыто</span>'}</div></div>
+   <div style="display:flex;gap:6px;flex-wrap:wrap">${i?'<button class="b" data-vop="up" title="Выше">↑</button>':''}<button class="b" data-vop="title">Переименовать</button><button class="b" data-vop="toggle">${v.on?'Скрыть':'Показать'}</button><button class="b bad" data-vop="del">Удалить</button></div></div>`).join(''):'<div class="empty">Видео пока нет</div>'}`};
+$('video').addEventListener('click',async e=>{const t=e.target;
+  if(t.id==='vadd'){const url=$('vurl').value.trim();if(!url)return;t.disabled=true;try{const j=await call({a:'modvideo',op:'add',url,title:$('vtitle').value});if(j.ok){VL=j.videos;vrender();toast('Видео добавлено в альбом')}else{t.disabled=false;j.error==='link'?toast('Не понял ссылку: нужна YouTube, Google Диск или Яндекс Диск'):fail(j)}}catch(err){t.disabled=false;toast('Нет связи')}return}
+  const b=t.closest('[data-vop]');if(!b)return;const id=b.closest('[data-vid]').dataset.vid,op=b.dataset.vop;let title;
+  if(op==='del'&&!arm(b))return;if(op==='title'){title=prompt('Название видео',(VL.find(v=>v.id===id)||{}).title||'');if(title===null)return}
+  b.disabled=true;try{const j=await call({a:'modvideo',op,id,title});if(j.ok){VL=j.videos;vrender()}else{b.disabled=false;fail(j)}}catch(err){b.disabled=false;toast('Нет связи')}});
+$('video').addEventListener('change',async e=>{if(e.target.id!=='vfile')return;const f=e.target.files[0];e.target.value='';if(!f)return;
+  if(f.size>35*1024*1024){toast('Файл больше 35 МБ — загрузите его на YouTube или Google Диск и вставьте ссылку');return}
+  $('vfst').textContent=`Загружаю «${f.name}»… это может занять минуту`;
+  try{const b64=await new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]);r.onerror=no;r.readAsDataURL(f)});
+    const j=await call({a:'modvideo',op:'add',data:b64,mime:f.type,name:f.name,title:$('vtitle').value||f.name.replace(/\.[^.]+$/,'')},300000);
+    if(j.ok){VL=j.videos;vrender();toast('Видео загружено и добавлено в альбом')}else{$('vfst').textContent='Не получилось: '+(j.error==='big'?'файл слишком большой':j.error);if(j.error==='password')fail(j)}}
+  catch(err){$('vfst').textContent='Нет связи — попробуйте ещё раз или загрузите через ссылку'}});
 
 if(pass){show(true);start()}else show(false);
 </script>

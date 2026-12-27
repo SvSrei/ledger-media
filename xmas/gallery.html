@@ -24,6 +24,14 @@
 @font-face{font-family:'Playfair Display';font-style:normal;font-display:swap;font-weight:100 900;src:url(fonts/playfair-display-latin-wght-normal.woff2) format('woff2-variations'),url(fonts/playfair-display-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:'Playfair Display';font-style:italic;font-display:swap;font-weight:100 900;src:url(fonts/playfair-display-cyrillic-wght-italic.woff2) format('woff2-variations'),url(fonts/playfair-display-cyrillic-wght-italic.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
 @font-face{font-family:'Playfair Display';font-style:italic;font-display:swap;font-weight:100 900;src:url(fonts/playfair-display-latin-wght-italic.woff2) format('woff2-variations'),url(fonts/playfair-display-latin-wght-italic.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+.vrow{display:flex;gap:10px;overflow-x:auto;padding:0 0 10px;scrollbar-width:none}.vrow::-webkit-scrollbar{display:none}
+.vcard{position:relative;flex:none;width:240px;aspect-ratio:16/9;border:0;border-radius:12px;overflow:hidden;background:#111;padding:0;cursor:pointer}
+.vcard img{width:100%;height:100%;object-fit:cover;display:block}.vcard .vy{display:grid;place-items:center;height:100%;background:#ffdb4d;font-weight:900;color:#111}
+.vcard .vplay{position:absolute;left:50%;top:45%;transform:translate(-50%,-50%);width:48px;height:48px;border-radius:50%;background:rgba(232,57,47,.92);color:#fff;display:grid;place-items:center;font-size:20px}
+.vcard .vt{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;color:#fff;font:700 13px Montserrat,sans-serif;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.75))}
+.vmod{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.85);display:grid;place-items:center;padding:12px}
+.vbox{position:relative;width:min(960px,100%);}.vbox iframe{width:100%;aspect-ratio:16/9;border:0;border-radius:12px;background:#000}
+.vbox a{display:block;text-align:center;color:#ddd;margin-top:8px;font-size:13px}.vbox .vx{position:absolute;right:-4px;top:-46px;width:40px;height:40px;border-radius:50%;border:0;background:#fff;font-size:22px;cursor:pointer}
 </style>
 <style>
 /* Evergreen night above, warm paper below — the same world as the ticket page */
@@ -110,6 +118,7 @@ section{padding:56px 0}
 </style>
 <section class="gal" id="album">
   <div class="w">
+    <div id="vids" hidden></div>
     <div id="albumRoot"></div>
   </div>
 </section>
@@ -175,6 +184,15 @@ const now=Date.now();
 $('state').innerHTML=now<UPLOAD_END.getTime()?'Фото можно добавить <b>до 25 декабря</b> по QR с билета, голосование — до 27 декабря':now<VOTE_END.getTime()?'Голосуйте за лучшее фото — <b>до 27 декабря</b>':'Голосование завершено. Спасибо!';
 $('did').innerHTML=EVENT.did.map(t=>`<li>${esc(t)}</li>`).join('');
 if(EVENT.charity){$('money').hidden=false;$('money').innerHTML=`Деньги переданы: <b>${esc(EVENT.charity)}</b>`}
+// видео над фото (добавляются на странице проверки)
+const vthumb=v=>v.kind==='youtube'?`https://i.ytimg.com/vi/${v.vid}/hqdefault.jpg`:v.kind==='gdrive'?`https://drive.google.com/thumbnail?id=${encodeURIComponent(v.vid)}&sz=w640`:'';
+const videosRow=l=>{const b=$('vids');if(!l||!l.length){b.hidden=true;return}b.hidden=false;
+ b.innerHTML=`<div class="vrow">${l.map((v,i)=>`<button class="vcard" data-v="${i}" aria-label="Смотреть видео">${vthumb(v)?`<img src="${vthumb(v)}" alt="" loading="lazy">`:'<span class="vy">Яндекс Диск</span>'}<span class="vplay">▶</span><span class="vt">${esc(v.title||'Видео')}</span></button>`).join('')}</div>`;
+ b.onclick=e=>{const c=e.target.closest('[data-v]');if(!c)return;const v=l[+c.dataset.v];
+  if(v.kind==='yadisk'){window.open(v.url,'_blank','noopener');return}
+  const src=v.kind==='youtube'?`https://www.youtube-nocookie.com/embed/${v.vid}?autoplay=1&rel=0`:`https://drive.google.com/file/d/${v.vid}/preview`;
+  const m=document.createElement('div');m.className='vmod';m.innerHTML=`<div class="vbox"><button class="vx" aria-label="Закрыть">×</button><iframe src="${src}" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe><a href="${v.url}" target="_blank" rel="noopener">Не открывается? Смотреть по ссылке ↗</a></div>`;
+  const close=()=>m.remove();m.onclick=ev=>{if(ev.target===m||ev.target.closest('.vx'))close()};document.body.appendChild(m)}};
 const winner=(items,on)=>{$('win').style.display=on?'':'none';$('gowin').style.display=on?'':'none';if(!on)return;const box=$('winbox');
   if(EVENT.winner){const w=EVENT.winner;box.innerHTML=`<h2>Лучшее фото вечера</h2><div class="row"><div class="pic"><img src="${thumb(w.id,1600)}" alt="Фото-победитель"><b>★ Победитель</b></div><div><p>Автор фото</p><h3>${esc(w.name)}</h3><p>По голосам учеников LEDGER.</p><span class="prize">Приз: сувенир из Британии + стикер «Лучший фотограф»</span></div></div>`;return}
   const top=items.filter(a=>a.hearts>0).sort((a,b)=>b.hearts-a.hearts).slice(0,3);
@@ -212,7 +230,7 @@ let A=null;
 $('vno').onclick=()=>$('nameq').classList.remove('on');
 $('vgo').onclick=()=>{const v=$('vname');if(!fullName(v.value)){v.style.borderColor='#e8392f';return}setName(v.value);$('nameq').classList.remove('on');toast('Готово! Теперь нажмите ♥ под фото');A&&A.render()};
 $('vname').addEventListener('keydown',e=>{if(e.key==='Enter')$('vgo').click()});
-A=LedgerAlbum($('albumRoot'),{api:API,fast:'photos/',demo,dev,voteEnd:VOTE_END,name:()=>myName,onLoad:winner,onInfo:toast,
+A=LedgerAlbum($('albumRoot'),{api:API,fast:'photos/',demo,dev,voteEnd:VOTE_END,name:()=>myName,onLoad:(items,on,j)=>{winner(items,on);videosRow(j&&j.videos)},onInfo:toast,
  vote:voting()?{line:b=>fullName(myName)?`<div class="vl">♥ Вы голосуете как <b>${esc(myName)}</b>${b.left!==null?` · осталось голосов: <b>${b.left} из ${b.max}</b>`:''} · <button data-rename>изменить</button></div>`:'<div class="vl">♥ Голосуйте за лучшие фото — нажмите на сердечко</div>',
   check:(a,b)=>{if(!fullName(myName)){askName();return 'Сначала напишите имя и фамилию'}if(!a.mine&&b.left===0)return 'Голоса закончились. Снимите голос с другого фото.';return ''},
   send:id=>post({a:'vote',dev,name:myName,id,fp:FP,inc:INC,ua:navigator.userAgent.slice(0,160)}),
