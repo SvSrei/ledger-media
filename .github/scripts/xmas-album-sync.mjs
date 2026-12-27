@@ -40,6 +40,15 @@ const make = async (buf, max, q) => {
   return sharp(data).composite([{ input: mark(info.width, info.height), top: 0, left: 0 }]).jpeg({ quality: q, mozjpeg: true }).toBuffer();
 };
 
+// цвет фото для раскладки: r — доля красного (%), l — средняя яркость (0–255)
+const colour = async file => {
+  const { data, info } = await sharp(file).resize(60, 60, { fit: 'cover' }).removeAlpha().raw().toBuffer({ resolveWithObject: true });
+  let red = 0, light = 0; const n = info.width * info.height, ch = info.channels;
+  for (let i = 0; i < data.length; i += ch) { const r = data[i], g = data[i + 1] ?? r, b = data[i + 2] ?? r, mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+    light += mx; if (mx > 60 && mx === r && (mx - mn) / mx > .43 && Math.abs(g - b) / (mx - mn) < .3) red++; }
+  return { r: Math.round(red / n * 100), l: Math.round(light / n) };
+};
+
 const main = async () => {
   const j = await (await get(API + '?a=album')).json();
   if (!j.ok || !Array.isArray(j.items)) throw new Error('альбом не ответил: ' + JSON.stringify(j).slice(0, 200));
@@ -65,7 +74,8 @@ const main = async () => {
         added++;
       } catch (e) { failed++; console.log('не скопировалось', it.id, e.message); continue; }
     }
-    items.push({ id: it.id, name: it.name, t: it.t, ts: it.ts, v: had.has(it.id) ? had.get(it.id).v || 1 : (old.items.find(x => x.id === it.id) ? MARKV : 1) });
+    const was = had.get(it.id), c = was && was.r !== undefined ? { r: was.r, l: was.l } : await colour(small).catch(() => ({}));
+    items.push({ ...c, id: it.id, name: it.name, t: it.t, ts: it.ts, v: had.has(it.id) ? had.get(it.id).v || 1 : (old.items.find(x => x.id === it.id) ? MARKV : 1) });
   }
   // фото, которые убрали из альбома, убираем и с GitHub
   const keep = new Set(items.map(x => x.id)); let removed = 0;

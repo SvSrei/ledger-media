@@ -24,6 +24,10 @@
 .la-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:4px}
 @media(min-width:700px){.la-grid{grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:5px}}
 .la-grid .la-hrt{right:4px;bottom:4px;min-height:27px;padding:2px 7px;font-size:12px;gap:3px}.la-grid .la-hrt svg{width:14px;height:14px}
+.la-lay{min-height:34px;padding:4px 30px 4px 12px;border-radius:22px;border:1.5px solid var(--la-ink);color:var(--la-ink);font:700 13px Montserrat,sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23141414'/%3E%3C/svg%3E") no-repeat right 12px center/9px}
+@media(max-width:700px){.la-lay{font-size:16px}}
+.la-tree{display:flex;flex-direction:column;align-items:center;gap:4px}.la-tree>div{display:flex;gap:4px}.la-tree .la-cell{width:var(--s)}
+.la-tree .la-ph{border-radius:6px}.la-tree.sm .la-hrt{display:none}
 .la-head{text-align:center;margin:18px 0 16px;color:var(--la-ink)}
 .la-head b{display:block;font:700 clamp(56px,11vw,104px)/1 'Playfair Display',Georgia,serif;color:var(--la-red);font-variant-numeric:lining-nums}
 .la-head span{display:block;margin-top:4px;font:italic 600 clamp(19px,3.4vw,30px)/1.25 'Playfair Display',Georgia,serif}
@@ -89,6 +93,7 @@
 <div class="la-tools">
  <div class="la-seg" role="group" aria-label="Порядок"><button data-sort="top">Лучшие</button><button data-sort="mix">Вперемешку</button><button data-sort="new">По порядку</button></div>
  <div class="la-seg" role="group" aria-label="Вид"><button data-view="grid" aria-label="Сеткой">${ICO.grid}</button><button data-view="feed" aria-label="Лентой">${ICO.feed}</button></div>
+ <select class="la-lay" data-lay aria-label="Раскладка фото"><option value="chess">Шахматка</option><option value="colour">По цвету</option><option value="tree">Ёлка</option><option value="mix">Вперемешку</option></select>
  <button class="la-btn" data-authors aria-expanded="false">Авторы <b data-count></b> ▾</button>
  <button class="la-btn red" data-play>▶ Слайд-шоу</button>
 </div>
@@ -109,10 +114,32 @@
     document.body.append(lb);
 
     // копии на GitHub (с водяным знаком) грузятся быстрее; пока фото не скопировано — берём из Google Диска
-    let gh = {};
+    let gh = {}, col = {};
+    // раскладка сетки: шахматка (красные кадры через клетку), по цвету, ёлкой или вперемешку
+    let lay = ls('ledger-layout'); if (!['chess', 'colour', 'tree', 'mix'].includes(lay)) lay = 'chess';
+    const RED = 22, isRed = a => (col[a.id] || [0])[0] > RED;
+    const width = () => $('[data-body]').clientWidth || root.clientWidth || 360;
+    const cols = () => { const big = matchMedia('(min-width:700px)').matches, m = big ? 130 : 82, g = big ? 5 : 4; return Math.max(1, Math.floor((width() + g) / (m + g))); };
+    const chess = (l, hot) => {
+      const n = l.length, c = cols(), from = Math.ceil(n * 0.4), black = []; for (let i = 0; i < n; i++) if ((Math.floor(i / c) + i % c) % 2 === 0) black.push(i);
+      const red = l.filter(isRed), rest = l.filter(a => !isRed(a)), k = Math.min(red.length, black.length), at = new Set(); for (let i = 0; i < k; i++) at.add(black[Math.floor(i * black.length / k)]);
+      // любимые фото, как и раньше, не попадают в первые 40% альбома
+      const take = (q, i) => { const j = i < from ? q.findIndex(a => !hot.has(a.id)) : 0; return j < 0 || !q.length ? null : q.splice(j, 1)[0]; };
+      return Array.from({ length: n }, (_, i) => { const [a, b] = at.has(i) ? [red, rest] : [rest, red]; return take(a, i) || take(b, i) || (a.length ? a : b).shift(); });
+    };
+    // ряды ёлки: три яруса и ствол, ровно на n фото
+    const treeRows = n => {
+      const max = matchMedia('(min-width:700px)').matches ? 17 : 9; if (n < 12) { const r = []; let w = 1; while (n > 0) { r.push(Math.min(w, n)); n -= w; w += 2; if (w > max) w = max; } return r; }
+      const t = max > 9 ? 4 : 3, left = n - 2 * t; let best = null;
+      for (let h = 6; h <= 60; h++) for (let w = 3; w <= max; w++) { const r = Array.from({ length: h }, (_, i) => { const p = i / h * 3, k = Math.floor(p), u = (i - Math.ceil(k * h / 3)) / Math.max(1, h / 3 - 1); return Math.max(1, Math.round(w * (.06 + .22 * k + Math.min(1, u) * (.42 + .04 * k)))); });
+          const s = r.reduce((x, y) => x + y, 0), cost = Math.abs(s - left) + Math.abs(h / w - 1) * 14; if (Math.abs(s - left) <= h && (!best || cost < best.cost)) best = { r, cost, s }; }
+      if (!best) { const r = []; for (let m = n; m > 0; m -= max) r.push(Math.min(max, m)); return r.reverse(); }
+      let d = left - best.s; for (let i = best.r.length - 1; d; i = (i + best.r.length - 1) % best.r.length) { if (d > 0 && best.r[i] < max) { best.r[i]++; d--; } else if (d < 0 && best.r[i] > 1) { best.r[i]--; d++; } }
+      return best.r.concat(t, t);
+    };
     const src = (a, w) => a.demo ? a.demoSrc : gh[a.id] ? `${o.fast}${w <= 600 ? 't/' : ''}${a.id}.jpg?v=${gh[a.id]}` : `https://drive.google.com/thumbnail?id=${encodeURIComponent(a.id)}&sz=w${w}`;
     const rank = (a, b) => (b.hearts - a.hearts) || (a.ts - b.ts);
-    const shown = () => { let l = picked.size ? items.filter(a => picked.has(a.name)) : items.slice(); l.forEach(a => { if (rnd[a.id] === undefined) rnd[a.id] = Math.random(); });
+    const shown = plain => { let l = picked.size ? items.filter(a => picked.has(a.name)) : items.slice(); l.forEach(a => { if (rnd[a.id] === undefined) rnd[a.id] = Math.random(); });
       if (sort === 'mix') {
         // вперемешку, но самые любимые фото (верхние ~20% по сердечкам) — не в начале, а с 40% списка и ниже, чтобы смотрели всё
         const k = Math.ceil(l.length * 0.2);
@@ -121,6 +148,10 @@
         const n = l.length, from = Math.ceil(n * 0.4);
         l.filter(a => hot.has(a.id)).map(a => ({ a, at: from + Math.floor(((rnd[a.id] * 7919) % 1) * (n - from)) }))
           .sort((x, y) => x.at - y.at).forEach(x => out.splice(Math.min(x.at, out.length), 0, x.a));
+        if (plain !== true && view === 'grid') {
+          if (lay === 'chess') return chess(out, hot);
+          if (lay === 'colour') return out.sort((a, b) => { const x = col[a.id] || [0, 0], y = col[b.id] || [0, 0], p = x[0] > RED, q = y[0] > RED; return p !== q ? (p ? -1 : 1) : p ? y[0] - x[0] : y[1] - x[1]; });
+        }
         return out; }
       // «Лучшие»: больше сердечек — выше; при равном числе (и у всех без голосов) — вперемешку, у каждого свой порядок
       return sort === 'top' ? l.sort((a, b) => (b.hearts - a.hearts) || (rnd[a.id] - rnd[b.id])) : l.sort((a, b) => a.ts - b.ts); };
@@ -137,11 +168,15 @@
       $('[data-count]').textContent = picked.size ? picked.size : 'все';
       $('[data-sel]').innerHTML = [...picked].map(n => `<button data-un="${esc(n)}" aria-label="Убрать ${esc(n)}">${esc(n)} ×</button>`).join('');
       if (o.vote) $('[data-vote]').innerHTML = o.vote.line(budget);
+      $('[data-lay]').hidden = view !== 'grid' || sort !== 'mix'; $('[data-lay]').value = lay;
       const list = shown(), t3 = top3(), body = $('[data-body]'); drawHead(list.length);
       if (!items.length) { body.innerHTML = ''; return; }
       if (view === 'grid') {
         const before = {}; body.querySelectorAll('.la-cell').forEach(e => before[e.dataset.id] = e.getBoundingClientRect());
-        body.innerHTML = `<div class="la-grid">${list.map((a, i) => `<div class="la-cell" data-id="${esc(a.id)}"><button class="la-ph" data-open="${i}" aria-label="Открыть фото ${i + 1}">${img(a, 320)}</button>${sort === 'top' && t3.includes(a.id) ? `<b class="la-medal">${t3.indexOf(a.id) + 1}</b>` : ''}${heart(a, a.id === popId)}</div>`).join('')}</div>`;
+        const cells = list.map((a, i) => `<div class="la-cell" data-id="${esc(a.id)}"><button class="la-ph" data-open="${i}" aria-label="Открыть фото ${i + 1}">${img(a, 320)}</button>${sort === 'top' && t3.includes(a.id) ? `<b class="la-medal">${t3.indexOf(a.id) + 1}</b>` : ''}${heart(a, a.id === popId)}</div>`);
+        if (lay === 'tree' && sort === 'mix') { const rows = treeRows(cells.length), w = Math.max(...rows), s = Math.min(100, Math.floor((width() - 4 * (w - 1)) / w)); let i = 0;
+          body.innerHTML = `<div class="la-tree${s < 62 ? ' sm' : ''}" style="--s:${s}px">${rows.map(n => `<div>${cells.slice(i, i += n).join('')}</div>`).join('')}</div>`;
+        } else body.innerHTML = `<div class="la-grid">${cells.join('')}</div>`;
         body.querySelectorAll('.la-cell').forEach(e => { const r0 = before[e.dataset.id]; if (!r0 || !e.animate) return; const r1 = e.getBoundingClientRect(); const dx = r0.left - r1.left, dy = r0.top - r1.top;
           if (dx || dy) e.animate([{ transform: `translate(${dx}px,${dy}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(.2,.8,.2,1)' }); });
       } else {
@@ -215,7 +250,7 @@
       if (t.closest('[data-clear]')) { picked.clear(); drawList(); render(); return; }
       const u = t.closest('[data-un]'); if (u) { picked.delete(u.dataset.un); render(); return; }
       if (t.closest('[data-play]')) { if (!shown().length) return;
-        const go = () => window.LedgerShow({ list: shown(), src, fix });
+        const go = () => window.LedgerShow({ list: shown(true), src, fix });
         if (window.LedgerShow) return go();
         const sc = document.createElement('script'); sc.src = 'show.js?v=1'; sc.onload = go; sc.onerror = play; document.head.append(sc); return; }
       const fd = t.closest('[data-feed]'); if (fd) { const f = $('.la-feed'); f.scrollBy({ left: f.clientWidth * .8 * +fd.dataset.feed, behavior: 'smooth' }); return; }
@@ -223,7 +258,7 @@
       const op = t.closest('[data-open]'); if (op) { const f = $('.la-feed'); if (f && f.dataset.moved) return; open(+op.dataset.open); return; }
       if (o.vote && o.vote.click) o.vote.click(e, render);
     });
-    root.addEventListener('change', e => { if (e.target.matches('[data-list] input')) { e.target.checked ? picked.add(e.target.value) : picked.delete(e.target.value); render(); } });
+    root.addEventListener('change', e => { if (e.target.matches('[data-lay]')) { lay = e.target.value; ls('ledger-layout', lay); render(); return; } if (e.target.matches('[data-list] input')) { e.target.checked ? picked.add(e.target.value) : picked.delete(e.target.value); render(); } });
     root.addEventListener('input', e => { if (e.target.matches('[data-q]')) { q = e.target.value.trim().toLowerCase(); drawList(); } });
 
     // ---------- данные ----------
@@ -239,13 +274,14 @@
       if (!items.length) try { const c = JSON.parse(localStorage.getItem('ledger-album-v1') || 'null'); if (c && c.length) { items = c.map(x => ({ id: x[0], name: x[1], t: x[2], ts: x[3], hearts: x[4] || 0, mine: false })); render(); } } catch (e) {}
       // сначала — мгновенный список с GitHub, потом сердечки и свежие фото с сервера
       if (o.fast) try { const g = await (await fetch(o.fast + 'photos.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })).json();
-        gh = {}; (g.items || []).forEach(x => { gh[x.id] = x.v || 1; });
-        if (g.items && g.items.length && (!items.length || items.length < g.items.length)) { items = g.items.map(x => ({ id: x.id, name: x.name, t: x.t, ts: x.ts, hearts: 0, mine: false })); render(); } } catch (e) {}
+        gh = {}; (g.items || []).forEach(x => { gh[x.id] = x.v || 1; if (x.r !== undefined) col[x.id] = [x.r, x.l]; });
+        if (g.items && g.items.length && (!items.length || items.length < g.items.length)) { items = g.items.map(x => ({ id: x.id, name: x.name, t: x.t, ts: x.ts, hearts: 0, mine: false })); } if (items.length) render(); } catch (e) {}
       try { const j = await (await fetch(o.api + '?a=album&dev=' + encodeURIComponent(o.dev || '') + '&name=' + encodeURIComponent(o.name ? o.name() : ''))).json();
         if (j.ok) { try { localStorage.setItem('ledger-album-v1', JSON.stringify(j.items.map(a => [a.id, a.name, a.t, a.ts, a.hearts]))); } catch (e) {}
           const was = rankOn; rankOn = !!j.rank; if (!rankOn) sort = 'mix'; else if (!was) sort = 'top';
           items = j.items; budget = { left: j.left, max: j.max }; render(); o.onLoad && o.onLoad(items, rankOn, j); } } catch (e) {}
     };
+    let lw = 0; addEventListener('resize', () => { clearTimeout(lw); lw = setTimeout(() => { if (view === 'grid' && root._w !== innerWidth) { root._w = innerWidth; render(); } }, 200); }); root._w = innerWidth;
     load();
     return { reload: load, render, items: () => items, top: () => items.slice().sort(rank) };
   };
