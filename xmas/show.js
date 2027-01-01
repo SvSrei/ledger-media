@@ -2,7 +2,7 @@
    LedgerShow({ list, src(a, w), fix(img, a), start }) — грузится из album.js только при нажатии на ▶ */
 (function () {
   const CSS = `
-.ls{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,#1b4a33 0,#0d2419 55%,#06120c 100%);color:#fff;overflow:hidden;font:600 14px Montserrat,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
+.ls{position:fixed;inset:0;z-index:90;background:radial-gradient(ellipse at 50% 40%,var(--show-a,#1b4a33) 0,var(--show-b,#0d2419) 55%,var(--show-c,#06120c) 100%);color:#fff;overflow:hidden;font:600 14px Montserrat,system-ui,sans-serif;user-select:none;-webkit-user-select:none;touch-action:none}
 .ls-stage{position:absolute;inset:0;overflow:hidden;perspective:1100px;transition:opacity .35s}
 .ls-w{position:absolute;left:50%;top:50%;width:0;height:0;transform-style:preserve-3d}
 .ls-c{position:absolute;left:0;top:0;border:0;padding:0;border-radius:8px;overflow:hidden;background:#24513a;cursor:pointer;will-change:transform,opacity;box-shadow:0 6px 18px rgba(0,0,0,.35)}

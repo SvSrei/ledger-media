@@ -24,6 +24,7 @@ jobs:
           sparse-checkout: |
             .github
             xmas/photos
+            events
       - uses: actions/setup-node@v4
         with:
           node-version: 20
@@ -54,5 +55,16 @@ jobs:
           if [ -d xmas/videos ]; then git add --sparse xmas/videos; fi
           if git diff --cached --quiet; then echo "видео без изменений"; exit 0; fi
           git commit -q -m "xmas: видео альбома"
+          for i in 1 2 3; do git pull --rebase --quiet origin main && git push --quiet origin HEAD:main && exit 0; sleep 5; done
+          exit 1
+      - name: Copy constructor events
+        if: always()
+        run: |
+          node .github/scripts/events-sync.mjs
+          git config user.name "ledger-album-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for d in events events-video; do if [ -d $d ]; then git add --sparse $d; fi; done
+          if git diff --cached --quiet; then echo "мероприятия без изменений"; exit 0; fi
+          git commit -q -m "events: фото и видео мероприятий"
           for i in 1 2 3; do git pull --rebase --quiet origin main && git push --quiet origin HEAD:main && exit 0; sleep 5; done
           exit 1

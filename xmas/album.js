@@ -1,9 +1,11 @@
 /* LEDGER Christmas Eve — альбом фото (общий для страницы билета и галереи).
    LedgerAlbum(root, opts) — рисует панель, сетку/ленту, просмотр на весь экран и слайд-шоу.
+   Для других мероприятий: base (папка со show.js), vbase (папка видео), key (память телефона), head (надпись под числом), q (доп. параметры запроса)
    opts: api, demo, dev, voteEnd (Date), name(): string, setName(v), nameOk(v), sameName(a,b), fx(kind), burst(x,y,n), onInfo(text) */
 (function () {
   const STYLE = `
 .la{--la-ink:#141414;--la-soft:#5c574f;--la-red:#e8392f;--la-line:#ddd5c6}
+.la [hidden]{display:none!important}
 .la-tools{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 10px}
 .la-seg{display:flex;border:1.5px solid var(--la-ink);border-radius:22px;overflow:hidden}
 .la-seg button{min-height:42px;padding:6px 14px;border:0;background:#fff;color:var(--la-ink);font:600 14px Montserrat,sans-serif;cursor:pointer;transition:background .2s,color .2s}
@@ -28,13 +30,13 @@
 @media(max-width:700px){.la-lay{font-size:16px}}
 .la-tree{display:flex;flex-direction:column;align-items:center;gap:4px}.la-tree>div{display:flex;gap:4px}.la-tree .la-cell{width:var(--s)}
 .la-tree .la-ph{border-radius:6px}.la-tree.sm .la-hrt{display:none}.la-tree.sm .la-medal{width:18px;height:18px;font-size:10px;left:2px;top:2px}
-.la-head.la-vhero{position:relative;width:100vw;margin:-10px 0 14px calc(50% - 50vw);height:min(66vh,620px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 16px 30px;overflow:hidden;background:#0d2419;color:#fff;cursor:pointer}
+.la-head.la-vhero{position:relative;width:100vw;margin:-10px 0 14px calc(50% - 50vw);height:min(66vh,620px);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding:0 16px 30px;overflow:hidden;background:var(--show-b,#0d2419);color:#fff;cursor:pointer}
 .la-vhero>.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 62%}
 .la-vhero::after{content:'';position:absolute;inset:0;background:linear-gradient(rgba(6,18,12,.1) 20%,rgba(6,18,12,.5) 55%,rgba(6,18,12,.92))}
 .la-vhero>:not(.bg){position:relative;z-index:1}.la-head.la-vhero b{color:#fff}
 .la-head .la-vgo{display:none}.la-head.la-vhero .la-vgo{display:inline-flex;align-items:center;min-height:50px;margin-top:16px;padding:0 24px;border:0;border-radius:25px;background:var(--la-red);color:#fff;font:800 16px Montserrat,sans-serif;cursor:pointer}
 @media(max-width:700px){.la-head.la-vhero{height:min(56vh,460px);padding-bottom:20px}}
-.la-vt{position:relative;border:0;padding:0;border-radius:8px;overflow:hidden;background:#0d2419;cursor:pointer;display:block}
+.la-vt{position:relative;border:0;padding:0;border-radius:8px;overflow:hidden;background:var(--show-b,#0d2419);cursor:pointer;display:block}
 .la-vt .bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .la-vt i{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:54px;height:54px;border-radius:50%;background:rgba(232,57,47,.94);color:#fff;display:grid;place-items:center;font:20px/1 sans-serif;padding-left:4px}
 .la-vt span{position:absolute;left:0;right:0;bottom:0;padding:26px 10px 8px;color:#fff;font:700 13px/1.3 Montserrat,sans-serif;text-align:left;background:linear-gradient(transparent,rgba(0,0,0,.75))}
@@ -96,6 +98,7 @@
   window.LedgerAlbum = function (root, o) {
     if (!document.getElementById('la-css')) { const st = document.createElement('style'); st.id = 'la-css'; st.textContent = STYLE; document.head.append(st); }
     const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
+    const KEY = o.key || 'ledger-album-v2';
     const voting = () => !!o.voteEnd && Date.now() < o.voteEnd.getTime();
     let items = [], sort = 'mix', rankOn = false, known = false, touched = false, rnd = {}, picked = new Set(), budget = { left: null, max: null }, q = '';
     let view = ls('ledger-view2') || 'grid';   // при первом просмотре — сеткой
@@ -112,10 +115,10 @@
  <div class="la-pf"><button class="la-btn" data-clear>Показать всех</button><button class="la-btn" data-done style="background:#141414;color:#fff">Готово</button></div></div>
 <div class="la-sel" data-sel></div>
 <div data-body></div>`;
-    const $ = s => root.querySelector(s);
+    const $ = s => root.querySelector(s); root.querySelector('.la-tools').hidden = true;
     // надпись наверху: сколько фото в альбоме
     const plural = n => { const a = n % 100, b = n % 10; return a > 10 && a < 20 ? 'фотографий' : b === 1 ? 'фотография' : b > 1 && b < 5 ? 'фотографии' : 'фотографий'; };
-    const drawHead = n => { const h = $('[data-head]'); h.hidden = !items.length; h.querySelector('b').textContent = n; h.querySelector('b+span').textContent = picked.size ? `${plural(n)} выбранных авторов` : `${plural(n)} нашего рождественского вечера`; };
+    const drawHead = n => { const h = $('[data-head]'); h.hidden = !items.length && !vids.length; h.querySelector('b').textContent = n || ''; h.querySelector('b+span').hidden = !n; root.querySelector('.la-tools').hidden = !items.length; h.querySelector('b+span').textContent = picked.size ? `${plural(n)} выбранных авторов` : `${plural(n)} ${o.head || 'нашего рождественского вечера'}`; };
     // миниатюра не открылась (Google не успел её сделать или отказал) — пробуем другие адреса той же фотографии
     const fix = (im, a) => { const n = im._n = (im._n || 0) + 1, id = encodeURIComponent(a.id), u = [`https://lh3.googleusercontent.com/d/${id}=w400`, `https://drive.google.com/thumbnail?id=${id}&sz=w400`, `${o.fast}t/${a.id}.jpg`, `https://drive.google.com/thumbnail?id=${id}&sz=w401`][n - 1];
       if (u && !a.demo) setTimeout(() => { im.src = u; }, n === 1 ? 0 : n * 1200 + Math.random() * 1500); };
@@ -126,8 +129,9 @@
 
     // копии на GitHub (с водяным знаком) грузятся быстрее; пока фото не скопировано — берём из Google Диска
     // видео: первое в списке — в шапке альбома, остальные — плитками 2×2 среди фото
+    const VB = o.vbase || 'videos/';
     let vids = [], copies = {}, heroId = null;
-    const vbg = v => copies[v.id] ? `<video class="bg" src="videos/${esc(v.id)}-loop.mp4" poster="videos/${esc(v.id)}.jpg" muted loop playsinline preload="none"></video>` : o.video && o.video.thumb(v) ? `<img class="bg" src="${esc(o.video.thumb(v))}" alt="">` : '';
+    const vbg = v => copies[v.id] ? `<video class="bg" src="${VB}${esc(v.id)}-loop.mp4" poster="${VB}${esc(v.id)}.jpg" muted loop playsinline preload="none"></video>` : o.video && o.video.thumb(v) ? `<img class="bg" src="${esc(o.video.thumb(v))}" alt="">` : '';
     const vtime = v => { const d = copies[v.id] && copies[v.id].d; return d ? ` · ${Math.floor(d / 60)}:${String(d % 60).padStart(2, '0')}` : ''; };
     const vtile = (v, st) => `<button class="la-vt" data-video="${esc(v.id)}" style="${st || ''}" aria-label="Смотреть видео: ${esc(v.title || 'с вечера')}">${vbg(v)}<i>▶</i><span>${esc(v.title || 'Видео')}${vtime(v)}</span></button>`;
     const calm = matchMedia('(prefers-reduced-motion:reduce)').matches;
@@ -198,7 +202,7 @@
       if (o.vote) $('[data-vote]').innerHTML = o.vote.line(budget);
       $('[data-lay]').hidden = view !== 'grid' || sort !== 'mix'; $('[data-lay]').value = lay;
       const list = shown(), t3 = top3(), body = $('[data-body]'); drawHead(list.length); drawHero();
-      if (!items.length) { body.innerHTML = ''; return; }
+      if (!items.length) { body.innerHTML = tiles().length ? `<div class="la-vrow">${tiles().map(v => vtile(v)).join('')}</div>` : ''; watch(); return; }
       if (view !== 'feed') {
         const before = {}; body.querySelectorAll('.la-cell').forEach(e => before[e.dataset.id] = e.getBoundingClientRect());
         const cells = list.map((a, i) => `<div class="la-cell" data-id="${esc(a.id)}"><button class="la-ph" data-open="${i}" aria-label="Открыть фото ${i + 1}">${img(a, 320)}</button>${sort === 'top' && t3.includes(a.id) ? `<b class="la-medal">${t3.indexOf(a.id) + 1}</b>` : ''}${heart(a, a.id === popId)}</div>`);
@@ -284,7 +288,7 @@
       if (t.closest('[data-play]')) { if (!shown().length) return;
         const go = () => window.LedgerShow({ list: shown(true), src, fix });
         if (window.LedgerShow) return go();
-        const sc = document.createElement('script'); sc.src = 'show.js?v=1'; sc.onload = go; sc.onerror = play; document.head.append(sc); return; }
+        const sc = document.createElement('script'); sc.src = (o.base || '') + 'show.js?v=2'; sc.onload = go; sc.onerror = play; document.head.append(sc); return; }
       const fd = t.closest('[data-feed]'); if (fd) { const f = $('.la-feed'); f.scrollBy({ left: f.clientWidth * .8 * +fd.dataset.feed, behavior: 'smooth' }); return; }
       const h = t.closest('[data-like]'); if (h) { like(h.dataset.like); return; }
       const op = t.closest('[data-open]'); if (op) { const f = $('.la-feed'); if (f && f.dataset.moved) return; open(+op.dataset.open); return; }
@@ -305,7 +309,7 @@
       // порядок известен до ответа сервера: рейтинг и сердечки лежат в копии на GitHub и в памяти телефона, поэтому фото не прыгают
       const setRank = on => { if (on !== rankOn || !known) { if (!on) sort = 'mix'; else if (!touched) sort = 'top'; } rankOn = on; known = true; };
       let at = 0;
-      if (!items.length) try { const c = JSON.parse(localStorage.getItem('ledger-album-v2') || 'null'); if (c && c.items.length) { at = c.at; setRank(c.rank); if (o.video) { copies = c.copies || {}; vids = c.videos || []; } items = c.items.map(x => ({ id: x[0], name: x[1], t: x[2], ts: x[3], hearts: x[4] || 0, mine: false })); render(); } } catch (e) {}
+      if (!items.length) try { const c = JSON.parse(localStorage.getItem(KEY) || 'null'); if (c && c.items.length) { at = c.at; setRank(c.rank); if (o.video) { copies = c.copies || {}; vids = c.videos || []; } items = c.items.map(x => ({ id: x[0], name: x[1], t: x[2], ts: x[3], hearts: x[4] || 0, mine: false })); render(); } } catch (e) {}
       const vlist = o.video && o.fast ? fetch(o.fast + 'videos.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' }).then(r => r.json()).catch(() => null) : null;
       // сначала — мгновенный список с GitHub, потом свежие сердечки и фото с сервера
       if (o.fast) try { const g = await (await fetch(o.fast + 'photos.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })).json(), gi = g.items || [], newer = Date.parse(g.updated) > at;
@@ -315,8 +319,8 @@
         if (gi.length && (newer || !items.length)) items = gi.map(x => ({ id: x.id, name: x.name, t: x.t, ts: x.ts, hearts: x.h || 0, mine: false }));
         if (items.length) render(); } catch (e) {}
       if (vlist && !Object.keys(copies).length) { const vl = await vlist; if (vl && vl.items) copies = Object.fromEntries(vl.items.map(x => [x.id, x])); }
-      try { const j = await (await fetch(o.api + '?a=album&dev=' + encodeURIComponent(o.dev || '') + '&name=' + encodeURIComponent(o.name ? o.name() : ''))).json();
-        if (j.ok) { if (o.video) vids = j.videos || []; try { localStorage.setItem('ledger-album-v2', JSON.stringify({ at: Date.now(), rank: !!j.rank, videos: vids, copies, items: j.items.map(a => [a.id, a.name, a.t, a.ts, a.hearts]) })); localStorage.removeItem('ledger-album-v1'); } catch (e) {}
+      try { const j = await (await fetch(o.api + '?a=album' + (o.q || '') + '&dev=' + encodeURIComponent(o.dev || '') + '&name=' + encodeURIComponent(o.name ? o.name() : ''))).json();
+        if (j.ok) { if (o.video) vids = j.videos || []; try { localStorage.setItem(KEY, JSON.stringify({ at: Date.now(), rank: !!j.rank, videos: vids, copies, items: j.items.map(a => [a.id, a.name, a.t, a.ts, a.hearts]) })); localStorage.removeItem('ledger-album-v1'); } catch (e) {}
           setRank(!!j.rank);
           items = j.items; budget = { left: j.left, max: j.max }; render(); o.onLoad && o.onLoad(items, rankOn, j); } } catch (e) {}
     };

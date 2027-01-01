@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>LEDGER · мероприятие</title>
+<link rel="stylesheet" href="style.css?v=1">
+<style>
+.wrap{max-width:1600px;margin:0 auto;padding:10px 10px 40px}
+.intro{background:var(--dark);color:#fff;text-align:center;padding:56px 20px 48px}.intro h1{font-size:clamp(40px,8vw,84px)}.intro p{margin:14px 0 0;color:var(--soft);font-size:18px}.intro .btn{margin-top:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px 12px 4px}
+.prog{background:var(--paper);padding:44px 20px}.prog>div{max-width:760px;margin:0 auto}.prog h2{font-size:34px;margin-bottom:18px}.prog dl{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;margin:0}.prog dt{font-weight:800;font-variant-numeric:tabular-nums}.prog dd{margin:0}
+.con{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+.la{--la-red:var(--acc)!important}.la-head b{color:var(--dark)!important}.la-head.la-vhero b{color:#fff!important}.la-vhero .la-vgo{color:var(--onacc)!important}
+.la-tools{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.la-tools>*{flex:none}.la-seg button,.la-btn{min-height:38px!important;font-size:13px!important}.la [data-play]{display:none!important}
+.vl{font-size:14px;color:var(--mut);margin:8px 0}.vl b{color:var(--ink)}.vl button{border:0;background:none;text-decoration:underline;padding:4px}
+.win{background:var(--dark);color:#fff;padding:44px 20px}.win>div{max-width:1100px;margin:0 auto}.win h2{font-size:34px}.win p{color:var(--soft)}.t3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.t3 div{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--dark2)}.t3 img{width:100%;height:100%;object-fit:cover}.t3 span{position:absolute;inset:auto 0 0;padding:26px 10px 8px;font-size:13px;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.8))}
+footer{background:var(--dark);color:var(--soft);text-align:center;padding:26px 20px calc(26px + env(safe-area-inset-bottom));font-size:14px}footer a{color:#fff}
+</style></head><body>
+<header class="top"><div><a class="t" href="#"><b>LEDGER</b><span id="ttl"></span></a><button class="btn a" id="play" hidden>▶ Показ</button></div></header>
+<section class="intro" id="intro" hidden><h1 id="h1"></h1><p id="sub"></p></section>
+<div class="row" id="acts"></div>
+<div class="wrap"><div id="root"></div></div>
+<section class="win" id="win" hidden><div><h2>Фото-конкурс</h2><p id="wp"></p><div class="t3" id="t3"></div></div></section>
+<section class="prog" id="prog" hidden><div></div></section>
+<footer>LEDGER school · <a href="https://ledger-school.com">ledger-school.com</a></footer>
+<script src="config.js"></script><script src="common.js?v=1"></script><script src="../xmas/album.js?v=0101d"></script>
+<script>{
+const {$,esc,Q}=L,slug=(Q.get('e')||'').toLowerCase();let E=null,A=null;
+const fp=[screen.width,screen.height,devicePixelRatio,navigator.hardwareConcurrency,navigator.language,navigator.userAgent].join('|').split('').reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261).toString(36);
+const askName=then=>{const o=document.createElement('div');o.className='ov';o.innerHTML='<div role="dialog" aria-label="Как вас зовут"><h2 style="font-size:26px;margin-bottom:12px">Как вас зовут?</h2><input class="inp" placeholder="Имя и фамилия" autocomplete="name"><button class="btn a" style="width:100%;margin-top:10px">Голосовать</button></div>';document.body.append(o);const i=o.querySelector('input');i.value=L.name();i.focus();const go=()=>{if(!L.full(i.value)){L.toast('Нужны имя и фамилия');return}L.name(i.value);o.remove();then&&then()};o.querySelector('button').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go();if(e.key==='Escape')o.remove()};o.onclick=e=>{if(e.target===o)o.remove()}};
+const voting=()=>E.on.vote&&Date.now()<L.time(E.voteEnd);
+const paint=()=>{document.title=E.title+' — LEDGER school';L.theme(E.theme);$('ttl').textContent=E.title;$('h1').textContent=E.title;$('sub').textContent=[L.day(E.date),E.time,E.place].filter(Boolean).join(' · ');
+  const t=Date.now(),up=L.ls('ev-up-'+E.slug),open=t>=L.time(E.upFrom)&&t<L.time(E.upEnd);
+  $('acts').innerHTML=(up&&open?`<a class="btn a" href="${esc(up)}">＋ Добавить фото и видео</a>`:'')+(E.mission?`<a class="btn" href="mission.html?e=${E.slug}">${esc(E.mission.title||'Секретная миссия')} →</a>`:'');
+  const p=$('prog'),c=E.contacts||{};p.hidden=!E.on.program||!(E.program.length||c.tg||c.phone);if(!p.hidden)p.firstChild.innerHTML=(E.program.length?`<h2>Программа</h2><dl>${E.program.map(x=>`<dt>${esc(x.t)}</dt><dd>${esc(x.x)}</dd>`).join('')}</dl>`:'')+`<div class="con">${c.tg?`<a class="btn" href="https://t.me/${esc(c.tg.replace(/^@|^https?:\/\/t\.me\//,''))}">Telegram</a>`:''}${c.phone?`<a class="btn" href="tel:${esc(c.phone.replace(/[^+\d]/g,''))}">${esc(c.phone)}</a>`:''}</div>`};
+const empty=n=>{$('intro').hidden=!!n;$('root').hidden=!n;$('play').hidden=!(A&&A.items().length)};
+const win=(l,on)=>{const t=l.filter(a=>a.hearts>0).sort((a,b)=>b.hearts-a.hearts||a.ts-b.ts).slice(0,3);$('win').hidden=!on||!t.length;if($('win').hidden)return;$('wp').textContent=voting()?'Голосование идёт до '+L.until(E.voteEnd)+'.':'Голосование завершено.';$('t3').innerHTML=t.map((a,i)=>`<div><img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(a.id)}&sz=w600" alt=""><span>${i+1} место · ${esc(a.name)} · ♥ ${a.hearts}</span></div>`).join('')};
+const start=()=>{const d=`data/${slug}/`,vb=`../events-video/${slug}/`;
+ A=LedgerAlbum($('root'),{api:L.API,q:'&e='+slug,fast:d,base:'../xmas/',vbase:vb,key:'ev-album-'+slug,head:E.head||('с праздника «'+E.title+'»'),dev:L.dev,voteEnd:new Date(L.time(E.voteEnd)),name:L.name,onInfo:L.toast,video:{thumb:L.thumb,open:(v,c)=>L.openVideo(v,c,vb)},
+  onLoad:(l,on,j)=>{if(j&&j.event){E=j.event;L.ls('ev-'+slug,JSON.stringify(E));paint()}empty(l.length||(j&&j.videos&&j.videos.length));win(l,on)},
+  vote:voting()?{line:b=>L.full(L.name())?`<div class="vl">♥ Вы голосуете как <b>${esc(L.name())}</b>${b.left!==null?` · осталось: <b>${b.left} из ${b.max}</b>`:''} <button data-rename>изменить</button></div>`:'<div class="vl">♥ Голосуйте за лучшие фото — нажмите на сердечко</div>',
+   check:(a,b)=>{if(!L.full(L.name())){askName(()=>A.render());return 'Сначала напишите имя'}return !a.mine&&b.left===0?'Голоса закончились. Снимите голос с другого фото.':''},
+   send:id=>L.post({a:'vote',e:slug,dev:L.dev,name:L.name(),id,fp}),err:j=>({own:'За своё фото голосовать нельзя.',budget:'Голоса закончились.',closed:'Голосование закончилось.'})[j.error]||'Не получилось, попробуйте ещё раз.',click:(e)=>{if(e.target.closest('[data-rename]'))askName(()=>A.render())}}:null});
+ $('play').onclick=()=>{const b=document.querySelector('#root [data-play]');b&&b.click()}};
+(async()=>{if(!slug)return L.fail('LEDGER события','Откройте страницу по ссылке мероприятия.');if(!L.API)return L.fail('Скоро','Страница ещё готовится.');
+ try{E=JSON.parse(L.ls('ev-'+slug))}catch(e){}
+ if(!E){let j;try{j=await L.get({a:'event',e:slug})}catch(e){return L.fail('Нет связи','Проверьте интернет и обновите страницу.')}if(!j.ok)return L.fail('Такой страницы нет','Проверьте ссылку.');E=j.event}
+ paint();empty(A?A.items().length:0);$('root').hidden=false;start()})();
+}</script></body></html>

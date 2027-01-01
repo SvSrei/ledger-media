@@ -10,9 +10,9 @@ const DRIVE = process.env.DRIVE_THUMB || 'https://drive.google.com/thumbnail';
 const DRIVE_FILE = process.env.DRIVE_FILE || 'https://drive.google.com/uc?export=download';   // сам файл — без пересжатия Диском
 const OUT = process.env.OUT_DIR || 'xmas/photos';
 const STOP = Date.parse('2027-02-01T00:00:00Z');   // после этого копировать больше нечего
-const MARK = 'LEDGER school · Christmas Eve 2026';
+const MARK = process.env.ALBUM_MARK || 'LEDGER school · Christmas Eve 2026', QUERY = process.env.ALBUM_QUERY || '?a=album';   // для других мероприятий задаёт events-sync.mjs
 
-if (Date.now() > STOP) { console.log('альбом закрыт, копировать нечего'); process.exit(0); }
+if (!process.env.ALBUM_QUERY && Date.now() > STOP) { console.log('альбом закрыт, копировать нечего'); process.exit(0); }
 
 const get = async (url, tries = 3) => {
   for (let i = 1; ; i++) {
@@ -25,7 +25,7 @@ const MARKV = 3;   // поменять — и подписи на всех фо�
 const mark = (w, h) => {
   let fs_ = Math.max(11, Math.round(w * 0.026));
   // узкое фото: подпись в две строки, чтобы не обрезалась
-  const lines = fs_ * 20 > w * 0.9 ? ['LEDGER school', 'Christmas Eve 2026'] : [MARK];
+  const lines = fs_ * 20 > w * 0.9 ? MARK.split(' · ') : [MARK];
   if (lines.length > 1) fs_ = Math.max(9, Math.min(fs_, Math.floor(w * 0.9 / 11)));
   const pad = Math.round(fs_ * 0.8), lh = Math.round(fs_ * 1.25);
   const t = (dx, fill, op) => lines.map((l, i) => `<text x="${w - pad + dx}" y="${h - pad + dx - (lines.length - 1 - i) * lh}" text-anchor="end" fill="${fill}" fill-opacity="${op}">${l}</text>`).join('');
@@ -50,7 +50,7 @@ const colour = async file => {
 };
 
 const main = async () => {
-  const j = await (await get(API + '?a=album')).json();
+  const j = await (await get(API + QUERY)).json();
   if (!j.ok || !Array.isArray(j.items)) throw new Error('альбом не ответил: ' + JSON.stringify(j).slice(0, 200));
   fs.mkdirSync(path.join(OUT, 't'), { recursive: true });
   const listFile = path.join(OUT, 'photos.json');
