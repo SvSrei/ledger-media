@@ -27,7 +27,7 @@
 .la-lay{min-height:34px;padding:4px 30px 4px 12px;border-radius:22px;border:1.5px solid var(--la-ink);color:var(--la-ink);font:700 13px Montserrat,sans-serif;cursor:pointer;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M0 0h10L5 6z' fill='%23141414'/%3E%3C/svg%3E") no-repeat right 12px center/9px}
 @media(max-width:700px){.la-lay{font-size:16px}}
 .la-tree{display:flex;flex-direction:column;align-items:center;gap:4px}.la-tree>div{display:flex;gap:4px}.la-tree .la-cell{width:var(--s)}
-.la-tree .la-ph{border-radius:6px}.la-tree.sm .la-hrt{display:none}
+.la-tree .la-ph{border-radius:6px}.la-tree.sm .la-hrt{display:none}.la-tree.sm .la-medal{width:18px;height:18px;font-size:10px;left:2px;top:2px}
 .la-head{text-align:center;margin:18px 0 16px;color:var(--la-ink)}
 .la-head b{display:block;font:700 clamp(56px,11vw,104px)/1 'Playfair Display',Georgia,serif;color:var(--la-red);font-variant-numeric:lining-nums}
 .la-head span{display:block;margin-top:4px;font:italic 600 clamp(19px,3.4vw,30px)/1.25 'Playfair Display',Georgia,serif}
@@ -79,7 +79,7 @@
 @media (prefers-reduced-motion:reduce){.la *{animation:none!important;transition:none!important}.la-stage img{animation:none!important}}`;
 
   const HEART = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7.5-4.6-9.5-9.2C1.1 8.4 3.3 5 6.6 5c2 0 3.6 1.2 4.4 2.7h2C13.8 6.2 15.4 5 17.4 5c3.3 0 5.5 3.4 4.1 6.8C19.5 16.4 12 21 12 21z"/></svg>';
-  const ICO = { grid: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>', feed: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="2"/><path d="M18 6v12M22 8v8"/></svg>' };
+  const ICO = { tree: '<svg viewBox="0 0 24 24" stroke-linejoin="round"><path d="M12 2l5 7h-2.5l4 6H16l3 4H5l3-4H5.5l4-6H7z"/><path d="M12 19v3"/></svg>', grid: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>', feed: '<svg viewBox="0 0 24 24"><rect x="2" y="5" width="13" height="14" rx="2"/><path d="M18 6v12M22 8v8"/></svg>' };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   window.LedgerAlbum = function (root, o) {
@@ -92,8 +92,8 @@
     root.innerHTML = `<div class="la-head" data-head hidden><b></b><span></span></div>${o.vote ? '<div class="la-vote" data-vote></div>' : ''}
 <div class="la-tools">
  <div class="la-seg" role="group" aria-label="Порядок"><button data-sort="top">Лучшие</button><button data-sort="mix">Вперемешку</button><button data-sort="new">По порядку</button></div>
- <div class="la-seg" role="group" aria-label="Вид"><button data-view="grid" aria-label="Сеткой">${ICO.grid}</button><button data-view="feed" aria-label="Лентой">${ICO.feed}</button></div>
- <select class="la-lay" data-lay aria-label="Раскладка фото"><option value="chess">Шахматка</option><option value="colour">По цвету</option><option value="tree">Ёлка</option><option value="mix">Вперемешку</option></select>
+ <div class="la-seg" role="group" aria-label="Вид"><button data-view="grid" aria-label="Сеткой">${ICO.grid}</button><button data-view="tree" aria-label="Ёлкой" title="Ёлкой">${ICO.tree}</button><button data-view="feed" aria-label="Лентой">${ICO.feed}</button></div>
+ <select class="la-lay" data-lay aria-label="Раскладка фото"><option value="chess">Шахматка</option><option value="colour">По цвету</option><option value="mix">Вперемешку</option></select>
  <button class="la-btn" data-authors aria-expanded="false">Авторы <b data-count></b> ▾</button>
  <button class="la-btn red" data-play>▶ Слайд-шоу</button>
 </div>
@@ -115,8 +115,8 @@
 
     // копии на GitHub (с водяным знаком) грузятся быстрее; пока фото не скопировано — берём из Google Диска
     let gh = {}, col = {};
-    // раскладка сетки: шахматка (красные кадры через клетку), по цвету, ёлкой или вперемешку
-    let lay = ls('ledger-layout'); if (!['chess', 'colour', 'tree', 'mix'].includes(lay)) lay = 'chess';
+    // раскладка сетки: шахматка (красные кадры через клетку), по цвету или вперемешку; ёлка — отдельный вид, работает с любым порядком
+    let lay = ls('ledger-layout'); if (lay === 'tree') { view = 'tree'; ls('ledger-view2', view); ls('ledger-layout', 'chess'); } if (!['chess', 'colour', 'mix'].includes(lay)) lay = 'chess';
     const RED = 22, isRed = a => (col[a.id] || [0])[0] > RED;
     const width = () => $('[data-body]').clientWidth || root.clientWidth || 360;
     const cols = () => { const big = matchMedia('(min-width:700px)').matches, m = big ? 130 : 82, g = big ? 5 : 4; return Math.max(1, Math.floor((width() + g) / (m + g))); };
@@ -171,10 +171,10 @@
       $('[data-lay]').hidden = view !== 'grid' || sort !== 'mix'; $('[data-lay]').value = lay;
       const list = shown(), t3 = top3(), body = $('[data-body]'); drawHead(list.length);
       if (!items.length) { body.innerHTML = ''; return; }
-      if (view === 'grid') {
+      if (view !== 'feed') {
         const before = {}; body.querySelectorAll('.la-cell').forEach(e => before[e.dataset.id] = e.getBoundingClientRect());
         const cells = list.map((a, i) => `<div class="la-cell" data-id="${esc(a.id)}"><button class="la-ph" data-open="${i}" aria-label="Открыть фото ${i + 1}">${img(a, 320)}</button>${sort === 'top' && t3.includes(a.id) ? `<b class="la-medal">${t3.indexOf(a.id) + 1}</b>` : ''}${heart(a, a.id === popId)}</div>`);
-        if (lay === 'tree' && sort === 'mix') { const rows = treeRows(cells.length), w = Math.max(...rows), s = Math.min(100, Math.floor((width() - 4 * (w - 1)) / w)); let i = 0;
+        if (view === 'tree') { const rows = treeRows(cells.length), w = Math.max(...rows), s = Math.min(100, Math.floor((width() - 4 * (w - 1)) / w)); let i = 0;
           body.innerHTML = `<div class="la-tree${s < 62 ? ' sm' : ''}" style="--s:${s}px">${rows.map(n => `<div>${cells.slice(i, i += n).join('')}</div>`).join('')}</div>`;
         } else body.innerHTML = `<div class="la-grid">${cells.join('')}</div>`;
         body.querySelectorAll('.la-cell').forEach(e => { const r0 = before[e.dataset.id]; if (!r0 || !e.animate) return; const r1 = e.getBoundingClientRect(); const dx = r0.left - r1.left, dy = r0.top - r1.top;
@@ -285,7 +285,7 @@
           setRank(!!j.rank);
           items = j.items; budget = { left: j.left, max: j.max }; render(); o.onLoad && o.onLoad(items, rankOn, j); } } catch (e) {}
     };
-    let lw = 0; addEventListener('resize', () => { clearTimeout(lw); lw = setTimeout(() => { if (view === 'grid' && root._w !== innerWidth) { root._w = innerWidth; render(); } }, 200); }); root._w = innerWidth;
+    let lw = 0; addEventListener('resize', () => { clearTimeout(lw); lw = setTimeout(() => { if (view !== 'feed' && root._w !== innerWidth) { root._w = innerWidth; render(); } }, 200); }); root._w = innerWidth;
     load();
     return { reload: load, render, items: () => items, top: () => items.slice().sort(rank) };
   };
