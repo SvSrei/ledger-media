@@ -97,5 +97,6 @@ const start=()=>{const old=slug==='christmas-2026',d=old?'../xmas/photos/':`data
 (async()=>{if(!slug)return L.fail('LEDGER события','Откройте страницу по ссылке мероприятия.');if(!L.API)return L.fail('Скоро','Страница ещё готовится.');
  try{E=JSON.parse(L.ls('ev-'+slug))}catch(e){}
  if(!E){let j;try{j=await L.get({a:'event',e:slug})}catch(e){return L.fail('Нет связи','Проверьте интернет и обновите страницу.')}if(!j.ok)return L.fail('Такой страницы нет','Проверьте ссылку.');E=j.event}
- paint();empty(A?A.items().length:0);$('root').hidden=false;start()})();
+ paint();const has=()=>$('root').querySelector('.la-cell,.la-vhero');if(Date.now()<L.time(E.date+'T'+(E.time||'00:00')))empty(0);else{$('menu').hidden=false;setTimeout(()=>{if(!has()&&!(A&&A.items().length))empty(0);$('root').hidden=false},4000)}   // фото ждём без заголовка, чтобы страница не прыгала
+ $('root').hidden=false;start()})();
 }</script></body></html>
