@@ -49,8 +49,11 @@ const colour = async file => {
   return { r: Math.round(red / n * 100), l: Math.round(light / n) };
 };
 
+// Рождество 2026 перенесено в конструктор? Тогда список берём оттуда, иначе — со старого сервера
+const moved = async () => { if (process.env.ALBUM_QUERY || process.env.ALBUM_API) return null; try { const u = (fs.readFileSync(path.join(process.env.GITHUB_WORKSPACE || '.', 'events/config.js'), 'utf8').match(/'(https:[^']+)'/) || [])[1]; if (!u) return null; const r = await (await fetch(u + '?a=album&e=christmas-2026')).json(); return r.ok && r.items.length ? r : null; } catch (e) { return null; } };
+
 const main = async () => {
-  const j = await (await get(API + QUERY)).json();
+  const j = (await moved()) || await (await get(API + QUERY)).json();
   if (!j.ok || !Array.isArray(j.items)) throw new Error('альбом не ответил: ' + JSON.stringify(j).slice(0, 200));
   fs.mkdirSync(path.join(OUT, 't'), { recursive: true });
   const listFile = path.join(OUT, 'photos.json');

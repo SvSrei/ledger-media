@@ -10,7 +10,9 @@ const API = process.env.ALBUM_API || 'https://script.google.com/macros/s/AKfycbx
 const ROOT = process.env.GITHUB_WORKSPACE || '.', LIST = path.join(ROOT, process.env.VIDEO_LIST || 'xmas/photos/videos.json'), DIR = process.env.VIDEO_DIR || 'xmas/videos', OUT = path.join(ROOT, DIR), BUDGET = +process.env.VIDEO_BUDGET || 0, TMP = '/tmp/vsrc';
 const run = (c, a) => execFileSync(c, a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1e8 });
 
-const j = await (await fetch(API + (process.env.ALBUM_QUERY || '?a=album'))).json();
+// Рождество 2026 перенесено в конструктор? Тогда список берём оттуда, иначе — со старого сервера
+const moved = async () => { if (process.env.ALBUM_QUERY || process.env.ALBUM_API) return null; try { const u = (fs.readFileSync(path.join(process.env.GITHUB_WORKSPACE || '.', 'events/config.js'), 'utf8').match(/'(https:[^']+)'/) || [])[1]; if (!u) return null; const r = await (await fetch(u + '?a=album&e=christmas-2026')).json(); return r.ok && r.items.length ? r : null; } catch (e) { return null; } };
+const j = (await moved()) || await (await fetch(API + (process.env.ALBUM_QUERY || '?a=album'))).json();
 if (!j.ok || !Array.isArray(j.videos)) throw new Error('альбом не ответил');
 const old = fs.existsSync(LIST) ? JSON.parse(fs.readFileSync(LIST, 'utf8')).items : [], items = [];
 for (const v of j.videos) {
