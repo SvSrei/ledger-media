@@ -1,45 +1,21 @@
 name: xmas album sync
-
-# Копирует одобренные фото альбома праздника с Google Диска на GitHub Pages (xmas/photos/)
 on:
-  schedule:
-    - cron: '*/10 * * * *'
   workflow_dispatch:
-
 permissions:
-  contents: write
-
-concurrency:
-  group: xmas-album-sync
-  cancel-in-progress: false
-
+  contents: read
 jobs:
   sync:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-        with:
-          fetch-depth: 1
-          sparse-checkout: |
-            .github
-            xmas/photos
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 20
-      - name: Install sharp
-        run: |
-          mkdir -p /tmp/sync && cd /tmp/sync && npm init -y >/dev/null && npm i sharp@0.33 --no-audit --no-fund
-      - name: Copy photos
-        run: |
-          cp .github/scripts/xmas-album-sync.mjs /tmp/sync/run.mjs
-          OUT_DIR="$GITHUB_WORKSPACE/xmas/photos" node /tmp/sync/run.mjs
-      - name: Commit
-        run: |
-          git config user.name "ledger-album-bot"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add xmas/photos
-          if git diff --cached --quiet; then echo "без изменений"; exit 0; fi
-          git commit -m "xmas: фото альбома с Google Диска"
-          for i in 1 2 3; do git pull --rebase --quiet origin main && git push --quiet origin HEAD:main && exit 0; sleep 5; done
-          exit 1
+      - run: |
+          API="$(echo 'https://script.google.com/macros/s/AKfycbxq4ReBkBIT-HiHtFAMV8deBXlJUnwOmrBg62mI5CGapeUGNYWSMuaIL6bheSq-Cu_m/exec')"
+          curl -sL "$API?a=album" | jq -c '.videos'
+          which ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          for U in $(curl -sL "$API?a=album" | jq -r '.videos[]|select(.kind=="yadisk")|.url'); do
+            curl -s -D h.txt -H 'Origin: https://svsrei.github.io' -G https://cloud-api.yandex.net/v1/disk/public/resources --data-urlencode "public_key=$U" > m.json; grep -i access-control h.txt
+            jq -c '{type,name,size,mime_type,media_type,error,n:(._embedded.items|length?)}' m.json
+            jq -c '._embedded.items[]?|{name,size,mime_type}' m.json
+            F=$(jq -r '.file // empty' m.json); [ -n "$F" ] && ffprobe -v error -show_entries format=duration,bit_rate:stream=codec_name,width,height,r_frame_rate:stream_side_data=rotation -of compact "$F"
+            [ -n "$F" ] && curl -sIL -H 'Origin: https://svsrei.github.io' "$F" | grep -iE '^HTTP|content-(type|length|disp)|accept-r|access-c'
+          done; true
