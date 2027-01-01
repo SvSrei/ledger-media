@@ -1,0 +1,42 @@
+// Копирует видео альбома (Яндекс Диск, Google Диск) на GitHub Pages: играет прямо на странице, без чужого плеера.
+// На каждое видео: id.mp4 (до 1080p, до ~90 МБ — у GitHub предел 100 МБ на файл), id-loop.mp4 (немой ролик 12 с для сетки), id.jpg (обложка).
+import fs from 'node:fs';
+import path from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { Readable } from 'node:stream';
+import { pipeline } from 'node:stream/promises';
+
+const API = process.env.ALBUM_API || 'https://script.google.com/macros/s/AKfycbxq4ReBkBIT-HiHtFAMV8deBXlJUnwOmrBg62mI5CGapeUGNYWSMuaIL6bheSq-Cu_m/exec';
+const ROOT = process.env.GITHUB_WORKSPACE || '.', LIST = path.join(ROOT, 'xmas/photos/videos.json'), OUT = path.join(ROOT, 'xmas/videos'), TMP = '/tmp/vsrc';
+const run = (c, a) => execFileSync(c, a, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'], maxBuffer: 1e8 });
+
+const j = await (await fetch(API + '?a=album')).json();
+if (!j.ok || !Array.isArray(j.videos)) throw new Error('альбом не ответил');
+const old = fs.existsSync(LIST) ? JSON.parse(fs.readFileSync(LIST, 'utf8')).items : [], items = [];
+for (const v of j.videos) {
+  if (!/^[\w-]{4,80}$/.test(v.id) || !['yadisk', 'gdrive'].includes(v.kind)) continue;
+  const was = old.find(x => x.id === v.id); if (was) { items.push(was); continue; }
+  try {
+    let src = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(v.vid)}&export=download&confirm=t`;
+    if (v.kind === 'yadisk') { const m = await (await fetch('https://cloud-api.yandex.net/v1/disk/public/resources?public_key=' + encodeURIComponent(v.url))).json(); if (m.media_type !== 'video' || !m.file) throw new Error('по ссылке не видео'); src = m.file; }
+    const r = await fetch(src); if (!r.ok || /text\/html/.test(r.headers.get('content-type') || '')) throw new Error('файл не отдали: ' + r.status);
+    await pipeline(Readable.fromWeb(r.body), fs.createWriteStream(TMP));
+    const d = +run('ffprobe', ['-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', TMP]);
+    const kb = Math.min(4000, Math.floor(86 * 8192 / d) - 128); if (!(kb > 500)) throw new Error('видео слишком длинное: ' + d + ' с');
+    fs.mkdirSync(OUT, { recursive: true });
+    const big = path.join(OUT, v.id + '.mp4'), loop = path.join(OUT, v.id + '-loop.mp4'), jpg = path.join(OUT, v.id + '.jpg');
+    const fit = n => `scale='if(gt(iw,ih),min(${n},iw),-2)':'if(gt(iw,ih),-2,min(${n},ih))',setsar=1,format=yuv420p`;
+    run('ffmpeg', ['-v', 'error', '-y', '-i', TMP, '-map', '0:v:0', '-map', '0:a:0?', '-map_metadata', '-1', '-vf', fit(1920), '-r', '30', '-c:v', 'libx264', '-preset', 'fast', '-b:v', kb + 'k', '-maxrate', Math.round(kb * 1.4) + 'k', '-bufsize', kb * 3 + 'k', '-c:a', 'aac', '-b:a', '128k', '-ac', '2', '-movflags', '+faststart', big]);
+    // ролик для сетки: четыре кусочка по 3 секунды из разных мест
+    const n = d > 24 ? 4 : 1, at = Array.from({ length: n }, (_, i) => d * (n === 1 ? 0 : .08 + i * .24)), len = n === 1 ? Math.min(12, d) : 3;
+    run('ffmpeg', ['-v', 'error', '-y', ...at.flatMap(s => ['-ss', s.toFixed(2), '-t', String(len), '-i', big]), '-filter_complex', at.map((_, i) => `[${i}:v]${fit(720)},fps=25[v${i}]`).join(';') + ';' + at.map((_, i) => `[v${i}]`).join('') + `concat=n=${n}:v=1[v]`, '-map', '[v]', '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '28', '-movflags', '+faststart', loop]);
+    run('ffmpeg', ['-v', 'error', '-y', '-ss', at[0].toFixed(2), '-i', big, '-frames:v', '1', '-vf', fit(1280), '-q:v', '4', jpg]);
+    if (fs.statSync(big).size > 99e6) { [big, loop, jpg].forEach(f => fs.unlinkSync(f)); throw new Error('файл вышел больше 99 МБ'); }
+    const [w, h] = run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0:s=x', big]).trim().split('x').map(Number);
+    items.push({ id: v.id, d: Math.round(d), w, h }); console.log('готово', v.id, Math.round(d) + ' с', w + 'x' + h, Math.round(fs.statSync(big).size / 1e6) + ' МБ, ролик', Math.round(fs.statSync(loop).size / 1e3) + ' КБ');
+  } catch (e) { console.log('::warning::видео не скопировалось', v.id, e.message); } finally { fs.rmSync(TMP, { force: true }); }
+}
+const keep = new Set(items.map(x => x.id)), gone = old.filter(x => !keep.has(x.id));
+for (const x of gone) for (const f of [x.id + '.mp4', x.id + '-loop.mp4', x.id + '.jpg']) run('git', ['-C', ROOT, 'rm', '-q', '--cached', '--sparse', '--ignore-unmatch', 'xmas/videos/' + f]);
+if (JSON.stringify(old) !== JSON.stringify(items)) fs.writeFileSync(LIST, JSON.stringify({ items }));
+console.log(`видео: ${items.length}, убрано ${gone.length}`);
