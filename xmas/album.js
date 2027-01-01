@@ -86,7 +86,7 @@
     if (!document.getElementById('la-css')) { const st = document.createElement('style'); st.id = 'la-css'; st.textContent = STYLE; document.head.append(st); }
     const ls = (k, v) => { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) { return null; } };
     const voting = () => !!o.voteEnd && Date.now() < o.voteEnd.getTime();
-    let items = [], sort = 'mix', rankOn = false, rnd = {}, picked = new Set(), budget = { left: null, max: null }, q = '';
+    let items = [], sort = 'mix', rankOn = false, known = false, touched = false, rnd = {}, picked = new Set(), budget = { left: null, max: null }, q = '';
     let view = ls('ledger-view2') || 'grid';   // при первом просмотре — сеткой
     root.classList.add('la');
     root.innerHTML = `<div class="la-head" data-head hidden><b></b><span></span></div>${o.vote ? '<div class="la-vote" data-vote></div>' : ''}
@@ -243,7 +243,7 @@
     const drawList = () => { $('[data-list]').innerHTML = names().filter(([n]) => n.toLowerCase().includes(q)).map(([n, c]) => `<label><input type="checkbox" value="${esc(n)}" ${picked.has(n) ? 'checked' : ''}><span>${esc(n)}</span><small>${c} фото</small></label>`).join('') || '<div class="la-empty">Никого не нашли</div>'; };
     root.addEventListener('click', e => {
       const t = e.target;
-      const s = t.closest('[data-sort]'); if (s) { sort = s.dataset.sort; render(); return; }
+      const s = t.closest('[data-sort]'); if (s) { sort = s.dataset.sort; touched = true; render(); return; }
       const v = t.closest('[data-view]'); if (v) { view = v.dataset.view; ls('ledger-view2', view); render(); return; }
       if (t.closest('[data-authors]')) { const p = $('[data-panel]'); p.hidden = !p.hidden; t.closest('[data-authors]').setAttribute('aria-expanded', !p.hidden); if (!p.hidden) { drawList(); } return; }
       if (t.closest('[data-done]')) { $('[data-panel]').hidden = true; return; }
@@ -270,15 +270,19 @@
     };
     const load = async () => {
       if (o.demo || !o.api) return demo();
-      // повторный заход: сразу показываем то, что видели в прошлый раз
-      if (!items.length) try { const c = JSON.parse(localStorage.getItem('ledger-album-v1') || 'null'); if (c && c.length) { items = c.map(x => ({ id: x[0], name: x[1], t: x[2], ts: x[3], hearts: x[4] || 0, mine: false })); render(); } } catch (e) {}
-      // сначала — мгновенный список с GitHub, потом сердечки и свежие фото с сервера
-      if (o.fast) try { const g = await (await fetch(o.fast + 'photos.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })).json();
-        gh = {}; (g.items || []).forEach(x => { gh[x.id] = x.v || 1; if (x.r !== undefined) col[x.id] = [x.r, x.l]; });
-        if (g.items && g.items.length && (!items.length || items.length < g.items.length)) { items = g.items.map(x => ({ id: x.id, name: x.name, t: x.t, ts: x.ts, hearts: 0, mine: false })); } if (items.length) render(); } catch (e) {}
+      // порядок известен до ответа сервера: рейтинг и сердечки лежат в копии на GitHub и в памяти телефона, поэтому фото не прыгают
+      const setRank = on => { if (on !== rankOn || !known) { if (!on) sort = 'mix'; else if (!touched) sort = 'top'; } rankOn = on; known = true; };
+      let at = 0;
+      if (!items.length) try { const c = JSON.parse(localStorage.getItem('ledger-album-v2') || 'null'); if (c && c.items.length) { at = c.at; setRank(c.rank); items = c.items.map(x => ({ id: x[0], name: x[1], t: x[2], ts: x[3], hearts: x[4] || 0, mine: false })); render(); } } catch (e) {}
+      // сначала — мгновенный список с GitHub, потом свежие сердечки и фото с сервера
+      if (o.fast) try { const g = await (await fetch(o.fast + 'photos.json?t=' + Math.floor(Date.now() / 60000), { cache: 'no-store' })).json(), gi = g.items || [], newer = Date.parse(g.updated) > at;
+        gh = {}; gi.forEach(x => { gh[x.id] = x.v || 1; if (x.r !== undefined) col[x.id] = [x.r, x.l]; });
+        if (newer && g.rank !== undefined) setRank(g.rank);
+        if (gi.length && (newer || !items.length)) items = gi.map(x => ({ id: x.id, name: x.name, t: x.t, ts: x.ts, hearts: x.h || 0, mine: false }));
+        if (items.length) render(); } catch (e) {}
       try { const j = await (await fetch(o.api + '?a=album&dev=' + encodeURIComponent(o.dev || '') + '&name=' + encodeURIComponent(o.name ? o.name() : ''))).json();
-        if (j.ok) { try { localStorage.setItem('ledger-album-v1', JSON.stringify(j.items.map(a => [a.id, a.name, a.t, a.ts, a.hearts]))); } catch (e) {}
-          const was = rankOn; rankOn = !!j.rank; if (!rankOn) sort = 'mix'; else if (!was) sort = 'top';
+        if (j.ok) { try { localStorage.setItem('ledger-album-v2', JSON.stringify({ at: Date.now(), rank: !!j.rank, items: j.items.map(a => [a.id, a.name, a.t, a.ts, a.hearts]) })); localStorage.removeItem('ledger-album-v1'); } catch (e) {}
+          setRank(!!j.rank);
           items = j.items; budget = { left: j.left, max: j.max }; render(); o.onLoad && o.onLoad(items, rankOn, j); } } catch (e) {}
     };
     let lw = 0; addEventListener('resize', () => { clearTimeout(lw); lw = setTimeout(() => { if (view === 'grid' && root._w !== innerWidth) { root._w = innerWidth; render(); } }, 200); }); root._w = innerWidth;

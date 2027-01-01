@@ -75,14 +75,14 @@ const main = async () => {
       } catch (e) { failed++; console.log('не скопировалось', it.id, e.message); continue; }
     }
     const was = had.get(it.id), c = was && was.r !== undefined ? { r: was.r, l: was.l } : await colour(small).catch(() => ({}));
-    items.push({ ...c, id: it.id, name: it.name, t: it.t, ts: it.ts, v: had.has(it.id) ? had.get(it.id).v || 1 : (old.items.find(x => x.id === it.id) ? MARKV : 1) });
+    items.push({ ...c, h: it.hearts || 0, id: it.id, name: it.name, t: it.t, ts: it.ts, v: had.has(it.id) ? had.get(it.id).v || 1 : (old.items.find(x => x.id === it.id) ? MARKV : 1) });
   }
   // фото, которые убрали из альбома, убираем и с GitHub
   const keep = new Set(items.map(x => x.id)); let removed = 0;
   for (const dir of [OUT, path.join(OUT, 't')]) for (const f of fs.readdirSync(dir)) {
     const m = f.match(/^(.+)\.jpg$/); if (m && !keep.has(m[1])) { fs.unlinkSync(path.join(dir, f)); if (dir === OUT) removed++; }
   }
-  fs.writeFileSync(listFile, JSON.stringify({ updated: new Date().toISOString(), mark: MARKV, items }));
+  fs.writeFileSync(listFile, JSON.stringify({ updated: new Date().toISOString(), mark: MARKV, rank: !!j.rank, items }));
   console.log(`в альбоме ${items.length}, новых ${added}, убрано ${removed}, не вышло ${failed}`);
 };
 
