@@ -15,7 +15,8 @@ if (!j.ok || !Array.isArray(j.videos)) throw new Error('альбом не отв
 const old = fs.existsSync(LIST) ? JSON.parse(fs.readFileSync(LIST, 'utf8')).items : [], items = [];
 for (const v of j.videos) {
   if (!/^[\w-]{4,80}$/.test(v.id) || !['yadisk', 'gdrive'].includes(v.kind)) continue;
-  const was = old.find(x => x.id === v.id); if (was) { items.push(was); continue; }
+  const meta = { title: v.title || '', kind: v.kind, url: v.url, vid: v.vid || '' };
+  const was = old.find(x => x.id === v.id); if (was) { items.push({ ...was, ...meta }); continue; }
   try {
     let src = `https://drive.usercontent.google.com/download?id=${encodeURIComponent(v.vid)}&export=download&confirm=t`;
     if (v.kind === 'yadisk') { const m = await (await fetch('https://cloud-api.yandex.net/v1/disk/public/resources?public_key=' + encodeURIComponent(v.url))).json(); if (m.media_type !== 'video' || !m.file) throw new Error('по ссылке не видео'); src = m.file; }
@@ -33,7 +34,7 @@ for (const v of j.videos) {
     run('ffmpeg', ['-v', 'error', '-y', '-ss', at[0].toFixed(2), '-i', big, '-frames:v', '1', '-vf', fit(1280), '-q:v', '4', jpg]);
     if (fs.statSync(big).size > 99e6) { [big, loop, jpg].forEach(f => fs.unlinkSync(f)); throw new Error('файл вышел больше 99 МБ'); }
     const [w, h] = run('ffprobe', ['-v', 'error', '-select_streams', 'v:0', '-show_entries', 'stream=width,height', '-of', 'csv=p=0:s=x', big]).trim().split('x').map(Number);
-    items.push({ id: v.id, d: Math.round(d), w, h }); console.log('готово', v.id, Math.round(d) + ' с', w + 'x' + h, Math.round(fs.statSync(big).size / 1e6) + ' МБ, ролик', Math.round(fs.statSync(loop).size / 1e3) + ' КБ');
+    items.push({ id: v.id, d: Math.round(d), w, h, ...meta }); console.log('готово', v.id, Math.round(d) + ' с', w + 'x' + h, Math.round(fs.statSync(big).size / 1e6) + ' МБ, ролик', Math.round(fs.statSync(loop).size / 1e3) + ' КБ');
   } catch (e) { console.log('::warning::видео не скопировалось', v.id, e.message); } finally { fs.rmSync(TMP, { force: true }); }
 }
 const keep = new Set(items.map(x => x.id)), gone = old.filter(x => !keep.has(x.id));
