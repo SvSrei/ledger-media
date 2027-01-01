@@ -1,43 +1,98 @@
 <!DOCTYPE html>
 <html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>LEDGER · мероприятие</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2250%22%20fill%3D%22%23E87722%22/%3E%3Cpath%20d%3D%22M36%2024h13v39h19v13H36z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
 <link rel="stylesheet" href="style.css?v=1">
 <style>
-.wrap{max-width:1600px;margin:0 auto;padding:10px 10px 40px}
-.intro{background:var(--dark);color:#fff;text-align:center;padding:56px 20px 48px}.intro h1{font-size:clamp(40px,8vw,84px)}.intro p{margin:14px 0 0;color:var(--soft);font-size:18px}.intro .btn{margin-top:22px}
-.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:14px 12px 4px}
-.prog{background:var(--paper);padding:44px 20px}.prog>div{max-width:760px;margin:0 auto}.prog h2{font-size:34px;margin-bottom:18px}.prog dl{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;margin:0}.prog dt{font-weight:800;font-variant-numeric:tabular-nums}.prog dd{margin:0}
-.con{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+/* вид тот же, что у рождественского альбома xmas/gallery.html; цвета — из темы мероприятия */
+body{background:#fffdf8;color:#111;font:16px/1.55 Montserrat,system-ui,sans-serif}h1,h2,h3{font-weight:700;line-height:1.08}h2{font-size:clamp(28px,5vw,42px)}:root{--gold:#f6d36b}
+.mini{position:sticky;top:0;z-index:40;background:var(--dark);color:#f6f3ec;padding:env(safe-area-inset-top) 0 0;box-shadow:0 6px 18px -12px rgba(0,0,0,.6)}
+.mini .mw{max-width:1600px;margin:0 auto;padding:0 12px;height:50px;display:flex;align-items:center;gap:8px}
+.mini .lg{display:flex;align-items:baseline;gap:6px;color:#f6f3ec;text-decoration:none;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-right:auto}
+.mini .lg b{letter-spacing:2.5px;font-weight:900}.mini .lg i{font-family:'Playfair Display',serif;color:var(--soft)}
+.mini .lg span{font-family:'Playfair Display',serif;font-size:16px;margin-left:4px}
+.mini .mb{flex:none;height:38px;min-width:38px;padding:0 12px;border-radius:19px;border:1px solid rgba(246,243,236,.3);background:none;color:#f6f3ec;font:700 14px Montserrat,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.mini .mb.r{color:var(--onacc);background:var(--acc);border-color:var(--acc)}
+.msheet{position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center}
+.msheet.on{display:flex}
+.mbox{position:relative;background:var(--dark);color:#f6f3ec;width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px 20px calc(22px + env(safe-area-inset-bottom))}
+.mbox h2{font-size:30px;margin:0 0 4px}#mb>p{color:var(--soft);margin:0}@media(max-width:480px){.la-vhero .la-vgo{font-size:14px!important;padding:0 18px!important;white-space:nowrap;max-width:100%}}
+.mbox .x{position:absolute;right:12px;top:12px;width:40px;height:40px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font-size:22px;cursor:pointer}
+.mbox .did{margin:8px 0 0;padding:0;flex-wrap:wrap}
+.mbox .sh{justify-content:flex-start;margin-top:10px}.mbox h3{font-size:18px;margin:20px 0 4px}
+.mbox .ct{font-size:14px;color:var(--soft);margin-top:18px}.mbox .ct a{color:#f6f3ec}
+/* компактные кнопки альбома */
+.wrap .la-tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;gap:6px;margin:0 0 8px;padding-bottom:2px}
+.wrap .la-tools::-webkit-scrollbar{display:none}.wrap .la-tools>*{flex:none}
+.wrap .la-seg button,.wrap .la-btn{min-height:34px;padding:4px 11px;font-size:13px;white-space:nowrap}
+.wrap [data-play]{display:none!important}
+@media(max-width:480px){.mini .pl{display:none}}
+.wrap .vl{margin:0 0 8px;font-size:13px;color:#555}.wrap .vl b{color:#111}
+.wrap .vl button{border:0;background:none;color:var(--acc);font:600 13px Montserrat;text-decoration:underline;cursor:pointer;padding:0}
+.facts{display:flex;flex-wrap:wrap;gap:6px;margin-top:16px}
+.facts span{padding:7px 12px;border-radius:18px;background:var(--dark2);font-size:14px}
+.facts b{color:var(--gold)}
+.did{display:flex;gap:6px;margin:8px -20px 0;padding:0 20px;list-style:none;overflow-x:auto;scrollbar-width:none}
+.did li{flex:none;padding:6px 12px;border-radius:18px;border:1px solid rgba(246,243,236,.25);font-size:13px;color:var(--soft)}
+.money{margin-top:12px;font-size:14px;color:#f6f3ec}.money b{color:var(--gold)}
+.state{margin-top:12px;font-size:13px;color:var(--soft)}.state b{color:var(--gold)}
+.go{margin-top:16px;display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:10px 18px;border-radius:24px;background:var(--gold);color:#111;font-weight:800;text-decoration:none}
+
+.w{max-width:1240px;margin:0 auto;padding:0 20px}.wrap{background:#fff;max-width:none;padding:10px 0 40px}.wrap>div{max-width:1600px;margin:0 auto;padding:0 10px}
 .la{--la-red:var(--acc)!important}.la-head b{color:var(--dark)!important}.la-head.la-vhero b{color:#fff!important}.la-vhero .la-vgo{color:var(--onacc)!important}
-.la-tools{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none}.la-tools>*{flex:none}.la-seg button,.la-btn{min-height:38px!important;font-size:13px!important}.la [data-play]{display:none!important}
-.vl{font-size:14px;color:var(--mut);margin:8px 0}.vl b{color:var(--ink)}.vl button{border:0;background:none;text-decoration:underline;padding:4px}
-.win{background:var(--dark);color:#fff;padding:44px 20px}.win>div{max-width:1100px;margin:0 auto}.win h2{font-size:34px}.win p{color:var(--soft)}.t3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.t3 div{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--dark2)}.t3 img{width:100%;height:100%;object-fit:cover}.t3 span{position:absolute;inset:auto 0 0;padding:26px 10px 8px;font-size:13px;font-weight:700;background:linear-gradient(transparent,rgba(0,0,0,.8))}
-footer{background:var(--dark);color:var(--soft);text-align:center;padding:26px 20px calc(26px + env(safe-area-inset-bottom));font-size:14px}footer a{color:#fff}
+.acts{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:12px 12px 4px;background:#fff}.acts:empty{display:none}
+.intro{background:var(--dark);color:#fff;text-align:center;padding:64px 20px 56px}.intro h1{font-size:clamp(40px,8vw,84px)}.intro p{margin:14px 0 0;color:var(--soft);font-size:18px}
+section.win,section.prog{padding:56px 0;background:#f4efe4}
+.win .row{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:28px;align-items:center;margin-top:22px}
+@media(max-width:760px){.win .row{grid-template-columns:1fr}}
+.win .pic{aspect-ratio:4/3;border-radius:20px;overflow:hidden;background:#e9e2d4;position:relative}
+.win .pic img{width:100%;height:100%;object-fit:cover;display:block}
+.win .pic b{position:absolute;left:14px;top:14px;background:var(--gold);color:#111;border-radius:20px;padding:6px 14px;font-weight:800}
+.win h3{font-size:34px;margin:6px 0 10px}
+.win p{color:#444;margin:0 0 8px}
+.prize{display:inline-block;margin-top:8px;padding:10px 16px;border-radius:14px;background:#111;color:#fff;font-weight:700}
+.top3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:22px}
+.top3 div{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:1;background:#e9e2d4}
+.top3 img{width:100%;height:100%;object-fit:cover}
+.top3 span{position:absolute;left:8px;bottom:8px;right:8px;background:rgba(0,0,0,.6);color:#fff;border-radius:10px;padding:4px 8px;font-size:13px;font-weight:700}
+.sh{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+.sh a,.sh button{min-height:50px;padding:12px 20px;border-radius:26px;border:0;font:700 15px Montserrat,sans-serif;color:#fff;text-decoration:none;cursor:pointer;display:inline-flex;align-items:center}
+.sh .tg{background:#229ed9}.sh .wa{background:#25a244}.sh .vk{background:#0077ff}.sh .cp{background:#111}
+.prog dl,.mbox dl{display:grid;grid-template-columns:auto 1fr;gap:10px 20px;margin:22px 0 0}.mbox dl{gap:6px 16px;margin-top:8px;font-size:15px}dt{font-weight:800;font-variant-numeric:tabular-nums}dd{margin:0}
+.prog .ct{margin-top:26px;color:#444}.prog .ct a{color:#111}
+footer{background:var(--dark);color:var(--soft);text-align:center;padding:30px 20px calc(30px + env(safe-area-inset-bottom));font-size:14px}footer a{color:#f6f3ec}
 </style></head><body>
-<header class="top"><div><a class="t" href="#"><b>LEDGER</b><span id="ttl"></span></a><button class="btn a" id="play" hidden>▶ Показ</button></div></header>
+<header class="mini" id="top"><div class="mw"><a class="lg" href="#top"><b>LEDGER</b> <i>school</i> <span id="ttl"></span></a><button class="mb r" id="play" type="button" aria-label="Показ фото" hidden>▶ <span class="pl">Показ</span></button><button class="mb" id="menu" type="button" aria-label="О мероприятии" hidden>☰</button></div></header>
+<div class="msheet" id="msheet" role="dialog" aria-label="О мероприятии"><div class="mbox"><button class="x" id="mx" type="button" aria-label="Закрыть">×</button><div id="mb"></div><h3>Поделиться альбомом</h3><div class="sh" id="sh"></div><div class="ct" id="mc"></div></div></div>
 <section class="intro" id="intro" hidden><h1 id="h1"></h1><p id="sub"></p></section>
-<div class="row" id="acts"></div>
-<div class="wrap"><div id="root"></div></div>
-<section class="win" id="win" hidden><div><h2>Фото-конкурс</h2><p id="wp"></p><div class="t3" id="t3"></div></div></section>
-<section class="prog" id="prog" hidden><div></div></section>
-<footer>LEDGER school · <a href="https://ledger-school.com">ledger-school.com</a></footer>
-<script src="config.js"></script><script src="common.js?v=1"></script><script src="../xmas/album.js?v=0101d"></script>
+<div class="acts" id="acts"></div>
+<section class="wrap"><div><div id="root"></div></div></section>
+<section class="win" id="win" hidden><div class="w" id="winbox"></div></section>
+<section class="prog" id="prog" hidden><div class="w"></div></section>
+<footer id="foot">LEDGER school · <a href="https://ledger-school.com">ledger-school.com</a></footer>
+<script src="config.js"></script><script src="common.js?v=2"></script><script src="../xmas/album.js?v=0101d"></script>
 <script>{
 const {$,esc,Q}=L,slug=(Q.get('e')||'').toLowerCase();let E=null,A=null;
-const fp=[screen.width,screen.height,devicePixelRatio,navigator.hardwareConcurrency,navigator.language,navigator.userAgent].join('|').split('').reduce((h,c)=>Math.imul(h^c.charCodeAt(0),16777619)>>>0,2166136261).toString(36);
 const askName=then=>{const o=document.createElement('div');o.className='ov';o.innerHTML='<div role="dialog" aria-label="Как вас зовут"><h2 style="font-size:26px;margin-bottom:12px">Как вас зовут?</h2><input class="inp" placeholder="Имя и фамилия" autocomplete="name"><button class="btn a" style="width:100%;margin-top:10px">Голосовать</button></div>';document.body.append(o);const i=o.querySelector('input');i.value=L.name();i.focus();const go=()=>{if(!L.full(i.value)){L.toast('Нужны имя и фамилия');return}L.name(i.value);o.remove();then&&then()};o.querySelector('button').onclick=go;i.onkeydown=e=>{if(e.key==='Enter')go();if(e.key==='Escape')o.remove()};o.onclick=e=>{if(e.target===o)o.remove()}};
 const voting=()=>E.on.vote&&Date.now()<L.time(E.voteEnd);
 const paint=()=>{document.title=E.title+' — LEDGER school';L.theme(E.theme);$('ttl').textContent=E.title;$('h1').textContent=E.title;$('sub').textContent=[L.day(E.date),E.time,E.place].filter(Boolean).join(' · ');
-  const t=Date.now(),up=L.ls('ev-up-'+E.slug),open=t>=L.time(E.upFrom)&&t<L.time(E.upEnd);
-  $('acts').innerHTML=(up&&open?`<a class="btn a" href="${esc(up)}">＋ Добавить фото и видео</a>`:'')+(E.mission?`<a class="btn" href="mission.html?e=${E.slug}">${esc(E.mission.title||'Секретная миссия')} →</a>`:'');
-  const p=$('prog'),c=E.contacts||{};p.hidden=!E.on.program||!(E.program.length||c.tg||c.phone);if(!p.hidden)p.firstChild.innerHTML=(E.program.length?`<h2>Программа</h2><dl>${E.program.map(x=>`<dt>${esc(x.t)}</dt><dd>${esc(x.x)}</dd>`).join('')}</dl>`:'')+`<div class="con">${c.tg?`<a class="btn" href="https://t.me/${esc(c.tg.replace(/^@|^https?:\/\/t\.me\//,''))}">Telegram</a>`:''}${c.phone?`<a class="btn" href="tel:${esc(c.phone.replace(/[^+\d]/g,''))}">${esc(c.phone)}</a>`:''}</div>`};
-const empty=n=>{$('intro').hidden=!!n;$('root').hidden=!n;$('play').hidden=!(A&&A.items().length)};
-const win=(l,on)=>{const t=l.filter(a=>a.hearts>0).sort((a,b)=>b.hearts-a.hearts||a.ts-b.ts).slice(0,3);$('win').hidden=!on||!t.length;if($('win').hidden)return;$('wp').textContent=voting()?'Голосование идёт до '+L.until(E.voteEnd)+'.':'Голосование завершено.';$('t3').innerHTML=t.map((a,i)=>`<div><img src="https://drive.google.com/thumbnail?id=${encodeURIComponent(a.id)}&sz=w600" alt=""><span>${i+1} место · ${esc(a.name)} · ♥ ${a.hearts}</span></div>`).join('')};
+  const t=Date.now(),up=L.ls('ev-up-'+E.slug),open=E.up===undefined?t>=L.time(E.upFrom)&&t<L.time(E.upEnd):E.up;
+  $('acts').innerHTML=(up&&open?`<a class="btn a" href="${esc(up)}">＋ Добавить фото и видео</a>`:'')+(E.mission?`<a class="btn" href="${L.mission(E.slug,E.mission.type)}">${esc(E.mission.title||'Секретная миссия')} →</a>`:'');
+  const c=E.contacts||{},b=E.about||{},past=Date.now()>L.time(E.date+'T23:59'),did=b.did||[],num=n=>String(n).replace(/\B(?=(\d{3})+$)/g,' '),tg=c.tg&&c.tg.replace(/^@|^https?:\/\/t\.me\//,''),pr=E.on.program?E.program:[];
+  const ct=E.on.program?[tg&&`Telegram <a href="https://t.me/${esc(tg)}">@${esc(tg)}</a>`,c.phone&&`<a href="tel:${esc(c.phone.replace(/[^+\d]/g,''))}">${esc(c.phone)}</a>`].filter(Boolean).join(' · '):'',dl=pr.length?`<dl>${pr.map(x=>`<dt>${esc(x.t)}</dt><dd>${esc(x.x)}</dd>`).join('')}</dl>`:'';
+  $('mb').innerHTML=`<h2>${esc(E.title)}</h2><p>${esc(past&&b.thanks?b.thanks:past?'Спасибо, что были с нами!':'Ждём вас!')}</p><div class="facts">${`<span>${esc([L.day(E.date)+' '+E.date.slice(0,4)+(E.time?', '+E.time:''),E.place].filter(Boolean).join(' · '))}</span>${past&&b.guests?`<span>Гостей: <b>${num(b.guests)}</b></span>`:''}`}</div>${past&&did.length?`<ul class="did">${did.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${past&&b.raised?`<div class="money">Собрали <b>${num(b.raised)} ₽</b>${b.charity?' → '+esc(b.charity):''}</div>`:''}${E.on.vote?`<div class="state">${voting()?'Голосование за фото до <b>'+L.until(E.voteEnd)+'</b>':'Голосование завершено'}</div>`:''}<a class="go" href="#win" id="gowin" ${$('win').hidden?'hidden':''}>★ Фото-конкурс и лучшие фото</a>${dl?'<h3>Программа</h3>'+dl:''}`;$('gowin').onclick=()=>$('msheet').classList.remove('on');
+  $('mc').innerHTML='LEDGER school · <a href="https://ledger-school.com">ledger-school.com</a>'+(ct?'<br>'+ct:'')+'<br>г. Геленджик, ул. Горького, 28А';$('foot').innerHTML='LEDGER school · <a href="https://ledger-school.com">ledger-school.com</a>'+(ct?' · '+ct:'');
+  const p=$('prog');p.firstChild.innerHTML=(dl?'<h2>Программа</h2>'+dl:'')+(ct?`<p class="ct">${ct}</p>`:'');p.dataset.has=dl||ct?'1':''};
+const empty=n=>{$('intro').hidden=!!n;$('root').hidden=!n;$('play').hidden=$('menu').hidden=!(A&&A.items().length);$('prog').hidden=!!n||!$('prog').dataset.has};
+const win=(l,on)=>{const pic=(a,w)=>{const u=`https://drive.google.com/thumbnail?id=${encodeURIComponent(a.id)}&sz=w${w}`;return `<img src="${u}" alt="">`},w=E.winner&&l.find(a=>a.id===E.winner),t=l.filter(a=>a.hearts>0).sort((a,b)=>b.hearts-a.hearts||a.ts-b.ts).slice(0,3);$('win').hidden=!w&&(!on||!t.length);const g=$('gowin');if(g)g.hidden=$('win').hidden;if($('win').hidden)return;
+ $('winbox').innerHTML=w?`<h2>Лучшее фото вечера</h2><div class="row"><div class="pic">${pic(w,1600)}<b>★ Победитель</b></div><div><p>Автор фото</p><h3>${esc(w.name)}</h3></div></div>`:`<h2>Фото-конкурс</h2><p style="margin-top:10px">${voting()?'Голосование идёт до '+L.until(E.voteEnd)+'.':'Голосование завершено.'}</p><div class="top3">${t.map((a,i)=>`<div>${pic(a,600)}<span>${i+1} место · ${esc(a.name)} · ♥ ${a.hearts}</span></div>`).join('')}</div>`};
 const start=()=>{const old=slug==='christmas-2026',d=old?'../xmas/photos/':`data/${slug}/`,vb=old?'../xmas/videos/':`../events-video/${slug}/`;   // быстрые копии Рождества лежат на прежнем месте
  A=LedgerAlbum($('root'),{api:L.API,q:'&e='+slug,fast:d,base:'../xmas/',vbase:vb,key:'ev-album-'+slug,head:E.head||('с праздника «'+E.title+'»'),dev:L.dev,voteEnd:new Date(L.time(E.voteEnd)),name:L.name,onInfo:L.toast,video:{thumb:L.thumb,open:(v,c)=>L.openVideo(v,c,vb)},
   onLoad:(l,on,j)=>{if(j&&j.event){E=j.event;L.ls('ev-'+slug,JSON.stringify(E));paint()}empty(l.length||(j&&j.videos&&j.videos.length));win(l,on)},
   vote:voting()?{line:b=>L.full(L.name())?`<div class="vl">♥ Вы голосуете как <b>${esc(L.name())}</b>${b.left!==null?` · осталось: <b>${b.left} из ${b.max}</b>`:''} <button data-rename>изменить</button></div>`:'<div class="vl">♥ Голосуйте за лучшие фото — нажмите на сердечко</div>',
    check:(a,b)=>{if(!L.full(L.name())){askName(()=>A.render());return 'Сначала напишите имя'}return !a.mine&&b.left===0?'Голоса закончились. Снимите голос с другого фото.':''},
-   send:id=>L.post({a:'vote',e:slug,dev:L.dev,name:L.name(),id,fp}),err:j=>({own:'За своё фото голосовать нельзя.',budget:'Голоса закончились.',closed:'Голосование закончилось.'})[j.error]||'Не получилось, попробуйте ещё раз.',click:(e)=>{if(e.target.closest('[data-rename]'))askName(()=>A.render())}}:null});
+   send:id=>L.post({a:'vote',e:slug,dev:L.dev,name:L.name(),id,fp:L.fp(),inc:L.inc,ua:navigator.userAgent.slice(0,160)}),err:j=>({own:'За своё фото голосовать нельзя.',budget:'Голоса закончились.',closed:'Голосование закончилось.'})[j.error]||'Не получилось, попробуйте ещё раз.',click:(e)=>{if(e.target.closest('[data-rename]'))askName(()=>A.render())}}:null});
+ const U=location.origin+location.pathname+'?e='+slug,T=E.title+' — фото и видео',x=encodeURIComponent;$('sh').innerHTML=`<a class="tg" target="_blank" rel="noopener" href="https://t.me/share/url?url=${x(U)}&text=${x(T)}">Telegram</a><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${x(T+' '+U)}">WhatsApp</a><a class="vk" target="_blank" rel="noopener" href="https://vk.com/share.php?url=${x(U)}">VK</a><button class="cp">Скопировать ссылку</button>`;$('sh').lastChild.onclick=async()=>{try{await navigator.clipboard.writeText(U);L.toast('Ссылка скопирована')}catch(e){prompt('Скопируйте ссылку',U)}};
+ const M=$('msheet'),cl=()=>M.classList.remove('on');$('menu').onclick=()=>{M.classList.add('on');$('mx').focus()};$('mx').onclick=cl;M.onclick=e=>{if(e.target===M)cl()};addEventListener('keydown',e=>{if(e.key==='Escape')cl()});
  $('play').onclick=()=>{const b=document.querySelector('#root [data-play]');b&&b.click()}};
 (async()=>{if(!slug)return L.fail('LEDGER события','Откройте страницу по ссылке мероприятия.');if(!L.API)return L.fail('Скоро','Страница ещё готовится.');
  try{E=JSON.parse(L.ls('ev-'+slug))}catch(e){}

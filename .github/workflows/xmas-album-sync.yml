@@ -31,6 +31,7 @@ jobs:
       - name: Install sharp
         run: |
           mkdir -p /tmp/sync && cd /tmp/sync && npm init -y >/dev/null && npm i sharp@0.33 --no-audit --no-fund
+          fc-list | grep -q DejaVuSans-Bold || (sudo apt-get update -qq && sudo apt-get install -y -qq fonts-dejavu-core fontconfig >/dev/null)
       - name: Copy photos
         run: |
           cp .github/scripts/xmas-album-sync.mjs /tmp/sync/run.mjs
@@ -47,7 +48,7 @@ jobs:
       - name: Copy videos
         if: always()
         run: |
-          which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null)
+          fc-list | grep -q DejaVuSans-Bold && which ffmpeg >/dev/null || (sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg fonts-dejavu-core fontconfig >/dev/null)
           node .github/scripts/xmas-video-sync.mjs
           git config user.name "ledger-album-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

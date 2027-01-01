@@ -6,6 +6,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0c2416">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20100%20100%22%3E%3Ccircle%20cx%3D%2250%22%20cy%3D%2250%22%20r%3D%2250%22%20fill%3D%22%23E87722%22/%3E%3Cpath%20d%3D%22M36%2024h13v39h19v13H36z%22%20fill%3D%22%23fff%22/%3E%3C/svg%3E">
 <title>Grinch Mission</title>
 <!-- Grinch Mission: финальная проверка секретной фразы. Фразы в коде нет — её проверяет скрипт Google. -->
 <style>
@@ -92,19 +93,21 @@ body{color:var(--me);font:17px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",
   <div class="act" id="act"></div>
 </div>
 
+<script src="../events/config.js"></script>
 <script>
 (function(){
 var API='https://script.google.com/macros/s/AKfycbxq4ReBkBIT-HiHtFAMV8deBXlJUnwOmrBg62mI5CGapeUGNYWSMuaIL6bheSq-Cu_m/exec';
+var EV='',Q=new URLSearchParams(location.search);if(Q.get('e')&&window.LEDGER_EVENTS_API){EV=Q.get('e').toLowerCase();API=window.LEDGER_EVENTS_API} // ?e= — миссия ведётся в конструкторе мероприятий
 var SLOTS=8; // по одному пропуску на каждое слово фразы
 function $(id){return document.getElementById(id)}
 function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
 function pick(a){return a[Math.floor(Math.random()*a.length)]}
-var store={get:function(k){try{return localStorage.getItem('grinch-'+k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem('grinch-'+k,v)}catch(e){}}};
+var store={get:function(k){try{return localStorage.getItem('grinch-'+EV+k)}catch(e){return null}},set:function(k,v){try{localStorage.setItem('grinch-'+EV+k,v)}catch(e){}}};
 var dev=store.get('dev');if(!dev){dev=Math.random().toString(36).slice(2,10);store.set('dev',dev)}
 var name=store.get('name')||'';
 
 // история для организаторов: что вводили и когда (в таблицу Google; ответ не ждём)
-function glog(ev,extra){try{var o={a:'glog',name:name,dev:dev,ev:ev};for(var k in extra)o[k]=extra[k];
+function glog(ev,extra){try{var o={a:'glog',e:EV,name:name,dev:dev,ev:ev};for(var k in extra)o[k]=extra[k];
   fetch(API,{method:'POST',mode:'no-cors',keepalive:true,headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify(o)}).catch(function(){})}catch(e){}}
 // --- чат ---
 var chat=$('chat'),act=$('act'),queue=Promise.resolve(),av=$('av');
@@ -152,10 +155,11 @@ function askName(){me('I’m ready!');setAct('');
 
 // --- 3. Этап 1: собрать слова. Принимаются только слова из фразы (в коде — только их «отпечатки», самих слов нет) ---
 var HW=['1ofi1l8','5e6iyi','1d8vpqp','jgq574','1fkt55i','53af0k','yqnv0z','ft081t'];
+var FULL='1857s1w',BEGIN=0;
 function hw(s){s='ledger-grinch-2026:'+s;var x=2166136261;for(var i=0;i<s.length;i++){x^=s.charCodeAt(i);x=Math.imul(x,16777619)>>>0}return x.toString(36)}
-function norm(w){return String(w).toLowerCase().replace(/[^a-z']/g,'')}
+function norm(w){return String(w).toLowerCase().replace(/ё/g,'е').replace(/[’`]/g,"'").replace(/[^a-zа-я0-9']/g,'')}
 var words=[],sel=-1,phase='collect',lockUntil=+(store.get('until')||0),badN=0,badUntil=0;
-try{var saved=JSON.parse(store.get('found')||'[]');if(Array.isArray(saved))words=saved.filter(function(w){return HW.indexOf(hw(norm(w)))>=0})}catch(e){}
+function restore(){try{var saved=JSON.parse(store.get('found')||'[]');if(Array.isArray(saved))words=saved.filter(function(w){return HW.indexOf(hw(norm(w)))>=0})}catch(e){}}
 var NOPE=['“{w}”? No! You silly snowball!','“{w}”?! Wrong, you tinsel-brain!','Ha! “{w}” is not my word, you little elf!','“{w}”? Nope. Cabbage head!','“{w}”?! Wrong! Go back to school, you jingle bell!'];
 function board(){
   if(words.length>=SLOTS)return arrange(true);
@@ -163,7 +167,7 @@ function board(){
     '<div class="lbl" id="cnt"></div><div class="bank found" id="bank"></div><div class="wait" id="wait"></div>');
   var add=function(){if(Date.now()<badUntil)return;var parts=$('wd').value.split(/[\s,;.!?]+/).filter(Boolean);if(!parts.length)return;$('wd').value='';
     var got=[],bad=[],dup=[];
-    parts.forEach(function(p){var n=norm(p);if(!n)return;if(HW.indexOf(hw(n))<0)bad.push(p);else if(words.map(norm).indexOf(n)>=0)dup.push(p);else{words.push(n);got.push(n)}});
+    parts.forEach(function(p){var n=norm(p);if(!n)return;if(HW.indexOf(hw(n))<0)bad.push(p);else if(words.filter(function(x){return norm(x)===n}).length>=HW.filter(function(x){return x===hw(n)}).length)dup.push(p);else{words.push(n);got.push(n)}});
     store.set('found',JSON.stringify(words));drawFound();glog('words',{ok:got,bad:bad,dup:dup});
     if(got.length)me(got.join(' '));
     if(bad.length){badN+=bad.length;say(pick(NOPE).replace('{w}',esc(bad[0].slice(0,20))));
@@ -182,7 +186,7 @@ function lockInput(){var f=function(){var w=$('wait'),inp=$('wd');if(!w||!inp)re
 
 // --- Этап 2: только расставить. Удалять нельзя; нажатие на одно слово, потом на другое — меняются местами ---
 function arrange(resume){phase='arrange';
-  if(!resume||!store.get('order')){var a=words.slice();for(var t=0;t<20;t++){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}if(hw(a.join(' '))!=='1857s1w'&&hw(a.join(' '))!==hw(words.join(' ')))break}words=a} // перемешиваем так, чтобы фраза не сложилась сама
+  if(!resume||!store.get('order')){var a=words.slice();for(var t=0;t<20;t++){for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),x=a[i];a[i]=a[j];a[j]=x}if(hw(a.join(' '))!==FULL&&hw(a.join(' '))!==hw(words.join(' ')))break}words=a} // перемешиваем так, чтобы фраза не сложилась сама
   else{try{var o=JSON.parse(store.get('order'));if(o&&o.length===SLOTS)words=o}catch(e){}}
   setAct('<div class="lbl">My secret phrase — put the words in order</div><div class="bank" id="bank"></div>'+
     '<p class="hint">Tap one word, then another — they swap places. Or drag a word onto another.</p>'+
@@ -220,7 +224,7 @@ function send(){if(Date.now()<lockUntil)return;
   var th=document.createElement('div');th.className='typing';th.innerHTML='<i></i><i></i><i></i>';chat.appendChild(th);scroll();av.classList.add('talk');
   var ctl=window.AbortController?new AbortController():null,tmo=setTimeout(function(){if(ctl)ctl.abort()},20000);
   var stop=function(){clearTimeout(tmo);th.remove();av.classList.remove('talk')};
-  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'grinch',name:name,dev:dev,words:words}),signal:ctl?ctl.signal:undefined})
+  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'grinch',e:EV,name:name,dev:dev,words:words}),signal:ctl?ctl.signal:undefined})
    .then(function(r){return r.json()}).then(function(j){stop();$('status').textContent='online · guarding the safe';
      if(!j.ok){say(j.error==='name'?'I need your first name AND surname. Reload the page.':'My safe is stuck. Try again later.');draw();return}
      if(j.right==null&&j.kind==null){say('My safe is stuck. Tell the teacher!');draw();return} // старая версия скрипта Google
@@ -248,16 +252,19 @@ function showWin(place,tries,safe){
 }
 
 // старт: уже разгадал на этом телефоне — сразу экран победы
-var won=null;try{won=JSON.parse(store.get('won')||'null')}catch(e){}
-function fresh(){['won','found','order','until'].forEach(function(k){try{localStorage.removeItem('grinch-'+k)}catch(e){}});won=null;words=[];lockUntil=0;intro()}
+var won=null;function fresh(){['won','found','order','until'].forEach(function(k){try{localStorage.removeItem('grinch-'+EV+k)}catch(e){}});won=null;words=[];lockUntil=0;intro()}
+function start(){restore();try{won=JSON.parse(store.get('won')||'null')}catch(e){}
 if(won&&won.name){name=won.name;
-  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'gstate',name:name,dev:dev})}).then(function(r){return r.json()})
+  fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'gstate',e:EV,name:name,dev:dev})}).then(function(r){return r.json()})
    .then(function(j){if(j&&j.ok&&j.solved){say('You again? Yes, yes, you won. Go away!');queue.then(function(){showWin(j.place||won.place,j.tries||won.tries,j.safe||won.safe)})}else if(j&&j.ok)fresh();else{say('You again? Yes, yes, you won. Go away!');queue.then(function(){showWin(won.place,won.tries,won.safe)})}})
    .catch(function(){say('You again? Yes, yes, you won. Go away!');queue.then(function(){showWin(won.place,won.tries,won.safe)})})}
 else{
   // старые слова/порядок тестового прохода не тянем в праздник
-  var stamp=+(store.get('stamp')||0),START=Date.parse('2026-12-24T14:00:00Z');if(Date.now()>=START&&stamp<START){['found','order','until'].forEach(function(k){try{localStorage.removeItem('grinch-'+k)}catch(e){}});words=[];lockUntil=0}
+  var stamp=+(store.get('stamp')||0),START=BEGIN||Date.parse('2026-12-24T14:00:00Z');if(Date.now()>=START&&stamp<START){['found','order','until'].forEach(function(k){try{localStorage.removeItem('grinch-'+EV+k)}catch(e){}});words=[];lockUntil=0}
   store.set('stamp',Date.now());intro()}
+}
+if(EV)fetch(API,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({a:'mget',e:EV})}).then(function(r){return r.json()}).then(function(j){if(!j.ok)return say('My safe is closed. The mission is over!');HW=j.hw;SLOTS=j.n;FULL=j.full;BEGIN=Date.parse(j.event.date+'T'+(j.event.time||'00:00')+':00+03:00');start()}).catch(function(){say('No answer from my safe. Check your internet and reload the page.')});
+else start();
 })();
 </script>
 </body>

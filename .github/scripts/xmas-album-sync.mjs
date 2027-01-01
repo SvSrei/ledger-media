@@ -21,7 +21,13 @@ const get = async (url, tries = 3) => {
   }
 };
 
-const MARKV = 3;   // поменять — и подписи на всех фото пересоздадутся
+const CONTACT = '+7 (918) 399-07-38 · г. Геленджик, ул. Горького, 28А';   // вторая строка подписи; на миниатюрах её не видно, поэтому только на больших
+const MARKV = 4;   // поменять — и подписи на всех фото пересоздадутся
+const markBig = (w, h) => {
+  const f1 = Math.max(12, Math.round(w * .025)), f2 = Math.max(10, Math.round(w * .0195)), p = Math.round(f1 * .8), sh = Math.max(1, w / 700);
+  const t = (y, f, s) => `<text x="${w - p}" y="${y}" text-anchor="end" font-size="${f}">${s}</text>`, l = t(h - p - Math.round(f2 * 1.45), f1, MARK.replace(/&/g, '&amp;').replace(/</g, '&lt;')) + t(h - p, f2, CONTACT);
+  return Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}"><defs><filter id="b" x="-5%" y="-30%" width="110%" height="160%"><feGaussianBlur stdDeviation="${(sh * 1.6).toFixed(1)}"/></filter></defs><style>text{font-family:'DejaVu Sans',Arial,sans-serif;font-weight:700}</style><g fill="#000" fill-opacity=".75" filter="url(#b)">${l}</g><g fill="#fff" fill-opacity=".92">${l}</g></svg>`);
+};
 const mark = (w, h) => {
   let fs_ = Math.max(11, Math.round(w * 0.026));
   // узкое фото: подпись в две строки, чтобы не обрезалась
@@ -37,7 +43,7 @@ const mark = (w, h) => {
 const make = async (buf, max, q) => {
   const img = sharp(buf).rotate().resize({ width: max, height: max, fit: 'inside', withoutEnlargement: true });
   const { data, info } = await img.toBuffer({ resolveWithObject: true });
-  return sharp(data).composite([{ input: mark(info.width, info.height), top: 0, left: 0 }]).jpeg({ quality: q, mozjpeg: true }).toBuffer();
+  return sharp(data).composite([{ input: (max > 600 ? markBig : mark)(info.width, info.height), top: 0, left: 0 }]).jpeg({ quality: q, mozjpeg: true }).toBuffer();
 };
 
 // цвет фото для раскладки: r — доля красного (%), l — средняя яркость (0–255)
